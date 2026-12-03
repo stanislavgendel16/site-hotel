@@ -8,7 +8,8 @@ $pageDescription = t([
     'en' => 'Self check-in apartments in Tyrol. 10 modern apartments in Reith bei Seefeld. Book online 24/7.',
     'de' => 'Self-Check-in Apartments in Tirol. 10 moderne Wohnungen in Reith bei Seefeld. Online buchen 24/7.'
 ]);
-\n// If a visual-builder page with slug "home" is published, use it as the homepage.
+
+// If a visual-builder page with slug "home" is published, use it as the homepage.
 try {
     $homeStmt = getDB()->prepare('SELECT title_ru, title_en, content_ru, content_en FROM pages WHERE slug = ? AND is_active = 1 LIMIT 1');
     $homeStmt->execute(['home']);
