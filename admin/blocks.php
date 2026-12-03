@@ -89,17 +89,17 @@ if ($editId) {
         <div class="col-md-3 col-lg-2 sidebar p-0">
             <div class="brand">TOPTIME Desk</div>
             <nav class="p-3">
-                <a href="index.php"><i class="bi bi-speedometer2 me-2"></i>Дашборд</a>
-                <a href="rooms.php"><i class="bi bi-house me-2"></i>Апартаменты</a>
-                <a href="posts.php"><i class="bi bi-journal-text me-2"></i>Путеводитель</a>
-                <a href="pages.php"><i class="bi bi-file-earmark-richtext me-2"></i>Страницы</a>
-                <a href="menu.php"><i class="bi bi-list me-2"></i>Меню сайта</a>
-                <a href="favicon.php"><i class="bi bi-image me-2"></i>Иконка сайта</a>
-                <a href="settings.php"><i class="bi bi-gear me-2"></i>Настройки</a>
-                <a href="version.php"><i class="bi bi-clock-history me-2"></i>Версия и обновления</a>
+                <a href="index.php"><i class="bi bi-speedometer2 me-2"></i><?=e(adminT('dashboard'))?></a>
+                <a href="rooms.php"><i class="bi bi-house me-2"></i><?=e(adminT('apartments'))?></a>
+                <a href="posts.php"><i class="bi bi-journal-text me-2"></i><?=e(adminT('guide'))?></a>
+                <a href="pages.php"><i class="bi bi-file-earmark-richtext me-2"></i><?=e(adminT('pages'))?></a>
+                <a href="menu.php"><i class="bi bi-list me-2"></i><?=e(adminT('menu'))?></a>
+                <a href="favicon.php"><i class="bi bi-image me-2"></i><?=e(adminT('favicon'))?></a>
+                <a href="settings.php"><i class="bi bi-gear me-2"></i><?=e(adminT('settings'))?></a>
+                <a href="version.php"><i class="bi bi-clock-history me-2"></i><?=e(adminT('version'))?></a>
                 <hr class="border-secondary">
-                <a href="<?= url() ?>" target="_blank"><i class="bi bi-box-arrow-up-right me-2"></i>Сайт</a>
-                <a href="logout.php"><i class="bi bi-box-arrow-right me-2"></i>Выход</a>
+                <a href="<?= url() ?>" target="_blank"><i class="bi bi-box-arrow-up-right me-2"></i><?=e(adminT('site'))?></a>
+                <a href="logout.php"><i class="bi bi-box-arrow-right me-2"></i><?=e(adminT('logout'))?></a>
             </nav>
         </div>
         <div class="col-md-9 col-lg-10 content">
