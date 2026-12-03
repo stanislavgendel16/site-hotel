@@ -35,6 +35,7 @@ try {
         if ($action === 'set_home') {
             $slug = trim((string)($_POST['slug'] ?? ''));
             $exists = isset($builtInPages[$slug]);
+            if ($exists && !pageIsPublished($slug)) $exists = false;
             if (!$exists) {
                 $check = $pdo->prepare('SELECT id,is_active FROM pages WHERE slug = ? LIMIT 1');
                 $check->execute([$slug]);
