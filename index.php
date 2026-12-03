@@ -1,5 +1,29 @@
 <?php
 require_once __DIR__ . '/includes/config.php';
+require_once __DIR__ . '/includes/page_status.php';
+
+// The homepage is selected in Admin → Pages. Keep the original homepage as fallback.
+$homepageSlug = (string)getSetting('homepage_slug', 'home');
+$homepageRoutes = [
+    'apartments' => 'apartments.php',
+    'guide' => 'guide.php',
+    'services' => 'services.php',
+    'stay' => 'stay.php',
+    'contacts' => 'contacts.php',
+    'booking' => 'booking.php',
+];
+if ($homepageSlug !== 'home') {
+    if (isset($homepageRoutes[$homepageSlug])) {
+        require __DIR__ . '/' . $homepageRoutes[$homepageSlug];
+        exit;
+    }
+    if (preg_match('/^[a-z0-9-]{1,100}$/', $homepageSlug)) {
+        $_GET['slug'] = $homepageSlug;
+        require __DIR__ . '/page.php';
+        exit;
+    }
+}
+requirePublishedPage('home');
 
 $currentPage = 'home';
 $pageTitle = getSetting('site_name', 'TOPTIME') . ' · Reith bei Seefeld';

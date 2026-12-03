@@ -78,18 +78,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <body>
 <div class="container-fluid">
     <div class="row">
-        <div class="col-md-3 col-lg-2 sidebar p-0">
-            <div class="brand">TOPTIME Desk</div>
-            <nav class="p-3">
-                <a href="index.php"><i class="bi bi-speedometer2 me-2"></i>Дашборд</a>
-                <a href="rooms.php"><i class="bi bi-house me-2"></i>Апартаменты</a>
-                <a href="posts.php" class="active"><i class="bi bi-journal-text me-2"></i>Путеводитель</a>
-                <a href="settings.php"><i class="bi bi-gear me-2"></i>Настройки</a>
-                <hr class="border-secondary">
-                <a href="<?= url() ?>" target="_blank"><i class="bi bi-box-arrow-up-right me-2"></i>Сайт</a>
-                <a href="logout.php"><i class="bi bi-box-arrow-right me-2"></i>Выход</a>
-            </nav>
-        </div>
+        <?php require __DIR__ . '/_sidebar.php'; ?>
         <div class="col-md-9 col-lg-10 content">
             <div class="d-flex justify-content-between align-items-center mb-4">
                 <h1 class="h3 mb-0"><?= $id ? 'Редактировать статью' : 'Новая статья' ?></h1>

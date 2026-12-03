@@ -128,7 +128,7 @@ $allAmenities = [
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title><?= $id ? ' 540:B8@>20BL' : '>2K9' ?> 0?0@B0<5=B ∑ TOPTIME</title>
+    <title><?= $id ? ' 540:B8@>20BL' : '>2K9' ?> 0?0@B0<5=B ¬∑ TOPTIME</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <style>
@@ -147,23 +147,11 @@ $allAmenities = [
 <body>
 <div class="container-fluid">
     <div class="row">
-        <div class="col-md-3 col-lg-2 sidebar p-0">
-            <div class="brand">TOPTIME Desk</div>
-            <nav class="p-3">
-                <a href="index.php"><i class="bi bi-speedometer2 me-2"></i>0H1>@4</a>
-                <a href="rooms.php" class="active"><i class="bi bi-house me-2"></i>?0@B0<5=BK</a>
-                <a href="posts.php"><i class="bi bi-journal-text me-2"></i>CB52>48B5;L</a>
-                <a href="blocks.php"><i class="bi bi-layout-text-window me-2"></i>;>:8 AB@0=8F</a>
-                <a href="settings.php"><i class="bi bi-gear me-2"></i>0AB@>9:8</a>
-                <hr class="border-secondary">
-                <a href="<?= url() ?>" target="_blank"><i class="bi bi-box-arrow-up-right me-2"></i>!09B</a>
-                <a href="logout.php"><i class="bi bi-box-arrow-right me-2"></i>KE>4</a>
-            </nav>
-        </div>
+        <?php require __DIR__ . '/_sidebar.php'; ?>
         <div class="col-md-9 col-lg-10 content">
             <div class="d-flex justify-content-between align-items-center mb-4">
                 <h1 class="h3 mb-0"><?= $id ? ' 540:B8@>20BL 0?0@B0<5=B' : '>2K9 0?0@B0<5=B' ?></h1>
-                <a href="rooms.php" class="btn btn-outline-secondary">ê  A?8A:C</a>
+                <a href="rooms.php" class="btn btn-outline-secondary">¬ê  A?8A:C</a>
             </div>
             <?php if ($message): ?><div class="alert alert-success"><?= e($message) ?></div><?php endif; ?>
             <?php if ($error): ?><div class="alert alert-danger"><?= e($error) ?></div><?php endif; ?>
@@ -218,12 +206,12 @@ $allAmenities = [
                             <div class="form-text">5A:>;L:> D09;>2. @5AB8:  C40;8BL, 70B5< !>E@0=8BL.</div>
                         </div>
 
-                        <div class="col-md-2"><label class="form-label">;>I04L <≤</label><input type="number" step="0.1" name="area" class="form-control" value="<?= e($room['area']) ?>"></div>
+                        <div class="col-md-2"><label class="form-label">;>I04L <¬≤</label><input type="number" step="0.1" name="area" class="form-control" value="<?= e($room['area']) ?>"></div>
                         <div class="col-md-2"><label class="form-label">!?0;L=8</label><input type="number" name="bedrooms" class="form-control" value="<?= (int)$room['bedrooms'] ?>"></div>
                         <div class="col-md-2"><label class="form-label">!0=C7;K</label><input type="number" name="bathrooms" class="form-control" value="<?= (int)($room['bathrooms'] ?? 1) ?>"></div>
                         <div class="col-md-2"><label class="form-label">>AB59</label><input type="number" name="max_guests" class="form-control" value="<?= (int)$room['max_guests'] ?>"></div>
                         <div class="col-md-2"><label class="form-label">-B06</label><input type="number" name="floor" class="form-control" value="<?= (int)($room['floor'] ?? 0) ?>"></div>
-                        <div class="col-md-2"><label class="form-label">&5=0 >B ¨</label><input type="number" name="price_from" class="form-control" value="<?= e($room['price_from']) ?>"></div>
+                        <div class="col-md-2"><label class="form-label">&5=0 >B ¬¨</label><input type="number" name="price_from" class="form-control" value="<?= e($room['price_from']) ?>"></div>
                         <div class="col-md-3"><label class="form-label">>@O4>:</label><input type="number" name="sort_order" class="form-control" value="<?= (int)$room['sort_order'] ?>"></div>
 
                         <div class="col-12">

@@ -1,5 +1,7 @@
 <?php
 require_once __DIR__ . '/includes/config.php';
+require_once __DIR__ . '/includes/page_status.php';
+requirePublishedPage('guide');
 
 $slug = trim($_GET['slug'] ?? '');
 if ($slug === '') {
@@ -50,6 +52,7 @@ if (!$post) {
 }
 
 $currentPage = 'guide';
+$inlinePageKey = 'guide-post-' . $slug;
 $pageTitle = e($post['title_ru']) . ' · TOPTIME';
 $pageDescription = $post['excerpt_ru'] ?? '';
 

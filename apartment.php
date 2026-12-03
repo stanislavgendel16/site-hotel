@@ -1,5 +1,7 @@
 <?php
 require_once __DIR__ . '/includes/config.php';
+require_once __DIR__ . '/includes/page_status.php';
+requirePublishedPage('apartments');
 
 $slug = trim($_GET['slug'] ?? '');
 if ($slug === '') {
@@ -43,6 +45,7 @@ if ($mainImage && !in_array($mainImage, $gallery, true)) {
 }
 
 $currentPage = 'apartments';
+$inlinePageKey = 'apartment-' . $room['slug'];
 $pageTitle = e(t(['ru'=>$room['name_ru'],'en'=>$room['name_en'] ?? $room['name_ru']])) . ' · TOPTIME';
 $pageDescription = $room['short_desc_ru'] ?? '';
 $useLightbox = true;

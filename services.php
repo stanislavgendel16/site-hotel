@@ -1,5 +1,7 @@
 <?php
 require_once __DIR__ . '/includes/config.php';
+require_once __DIR__ . '/includes/page_status.php';
+requirePublishedPage('services');
 $currentPage = 'services';
 $pageTitle = t(['ru'=>'Услуги','en'=>'Services','de'=>'Service']) . ' · TOPTIME';
 require_once __DIR__ . '/includes/header.php';
