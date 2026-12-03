@@ -5,6 +5,10 @@ if (!defined('BASE_PATH')) {
 $lang = currentLang();
 $siteName = getSetting('site_name', 'TOPTIME Holiday Apartments');
 $currentPage = $currentPage ?? 'home';
+$faviconPath = (string)getSetting('favicon_path', 'assets/img/favicon.svg');
+if ($faviconPath === '' || strpos($faviconPath, '..') !== false || preg_match('~^(?:https?:)?//~i', $faviconPath)) {
+    $faviconPath = 'assets/img/favicon.svg';
+}
 ?>
 <!DOCTYPE html>
 <html lang="<?= e($lang) ?>">
@@ -15,8 +19,8 @@ $currentPage = $currentPage ?? 'home';
     <meta name="description" content="<?= e($pageDescription ?? 'Self check-in apartments in Reith bei Seefeld, Tirol. Contactless hotel 24/7.') ?>">
     
     <!-- Favicon -->
-    <link rel="icon" type="image/svg+xml" href="<?= url('assets/img/favicon.svg') ?>">
-    <link rel="apple-touch-icon" href="<?= url('assets/img/favicon.svg') ?>">
+    <link rel="icon" href="<?= e(url($faviconPath)) ?>">
+    <link rel="apple-touch-icon" href="<?= e(url($faviconPath)) ?>">
     
     <!-- Bootstrap 5 -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
