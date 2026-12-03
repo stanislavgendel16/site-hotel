@@ -1,5 +1,6 @@
 <?php
 require_once dirname(__DIR__) . '/includes/config.php';
+require_once __DIR__ . '/i18n.php';
 require_once dirname(__DIR__) . '/includes/version.php';
 
 if (empty($_SESSION['admin_logged_in'])) {
@@ -45,7 +46,7 @@ function s($key, $default = '') {
         .content { padding: 2rem; }
     </style>
 </head>
-<body>
+<body><div class="container-fluid"><div class="row"><div class="col-12 px-3 pt-3"><?=adminLangSwitcher()?></div></div></div>
 <div class="container-fluid">
     <div class="row">
         <div class="col-md-3 col-lg-2 sidebar p-0">
@@ -54,7 +55,9 @@ function s($key, $default = '') {
                 <a href="index.php"><i class="bi bi-speedometer2 me-2"></i>Дашборд</a>
                 <a href="rooms.php"><i class="bi bi-house me-2"></i>Апартаменты</a>
                 <a href="posts.php"><i class="bi bi-journal-text me-2"></i>Путеводитель</a>
-                <a href="blocks.php"><i class="bi bi-layout-text-window me-2"></i>Блоки страниц</a>
+                <a href="pages.php"><i class="bi bi-file-earmark-richtext me-2"></i><?=e(adminT('pages'))?></a>
+                <a href="menu.php"><i class="bi bi-list me-2"></i><?=e(adminT('menu'))?></a>
+                <a href="favicon.php"><i class="bi bi-image me-2"></i><?=e(adminT('favicon'))?></a>
                 <a href="settings.php" class="active"><i class="bi bi-gear me-2"></i>Настройки</a>
                 <a href="version.php"><i class="bi bi-clock-history me-2"></i>Версия и обновления</a>
                 <a href="media.php"><i class="bi bi-images me-2"></i>Медиа</a>
@@ -64,7 +67,7 @@ function s($key, $default = '') {
             </nav>
         </div>
         <div class="col-md-9 col-lg-10 content">
-            <h1 class="h3 mb-4">Настройки сайта</h1>
+            <h1 class="h3 mb-4"><?=e(adminT('settings_title'))?></h1>
             
             <?php if ($message): ?>
             <div class="alert alert-success"><?= e($message) ?></div>

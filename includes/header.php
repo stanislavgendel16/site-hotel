@@ -15,8 +15,9 @@ $currentPage = $currentPage ?? 'home';
     <meta name="description" content="<?= e($pageDescription ?? 'Self check-in apartments in Reith bei Seefeld, Tirol. Contactless hotel 24/7.') ?>">
     
     <!-- Favicon -->
-    <link rel="icon" type="image/svg+xml" href="<?= url('assets/img/favicon.svg') ?>">
-    <link rel="apple-touch-icon" href="<?= url('assets/img/favicon.svg') ?>">
+    <?php $faviconPath = getSetting('favicon_path', 'assets/img/favicon.svg'); ?>
+    <link rel="icon" href="<?= e(url($faviconPath)) ?>">
+    <link rel="apple-touch-icon" href="<?= e(url($faviconPath)) ?>">
     
     <!-- Bootstrap 5 -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -68,49 +69,31 @@ $currentPage = $currentPage ?? 'home';
             
             <div class="collapse navbar-collapse" id="mainNav">
                 <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-1">
+                    <?php
+                    $menuItems = json_decode((string)getSetting('site_menu_json', ''), true);
+                    if (!is_array($menuItems)) $menuItems = [
+                        ['ru'=>'Главная','en'=>'Home','de'=>'Startseite','url'=>'/','visible'=>1],
+                        ['ru'=>'Апартаменты','en'=>'Apartments','de'=>'Apartments','url'=>'apartments.php','visible'=>1],
+                        ['ru'=>'Путеводитель','en'=>'Guide','de'=>'Reiseführer','url'=>'guide.php','visible'=>1],
+                        ['ru'=>'Услуги','en'=>'Services','de'=>'Service','url'=>'services.php','visible'=>1],
+                        ['ru'=>'Заезд','en'=>'Your stay','de'=>'Anreise','url'=>'stay.php','visible'=>1],
+                        ['ru'=>'Контакты','en'=>'Contacts','de'=>'Kontakt','url'=>'contacts.php','visible'=>1],
+                        ['ru'=>'Бронь','en'=>'Book','de'=>'Buchen','url'=>'booking.php','visible'=>1]
+                    ];
+                    foreach ($menuItems as $item):
+                        if (empty($item['visible'])) continue;
+                        $itemUrl = trim((string)($item['url'] ?? ''));
+                        if ($itemUrl === '' || preg_match('~^(javascript:|data:|//)~i', $itemUrl)) continue;
+                        $itemLabel = $item[$lang] ?? $item['ru'] ?? '';
+                        $isBooking = strpos($itemUrl, 'booking.php') !== false;
+                        $isHome = $itemUrl === '/';
+                    ?>
                     <li class="nav-item">
-                        <a class="nav-link <?= $currentPage === 'home' ? 'active' : '' ?>" href="<?= url() ?>">
-                            <?= t(['ru'=>'Главная','en'=>'Home','de'=>'Startseite']) ?>
+                        <a class="<?= $isBooking ? 'btn btn-book' : 'nav-link' ?> <?= (($isHome && $currentPage === 'home') || basename($itemUrl) === basename($_SERVER['PHP_SELF'])) ? 'active' : '' ?>" href="<?= e($isHome ? url() : (preg_match('~^https?://~i', $itemUrl) ? $itemUrl : url($itemUrl))) ?>">
+                            <?= $isBooking ? '<i class="bi bi-calendar-check me-1"></i>' : '' ?><?= e($itemLabel) ?>
                         </a>
                     </li>
-                    <li class="nav-item">
-                        <a class="nav-link <?= $currentPage === 'apartments' ? 'active' : '' ?>" href="<?= url('apartments.php') ?>">
-                            <?= t(['ru'=>'Апартаменты','en'=>'Apartments','de'=>'Apartments']) ?>
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link <?= $currentPage === 'guide' ? 'active' : '' ?>" href="<?= url('guide.php') ?>">
-                            <?= t(['ru'=>'Путеводитель','en'=>'Guide','de'=>'Reiseführer']) ?>
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link <?= $currentPage === 'services' ? 'active' : '' ?>" href="<?= url('services.php') ?>">
-                            <?= t(['ru'=>'Услуги','en'=>'Services','de'=>'Service']) ?>
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link <?= $currentPage === 'stay' ? 'active' : '' ?>" href="<?= url('stay.php') ?>">
-                            <?= t(['ru'=>'Заезд','en'=>'Your stay','de'=>'Anreise']) ?>
-                        </a>
-                    </li>
-                    <?php if (getSetting('games_room_enabled') == '1'): ?>
-                    <li class="nav-item">
-                        <a class="nav-link <?= $currentPage === 'games' ? 'active' : '' ?>" href="<?= url('games.php') ?>">
-                            <?= t(['ru'=>'Игровая','en'=>'Games Room','de'=>'Spielzimmer']) ?>
-                        </a>
-                    </li>
-                    <?php endif; ?>
-                    <li class="nav-item">
-                        <a class="nav-link <?= $currentPage === 'contacts' ? 'active' : '' ?>" href="<?= url('contacts.php') ?>">
-                            <?= t(['ru'=>'Контакты','en'=>'Contacts','de'=>'Kontakt']) ?>
-                        </a>
-                    </li>
-                    <li class="nav-item ms-lg-2">
-                        <a class="btn btn-book" href="<?= url('booking.php') ?>">
-                            <i class="bi bi-calendar-check me-1"></i>
-                            <?= t(['ru'=>'Бронь','en'=>'Book','de'=>'Buchen']) ?>
-                        </a>
-                    </li>
+                    <?php endforeach; ?>
                 </ul>
             </div>
         </div>
