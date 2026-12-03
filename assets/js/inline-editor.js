@@ -12,15 +12,19 @@
         const backgrounds = ['default', 'light', 'sand', 'dark'];
         const alignments = ['left', 'center', 'right'];
         const widths = ['normal', 'narrow', 'wide'];
+        const paddings = ['compact', 'normal', 'spacious'];
         section.classList.remove('inline-section-bg-light', 'inline-section-bg-sand', 'inline-section-bg-dark');
         section.classList.remove('inline-section-align-left', 'inline-section-align-center', 'inline-section-align-right');
         section.classList.remove('inline-section-width-normal', 'inline-section-width-narrow', 'inline-section-width-wide');
+        section.classList.remove('inline-section-padding-compact', 'inline-section-padding-normal', 'inline-section-padding-spacious');
         const background = backgrounds.includes(style.background) ? style.background : 'default';
         const alignment = alignments.includes(style.alignment) ? style.alignment : 'left';
         const width = widths.includes(style.width) ? style.width : 'normal';
+        const padding = paddings.includes(style.padding) ? style.padding : 'normal';
         if (background !== 'default') section.classList.add('inline-section-bg-' + background);
         section.classList.add('inline-section-align-' + alignment);
         section.classList.add('inline-section-width-' + width);
+        section.classList.add('inline-section-padding-' + padding);
     }
 
     function setPlainText(el, value) {
@@ -92,11 +96,22 @@
         el.dataset.inlineKey = key;
     });
 
+    // Restore the saved order only after element keys have been assigned from
+    // the original server markup, keeping text/image override keys stable.
+    const savedOrder = overrides['section-order'];
+    if (savedOrder && savedOrder.type === 'section_order' && Array.isArray(savedOrder.value)) {
+        const byKey = new Map(sectionElements.map(section => [section.dataset.inlineSectionKey, section]));
+        savedOrder.value.forEach(key => {
+            const section = byKey.get(key);
+            if (section && section.parentNode === main) main.appendChild(section);
+        });
+    }
+
     if (!isAdmin) return;
 
     const toolbar = document.createElement('div');
     toolbar.className = 'inline-editor-toolbar';
-    toolbar.innerHTML = '<button type="button" class="inline-editor-toggle">Редактировать страницу</button><button type="button" class="inline-editor-add-text" hidden>Добавить текст</button><button type="button" class="inline-editor-add-image" hidden>Добавить фото</button><select class="inline-editor-section" aria-label="Выбрать секцию" hidden></select><select class="inline-editor-bg" aria-label="Фон секции" hidden><option value="default">Фон: исходный</option><option value="light">Светлый</option><option value="sand">Песочный</option><option value="dark">Тёмный</option></select><select class="inline-editor-align" aria-label="Выравнивание секции" hidden><option value="left">Слева</option><option value="center">По центру</option><option value="right">Справа</option></select><select class="inline-editor-width" aria-label="Ширина секции" hidden><option value="normal">Обычная ширина</option><option value="narrow">Узкая</option><option value="wide">Широкая</option></select><button type="button" class="inline-editor-save-style" hidden>Сохранить стиль блока</button><span class="inline-editor-status" role="status"></span>';
+    toolbar.innerHTML = '<button type="button" class="inline-editor-toggle">Редактировать страницу</button><button type="button" class="inline-editor-add-text" hidden>Добавить текст</button><button type="button" class="inline-editor-add-image" hidden>Добавить фото</button><select class="inline-editor-section" aria-label="Выбрать секцию" hidden></select><select class="inline-editor-bg" aria-label="Фон секции" hidden><option value="default">Фон: исходный</option><option value="light">Светлый</option><option value="sand">Песочный</option><option value="dark">Тёмный</option></select><select class="inline-editor-align" aria-label="Выравнивание секции" hidden><option value="left">Слева</option><option value="center">По центру</option><option value="right">Справа</option></select><select class="inline-editor-width" aria-label="Ширина секции" hidden><option value="normal">Обычная ширина</option><option value="narrow">Узкая</option><option value="wide">Широкая</option></select><select class="inline-editor-padding" aria-label="Отступы секции" hidden><option value="compact">Маленькие отступы</option><option value="normal">Обычные отступы</option><option value="spacious">Большие отступы</option></select><button type="button" class="inline-editor-move-up" hidden>↑ Выше</button><button type="button" class="inline-editor-move-down" hidden>↓ Ниже</button><button type="button" class="inline-editor-save-style" hidden>Сохранить стиль блока</button><span class="inline-editor-status" role="status"></span>';
     document.body.appendChild(toolbar);
     const toggle = toolbar.querySelector('.inline-editor-toggle');
     const addTextButton = toolbar.querySelector('.inline-editor-add-text');
@@ -105,6 +120,9 @@
     const backgroundSelect = toolbar.querySelector('.inline-editor-bg');
     const alignmentSelect = toolbar.querySelector('.inline-editor-align');
     const widthSelect = toolbar.querySelector('.inline-editor-width');
+    const paddingSelect = toolbar.querySelector('.inline-editor-padding');
+    const moveUpButton = toolbar.querySelector('.inline-editor-move-up');
+    const moveDownButton = toolbar.querySelector('.inline-editor-move-down');
     const saveStyleButton = toolbar.querySelector('.inline-editor-save-style');
 
     sectionElements.forEach((section, index) => {
@@ -127,17 +145,38 @@
         backgroundSelect.value = style.background || 'default';
         alignmentSelect.value = style.alignment || 'left';
         widthSelect.value = style.width || 'normal';
+        paddingSelect.value = style.padding || 'normal';
         sectionElements.forEach(item => item.classList.toggle('inline-section-selected', item === section && active));
     }
 
     sectionSelect.addEventListener('change', loadSectionControls);
+    async function moveSelectedSection(direction) {
+        const section = selectedSection();
+        if (!section) return;
+        const sibling = direction < 0 ? section.previousElementSibling : section.nextElementSibling;
+        if (!sibling || sibling.tagName !== 'SECTION') return;
+        if (direction < 0) section.parentNode.insertBefore(section, sibling);
+        else section.parentNode.insertBefore(sibling, section);
+        const order = Array.from(main.querySelectorAll('section')).map(item => item.dataset.inlineSectionKey);
+        try {
+            await save({ key: 'section-order', type: 'section_order', value: JSON.stringify(order) });
+            sectionSelect.value = section.dataset.inlineSectionKey;
+            loadSectionControls();
+            notify('Порядок блоков сохранён');
+        } catch (_) {
+            notify('Не удалось сохранить порядок блоков', true);
+        }
+    }
+    moveUpButton.addEventListener('click', () => moveSelectedSection(-1));
+    moveDownButton.addEventListener('click', () => moveSelectedSection(1));
     saveStyleButton.addEventListener('click', async () => {
         const section = selectedSection();
         if (!section) return;
         const style = {
             background: backgroundSelect.value,
             alignment: alignmentSelect.value,
-            width: widthSelect.value
+            width: widthSelect.value,
+            padding: paddingSelect.value
         };
         try {
             await save({ key: section.dataset.inlineSectionKey, type: 'section_style', value: JSON.stringify(style) });
@@ -219,6 +258,9 @@
         backgroundSelect.hidden = !active || sectionElements.length === 0;
         alignmentSelect.hidden = !active || sectionElements.length === 0;
         widthSelect.hidden = !active || sectionElements.length === 0;
+        paddingSelect.hidden = !active || sectionElements.length === 0;
+        moveUpButton.hidden = !active || sectionElements.length === 0;
+        moveDownButton.hidden = !active || sectionElements.length === 0;
         saveStyleButton.hidden = !active || sectionElements.length === 0;
         sectionElements.forEach(section => section.classList.toggle('inline-section-selected', active && section.dataset.inlineSectionKey === sectionSelect.value));
         allEditable.forEach(el => {
