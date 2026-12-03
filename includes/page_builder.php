@@ -22,18 +22,20 @@ function renderPageLayout($raw) {
             try {
                 $rooms = getDB()->query('SELECT slug,name_ru,name_en,short_desc_ru,area,bedrooms,max_guests,price_from FROM rooms WHERE is_active=1 ORDER BY is_featured DESC,sort_order LIMIT 6')->fetchAll();
                 foreach ($rooms as $room) {
-                    $name = e($room['name_ru']);
-                    $description = e($room['short_desc_ru'] ?? '');
-                    echo '<div class="col-md-4"><a class="text-decoration-none text-dark" href="' . e(url('apartment.php?slug=' . rawurlencode($room['slug']))) . '"><div class="card h-100 border-0 shadow-sm"><div class="card-body"><h3 class="h5">' . $name . '</h3><p class="text-muted small">' . $description . '</p><div class="small">' . (int)$room['area'] . ' m² · ' . (int)$room['bedrooms'] . ' bedrooms · up to ' . (int)$room['max_guests'] . ' guests</div><strong class="d-block mt-3">from €' . number_format((float)$room['price_from'], 0) . ' / night</strong></div></div></a></div>';
+                    $lang = currentLang();
+                    $nameField = 'name_' . $lang;
+                    $name = e($room[$nameField] ?? $room['name_ru']);
+                    $description = e($room['short_desc_' . $lang] ?? $room['short_desc_ru'] ?? '');
+                    echo '<div class="col-md-4"><a class="text-decoration-none text-dark" href="' . e(url('apartment.php?slug=' . rawurlencode($room['slug']))) . '"><div class="card h-100 border-0 shadow-sm"><div class="card-body"><h3 class="h5">' . $name . '</h3><p class="text-muted small">' . $description . '</p><div class="small">' . (int)$room['area'] . ' m² · ' . (int)$room['bedrooms'] . ' ' . e(t(['ru'=>'спальни','en'=>'bedrooms','de'=>'Schlafzimmer'])) . ' · ' . e(t(['ru'=>'до','en'=>'up to','de'=>'bis zu'])) . ' ' . (int)$room['max_guests'] . ' ' . e(t(['ru'=>'гостей','en'=>'guests','de'=>'Gäste'])) . '</div><strong class="d-block mt-3">' . e(t(['ru'=>'от','en'=>'from','de'=>'ab'])) . ' €' . number_format((float)$room['price_from'], 0) . ' / ' . e(t(['ru'=>'ночь','en'=>'night','de'=>'Nacht'])) . '</strong></div></div></a></div>';
                 }
             } catch (Exception $e) { echo '<p class="text-muted">Apartments are temporarily unavailable.</p>'; }
             echo '</div></section>';
             continue;
         }
         if ($type === 'booking') {
-            echo '<section class="container py-5"><div class="booking-mini booking-panel"><h2 class="h3 mb-3">' . ($title ?: 'Book your stay') . '</h2><form action="' . e(url('booking.php')) . '" method="get" class="booking-form"><div class="booking-field"><label>Check-in</label><input type="date" name="inn" required></div><div class="booking-field"><label>Check-out</label><input type="date" name="out" required></div><div class="booking-field"><label>Guests</label><select name="guests">';
+            echo '<section class="container py-5"><div class="booking-mini booking-panel"><h2 class="h3 mb-3">' . ($title ?: 'Book your stay') . '</h2><form action="' . e(url('booking.php')) . '" method="get" class="booking-form"><div class="booking-field"><label>' . e(t(['ru'=>'Заезд','en'=>'Check-in','de'=>'Anreise'])) . '</label><input type="date" name="inn" required></div><div class="booking-field"><label>' . e(t(['ru'=>'Выезд','en'=>'Check-out','de'=>'Abreise'])) . '</label><input type="date" name="out" required></div><div class="booking-field"><label>' . e(t(['ru'=>'Гости','en'=>'Guests','de'=>'Gäste'])) . '</label><select name="guests">';
             for ($i=1;$i<=6;$i++) echo '<option value="' . $i . '"' . ($i===2?' selected':'') . '>' . $i . '</option>';
-            echo '</select></div><button class="booking-submit" type="submit">Search availability <i class="bi bi-arrow-right"></i></button></form></div></section>';
+            echo '</select></div><button class="booking-submit" type="submit">' . e(t(['ru'=>'Найти','en'=>'Search availability','de'=>'Verfügbarkeit suchen'])) . ' <i class="bi bi-arrow-right"></i></button></form></div></section>';
             continue;
         }
         echo '<section class="container py-5 page-builder-block">';
