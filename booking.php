@@ -1,5 +1,7 @@
 <?php
 require_once __DIR__ . '/includes/config.php';
+require_once __DIR__ . '/includes/page_status.php';
+requirePublishedPage('booking');
 
 $currentPage = 'booking';
 $pageTitle = t(['ru'=>'Бронирование','en'=>'Booking','de'=>'Buchung']) . ' · TOPTIME';
