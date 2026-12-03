@@ -81,6 +81,18 @@ function adminT(string $key): string {
         'uploading'=>['ru'=>'Загрузка…','en'=>'Uploading…','de'=>'Wird hochgeladen…'],
         'uploaded'=>['ru'=>'Изображение загружено','en'=>'Image uploaded','de'=>'Bild hochgeladen'],
         'home_slug_help'=>['ru'=>'Если указать адрес home, опубликованные блоки станут главной страницей сайта.','en'=>'Using the slug home makes the published blocks your website homepage.','de'=>'Mit dem Slug home werden die veröffentlichten Blöcke zur Startseite.'],
+        'russian'=>['ru'=>'Русский','en'=>'Russian','de'=>'Russisch'],
+        'english'=>['ru'=>'Английский','en'=>'English','de'=>'Englisch'],
+        'german'=>['ru'=>'Немецкий','en'=>'German','de'=>'Deutsch'],
+        'link'=>['ru'=>'Ссылка','en'=>'Link','de'=>'Link'],
+        'show_item'=>['ru'=>'Показывать','en'=>'Visible','de'=>'Anzeigen'],
+        'delete'=>['ru'=>'Удалить','en'=>'Delete','de'=>'Löschen'],
+        'back_admin'=>['ru'=>'В админку','en'=>'Back to admin','de'=>'Zurück zum Admin'],
+        'current_icon'=>['ru'=>'Текущая иконка:','en'=>'Current icon:','de'=>'Aktuelles Symbol:'],
+        'favicon_updated'=>['ru'=>'Иконка сайта обновлена.','en'=>'Website icon updated.','de'=>'Website-Symbol aktualisiert.'],
+        'choose_file'=>['ru'=>'Выберите файл для загрузки.','en'=>'Choose a file to upload.','de'=>'Datei zum Hochladen auswählen.'],
+        'invalid_icon'=>['ru'=>'Разрешены только корректные PNG или ICO размером до 2 МБ.','en'=>'Only valid PNG or ICO files up to 2 MB are allowed.','de'=>'Nur gültige PNG- oder ICO-Dateien bis 2 MB sind zulässig.'],
+
 
     ];
     $lang = adminLang();
