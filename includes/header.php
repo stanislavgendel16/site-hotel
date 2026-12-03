@@ -4,6 +4,7 @@ if (!defined('BASE_PATH')) {
 }
 $lang = currentLang();
 $siteName = getSetting('site_name', 'TOPTIME Holiday Apartments');
+require_once __DIR__ . '/page_status.php';
 $currentPage = $currentPage ?? 'home';
 $faviconPath = (string)getSetting('favicon_path', 'assets/img/favicon.svg');
 if ($faviconPath === '' || strpos($faviconPath, '..') !== false || preg_match('~^(?:https?:)?//~i', $faviconPath)) {
@@ -77,44 +78,50 @@ if ($faviconPath === '' || strpos($faviconPath, '..') !== false || preg_match('~
                             <?= t(['ru'=>'Главная','en'=>'Home','de'=>'Startseite']) ?>
                         </a>
                     </li>
+                    <?php if (pageIsPublished('apartments')): ?>
                     <li class="nav-item">
                         <a class="nav-link <?= $currentPage === 'apartments' ? 'active' : '' ?>" href="<?= url('apartments.php') ?>">
                             <?= t(['ru'=>'Апартаменты','en'=>'Apartments','de'=>'Apartments']) ?>
                         </a>
                     </li>
+                    <?php endif; ?>
+                    <?php if (pageIsPublished('guide')): ?>
                     <li class="nav-item">
                         <a class="nav-link <?= $currentPage === 'guide' ? 'active' : '' ?>" href="<?= url('guide.php') ?>">
                             <?= t(['ru'=>'Путеводитель','en'=>'Guide','de'=>'Reiseführer']) ?>
                         </a>
                     </li>
+                    <?php endif; ?>
+                    <?php if (pageIsPublished('services')): ?>
                     <li class="nav-item">
                         <a class="nav-link <?= $currentPage === 'services' ? 'active' : '' ?>" href="<?= url('services.php') ?>">
                             <?= t(['ru'=>'Услуги','en'=>'Services','de'=>'Service']) ?>
                         </a>
                     </li>
+                    <?php endif; ?>
+                    <?php if (pageIsPublished('stay')): ?>
                     <li class="nav-item">
                         <a class="nav-link <?= $currentPage === 'stay' ? 'active' : '' ?>" href="<?= url('stay.php') ?>">
                             <?= t(['ru'=>'Заезд','en'=>'Your stay','de'=>'Anreise']) ?>
                         </a>
                     </li>
-                    <?php if (getSetting('games_room_enabled') == '1'): ?>
-                    <li class="nav-item">
-                        <a class="nav-link <?= $currentPage === 'games' ? 'active' : '' ?>" href="<?= url('games.php') ?>">
-                            <?= t(['ru'=>'Игровая','en'=>'Games Room','de'=>'Spielzimmer']) ?>
-                        </a>
-                    </li>
                     <?php endif; ?>
+                    <!-- Игровая комната будет опубликована через раздел «Страницы», когда появится сама страница. -->
+                    <?php if (pageIsPublished('contacts')): ?>
                     <li class="nav-item">
                         <a class="nav-link <?= $currentPage === 'contacts' ? 'active' : '' ?>" href="<?= url('contacts.php') ?>">
                             <?= t(['ru'=>'Контакты','en'=>'Contacts','de'=>'Kontakt']) ?>
                         </a>
                     </li>
+                    <?php endif; ?>
+                    <?php if (pageIsPublished('booking')): ?>
                     <li class="nav-item ms-lg-2">
                         <a class="btn btn-book" href="<?= url('booking.php') ?>">
                             <i class="bi bi-calendar-check me-1"></i>
                             <?= t(['ru'=>'Бронь','en'=>'Book','de'=>'Buchen']) ?>
                         </a>
                     </li>
+                    <?php endif; ?>
                 </ul>
             </div>
         </div>
