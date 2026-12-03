@@ -49,7 +49,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $url = trim((string)($block['url'] ?? ''));
                 if ($url !== '' && (!preg_match('~^(https?://|/(?!/)|#|mailto:)~i', $url) || preg_match('~^//~', $url))) $url = '';
                 $image = trim((string)($block['image'] ?? ''));
-                if ($image !== '' && (strpos($image, 'assets/uploads/') !== 0 || strpos($image, '..') !== false)) $image = '';
+                if ($image !== '' && (!preg_match('~^assets/uploads/[A-Za-z0-9._/-]+$~', $image) || preg_match('~(?:^|/)\.\.(?:/|$)~', $image))) $image = '';
                 $clean['blocks'][] = [
                     'type' => $block['type'],
                     'title' => adminLimit(trim((string)($block['title'] ?? '')), 200),
