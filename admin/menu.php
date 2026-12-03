@@ -16,7 +16,7 @@ $error='';$message='';
 if($_SERVER['REQUEST_METHOD']==='POST'){
  if(!hash_equals($_SESSION['csrf_menu'],$_POST['csrf']??''))$error='Форма устарела. Обновите страницу.';
  else{$raw=json_decode($_POST['items_json']??'',true);if(!is_array($raw))$error='Ошибка данных меню.';else{
-  $clean=[];foreach(array_slice($raw,0,20) as $it){$url=trim((string)($it['url']??''));if($url===''||preg_match('~^(javascript:|data:|//)~i',$url))continue;
+  $clean=[];foreach(array_slice($raw,0,20) as $it){$url=trim((string)($it['url']??''));if($url===''||preg_match('~^(?!(https?://|mailto:|tel:|/|#))[a-z][a-z0-9+.-]*:~i',$url)||preg_match('~^//~',$url))continue;
    $clean[]=['ru'=>adminLimit(trim((string)($it['ru']??'')),80),'en'=>adminLimit(trim((string)($it['en']??'')),80),'de'=>adminLimit(trim((string)($it['de']??'')),80),'url'=>$url,'visible'=>!empty($it['visible'])?1:0];}
   $st=getDB()->prepare('INSERT INTO settings(setting_key,setting_value) VALUES(?,?) ON DUPLICATE KEY UPDATE setting_value=VALUES(setting_value)');$st->execute(['site_menu_json',json_encode($clean,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES)]);$items=$clean;$message='Меню сохранено.';
  }}
