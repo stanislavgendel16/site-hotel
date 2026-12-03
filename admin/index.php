@@ -1,5 +1,6 @@
 <?php
 require_once dirname(__DIR__) . '/includes/config.php';
+require_once dirname(__DIR__) . '/includes/version.php';
 
 // Простая проверка авторизации
 if (empty($_SESSION['admin_logged_in'])) {
