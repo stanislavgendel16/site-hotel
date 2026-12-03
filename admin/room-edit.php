@@ -258,6 +258,11 @@ $pageH1 = $id > 0 ? 'Редактировать апартамент' : 'Нов�
                                 <label class="form-check-label" for="rm_main">Удалить главное фото</label>
                             </div>
                             <?php endif; ?>
+                            <?php $bundledPreview = roomBundledPhotos($room); ?>
+                            <?php if (empty($room['main_image']) && $bundledPreview): ?>
+                            <div class="mb-2"><img src="<?= e(url($bundledPreview[0])) ?>" class="main-preview" alt=""></div>
+                            <div class="form-text mb-2">Стандартное фото из папки assets/img/rooms/<?= e(roomPhotoSlug($room)) ?>/ (<?= count($bundledPreview) ?> шт.). Загрузка своего фото заменит его.</div>
+                            <?php endif; ?>
                             <input type="file" name="main_image_file" class="form-control" accept="image/jpeg,image/png,image/webp">
                             <div class="form-text">Загрузка нового фото заменит текущее после сохранения.</div>
                         </div>

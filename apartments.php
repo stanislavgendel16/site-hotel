@@ -124,8 +124,9 @@ require_once __DIR__ . '/includes/header.php';
                 <a href="<?= url('apartment.php?slug=' . urlencode($room['slug'])) ?>" class="text-decoration-none text-dark">
                     <div class="room-card">
                         <div class="room-card-img position-relative">
-                            <?php if (!empty($room['main_image'])): ?>
-                            <img src="<?= e(mediaUrl($room['main_image'])) ?>" alt="<?= e($room['name_ru']) ?>" class="w-100 h-100" style="object-fit:cover;aspect-ratio:4/3">
+                            <?php $cardImg = roomMainImageUrl($room); ?>
+                            <?php if ($cardImg): ?>
+                            <img src="<?= e($cardImg) ?>" alt="<?= e($room['name_ru']) ?>" class="w-100 h-100" style="object-fit:cover;aspect-ratio:4/3">
                             <?php else: ?>
                             <div class="img-placeholder w-100 h-100" style="aspect-ratio:4/3">
                                 <span><?= e(t(['ru'=>$room['name_ru'],'en'=>$room['name_en'] ?? $room['name_ru']])) ?></span>

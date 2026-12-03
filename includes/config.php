@@ -182,3 +182,4 @@ if (session_status() === PHP_SESSION_NONE) {
 
 // Media helpers
 require_once __DIR__ . '/media.php';
+require_once __DIR__ . '/room_photos.php';

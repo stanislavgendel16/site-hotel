@@ -38,8 +38,8 @@ if (!empty($room['amenities'])) {
     $decoded = is_string($room['amenities']) ? json_decode($room['amenities'], true) : $room['amenities'];
     if (is_array($decoded)) $amenities = $decoded;
 }
-$gallery = getGallery($room['gallery'] ?? '[]');
-$mainImage = $room['main_image'] ?? '';
+$gallery = roomGalleryUrls($room);
+$mainImage = roomMainImageUrl($room);
 if ($mainImage && !in_array($mainImage, $gallery, true)) {
     array_unshift($gallery, $mainImage);
 }
@@ -67,16 +67,16 @@ require_once __DIR__ . '/includes/header.php';
             <div class="col-lg-7">
                 <?php if ($gallery): ?>
                 <div class="gallery-main mb-3">
-                    <a href="<?= e(mediaUrl($gallery[0])) ?>" class="glightbox" data-gallery="room">
-                        <img src="<?= e(mediaUrl($gallery[0])) ?>" alt="<?= e($room['name_ru']) ?>" class="w-100 rounded" style="aspect-ratio:16/10;object-fit:cover">
+                    <a href="<?= e($gallery[0]) ?>" class="glightbox" data-gallery="room">
+                        <img src="<?= e($gallery[0]) ?>" alt="<?= e($room['name_ru']) ?>" class="w-100 rounded" style="aspect-ratio:16/10;object-fit:cover">
                     </a>
                 </div>
                 <?php if (count($gallery) > 1): ?>
                 <div class="row g-2">
                     <?php foreach (array_slice($gallery, 1) as $img): ?>
                     <div class="col-3">
-                        <a href="<?= e(mediaUrl($img)) ?>" class="glightbox d-block" data-gallery="room">
-                            <img src="<?= e(mediaUrl($img)) ?>" alt="" class="w-100 rounded" style="aspect-ratio:1;object-fit:cover">
+                        <a href="<?= e($img) ?>" class="glightbox d-block" data-gallery="room">
+                            <img src="<?= e($img) ?>" alt="" class="w-100 rounded" style="aspect-ratio:1;object-fit:cover">
                         </a>
                     </div>
                     <?php endforeach; ?>
