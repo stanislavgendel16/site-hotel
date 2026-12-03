@@ -69,10 +69,10 @@ require_once __DIR__ . '/includes/header.php';
                             </h3>
                             <p class="text-muted small mb-3"><?= e($room['short_desc_ru'] ?? '') ?></p>
                             <div class="room-meta mb-3">
-                                <span><i class="bi bi-rulers"></i> <?= (int)$room['area'] ?> м²</span>
-                                <span><i class="bi bi-door-open"></i> <?= (int)$room['bedrooms'] ?></span>
-                                <span><i class="bi bi-droplet"></i> <?= (int)($room['bathrooms'] ?? 1) ?></span>
-                                <span><i class="bi bi-people"></i> <?= (int)$room['max_guests'] ?></span>
+                                <span><?= icon('area') ?> <?= (int)$room['area'] ?> м²</span>
+                                <span><?= icon('bed') ?> <?= (int)$room['bedrooms'] ?></span>
+                                <span><?= icon('bath') ?> <?= (int)($room['bathrooms'] ?? 1) ?></span>
+                                <span><?= icon('users') ?> <?= (int)$room['max_guests'] ?></span>
                             </div>
                             <div class="room-price">
                                 от €<?= number_format((float)$room['price_from'], 0) ?>

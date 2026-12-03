@@ -5,7 +5,26 @@
  * [ {"image": "assets/uploads/hero_....jpg", "alt": "..."}, ... ]
  */
 
-function getHeroSlides(): array {
+/**
+ * Bundled photos shown on the homepage hero until the admin uploads
+ * custom slides in Admin → Slider. Files are filtered by existence,
+ * so the list is safe to extend (e.g. with generated art).
+ */
+function defaultHeroSlides(): array {
+    $defaults = [
+        ['image' => 'assets/img/hero/hero-village-dusk.jpg', 'alt' => 'Alpine village at dusk, Tyrol'],
+        ['image' => 'assets/img/hero/hero-bedroom-alps.jpg', 'alt' => 'Bedroom with a view of the Alps'],
+        ['image' => 'assets/img/hotel/exterior.jpg', 'alt' => 'TOPTIME house in Reith bei Seefeld'],
+    ];
+    $out = [];
+    foreach ($defaults as $s) {
+        if (is_file(BASE_PATH . '/' . $s['image'])) $out[] = $s;
+    }
+    return $out;
+}
+
+/** Custom slides uploaded in admin (may be empty). */
+function getHeroDbSlides(): array {
     $raw = (string)getSetting('hero_slides', '[]');
     $slides = json_decode($raw, true);
     if (!is_array($slides)) return [];
@@ -25,6 +44,12 @@ function getHeroSlides(): array {
         if (count($clean) >= 12) break;
     }
     return $clean;
+}
+
+/** Effective slides for the frontend: custom ones, or bundled defaults. */
+function getHeroSlides(): array {
+    $db = getHeroDbSlides();
+    return $db ?: defaultHeroSlides();
 }
 
 function saveHeroSlides(array $slides): void {

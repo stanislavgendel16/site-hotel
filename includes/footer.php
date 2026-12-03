@@ -77,7 +77,7 @@
 
 <?php if (($currentPage ?? '') !== 'booking'): ?>
 <a href="<?= url('booking.php') ?>" class="sticky-book" id="sticky-book">
-    <i class="bi bi-calendar-check me-1"></i>
+    <?= icon('calendar', 'me-1') ?>
     <?= t(['ru'=>'Забронировать','en'=>'Book now','de'=>'Jetzt buchen']) ?>
 </a>
 <?php endif; ?>

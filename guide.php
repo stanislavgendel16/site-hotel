@@ -59,7 +59,7 @@ require_once __DIR__ . '/includes/header.php';
                             <?php endif; ?>
                             <h2 class="font-display h2 mb-3"><?= e($listTitle) ?></h2>
                             <p class="text-muted mb-3"><?= e($listExcerpt) ?></p>
-                            <span class="text-oak"><?= t(['ru'=>'Читать','en'=>'Read','de'=>'Lesen']) ?> →</span>
+                            <span class="text-oak"><?= t(['ru'=>'Читать','en'=>'Read','de'=>'Lesen']) ?> <?= icon('arrow-right', 'ms-1') ?></span>
                         </div>
                     </div>
                 </a>

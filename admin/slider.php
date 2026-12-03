@@ -20,7 +20,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } else {
         $action = (string)($_POST['action'] ?? '');
         try {
-            $slides = getHeroSlides();
+            $slides = getHeroDbSlides();
             if ($action === 'upload') {
                 $added = 0;
                 if (!empty($_FILES['slides']['name'][0])) {
@@ -89,7 +89,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-$slides = getHeroSlides();
+$slides = getHeroDbSlides();
+$defaultSlides = defaultHeroSlides();
 $autoplay = heroSliderAutoplay();
 $interval = heroSliderInterval();
 ?>
@@ -121,7 +122,7 @@ $interval = heroSliderInterval();
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
                 <div>
                     <h1 class="h3 mb-1">Слайдер главной страницы</h1>
-                    <p class="text-muted mb-0">Фото первого экрана. Рекомендуется 3–6 горизонтальных фото 1920×1080 или больше.</p>
+                    <p class="text-muted mb-0">Фото первого экрана. Рекомендуется 3–6 горизонтальных фото 1920×1080 или больше. Пока своих фото нет — показываются стандартные фото отеля.</p>
                 </div>
                 <a class="btn btn-outline-dark" href="<?= e(url()) ?>" target="_blank" rel="noopener">
                     <i class="bi bi-eye me-1"></i> Посмотреть главную
@@ -147,7 +148,14 @@ $interval = heroSliderInterval();
             </div>
 
             <?php if (!$slides): ?>
-                <div class="alert alert-info">Слайдер пуст — на главной показывается тёмный фон. Загрузите первое фото выше.</div>
+                <div class="alert alert-info">Своих фото пока нет — на главной показываются стандартные фото отеля (ниже). Загрузите свои фото выше, чтобы заменить их.</div>
+                <?php if ($defaultSlides): ?>
+                <div class="d-flex flex-wrap gap-2 mb-4">
+                    <?php foreach ($defaultSlides as $ds): ?>
+                    <img src="<?= e(heroSlideUrl($ds['image'])) ?>" class="slide-thumb" alt="" style="opacity:.85">
+                    <?php endforeach; ?>
+                </div>
+                <?php endif; ?>
             <?php else: ?>
                 <form method="post">
                     <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">

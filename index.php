@@ -48,16 +48,7 @@ try {
     ];
 }
 
-// All active rooms for the booking widget selector.
-$widgetRooms = [];
-try {
-    $stmt = getDB()->query('SELECT slug, name_ru, name_en, max_guests FROM rooms WHERE is_active = 1 ORDER BY sort_order, id');
-    $widgetRooms = $stmt->fetchAll();
-} catch (Exception $e) {
-    $widgetRooms = [];
-}
-
-// Hero slider.
+// Hero slider (bundled hotel photos are used until custom ones are uploaded in admin).
 $heroSlides = getHeroSlides();
 $heroAutoplay = heroSliderAutoplay() ? '1' : '0';
 $heroInterval = heroSliderInterval();
@@ -83,8 +74,9 @@ require_once __DIR__ . '/includes/header.php';
 
     <div class="container hero-container">
         <div class="hero-content col-lg-9">
-            <div class="hero-badge" data-inline-key="hero-badge">
-                <?= t(['ru'=>'Бесконтактный отель · 24/7','en'=>'Contactless · 24/7','de'=>'Kontaktlos · 24/7']) ?>
+            <div class="hero-kicker">
+                <?= icon('pin') ?>
+                <span data-inline-key="hero-kicker"><?= t(['ru'=>'Райт-бай-Зеефельд · Тироль, Австрия','en'=>'Reith bei Seefeld · Tyrol, Austria','de'=>'Reith bei Seefeld · Tirol, Österreich']) ?></span>
             </div>
             <h1 data-inline-key="hero-title">
                 <?= t([
@@ -100,32 +92,25 @@ require_once __DIR__ . '/includes/header.php';
                     'de' => 'Zehn moderne Apartments mit voller Küche. Self-Check-in jederzeit. Ruhiges Haus in Reith bei Seefeld — 20 Minuten zu den Pisten und der Römerstraße Via Claudia Augusta.'
                 ]) ?>
             </p>
-
-            <!-- Feature pills -->
-            <div class="hero-pills">
-                <span class="hero-pill" data-inline-key="hero-pill-1"><?= t(['ru'=>'10 квартир','en'=>'10 apartments','de'=>'10 Wohnungen']) ?></span>
-                <span class="hero-pill" data-inline-key="hero-pill-2"><?= t(['ru'=>'Кухня в каждой','en'=>'Kitchen in each','de'=>'Küche in jeder']) ?></span>
-                <span class="hero-pill" data-inline-key="hero-pill-3"><?= t(['ru'=>'Двор и парковка','en'=>'Courtyard & parking','de'=>'Hof & Parkplatz']) ?></span>
-                <span class="hero-pill" data-inline-key="hero-pill-4"><?= t(['ru'=>'Заезд круглосуточно','en'=>'24/7 check-in','de'=>'Check-in rund um die Uhr']) ?></span>
-                <span class="hero-pill" data-inline-key="hero-pill-5"><?= t(['ru'=>'Общая постирочная','en'=>'Shared laundry','de'=>'Gemeinschaftswaschraum']) ?></span>
-            </div>
+            <a class="hero-discover" href="<?= url('apartments.php') ?>">
+                <span><?= t(['ru'=>'Смотреть апартаменты','en'=>'Discover the apartments','de'=>'Apartments entdecken']) ?></span>
+                <?= icon('arrow-down') ?>
+            </a>
         </div>
     </div>
 
     <?php if (count($heroSlides) > 1): ?>
-    <div class="hero-slider-nav">
+    <div class="hero-counter" role="group" aria-label="Slider">
         <button type="button" class="hero-arrow hero-prev" aria-label="←">‹</button>
-        <div class="hero-dots">
-            <?php foreach ($heroSlides as $i => $slide): ?>
-            <button type="button" class="hero-dot<?= $i === 0 ? ' is-active' : '' ?>" data-slide="<?= $i ?>" aria-label="Слайд <?= $i + 1 ?>"></button>
-            <?php endforeach; ?>
-        </div>
+        <span class="hero-current">01</span>
+        <span class="hero-progress"><span class="hero-progress-bar"></span></span>
+        <span class="hero-total"><?= str_pad((string)count($heroSlides), 2, '0', STR_PAD_LEFT) ?></span>
         <button type="button" class="hero-arrow hero-next" aria-label="→">›</button>
     </div>
     <?php elseif ($isAdmin): ?>
-    <div class="hero-slider-nav">
+    <div class="hero-counter">
         <a class="hero-manage" href="<?= e(url('admin/slider.php')) ?>">
-            <i class="bi bi-images me-1"></i> <?= $heroSlides ? 'Управлять слайдером' : 'Добавить фото в слайдер' ?>
+            <?= icon('images', 'me-1') ?><?= $heroSlides ? 'Управлять слайдером' : 'Добавить фото в слайдер' ?>
         </a>
     </div>
     <?php endif; ?>
@@ -134,47 +119,34 @@ require_once __DIR__ . '/includes/header.php';
 <!-- Booking widget -->
 <section class="booking-widget-section">
     <div class="container">
-        <form class="booking-widget" action="<?= url('booking.php') ?>" method="get" id="booking-widget-form">
-            <div class="booking-widget-title">
-                <i class="bi bi-calendar-check"></i>
-                <span data-inline-key="widget-title"><?= t(['ru'=>'Проверьте доступность','en'=>'Check availability','de'=>'Verfügbarkeit prüfen']) ?></span>
-                <span class="booking-nights d-none" id="booking-nights"></span>
+        <form class="booking-widget" action="<?= url('booking.php') ?>" method="get" id="booking-widget-form" data-lang="<?= e(currentLang()) ?>">
+            <div class="bw-lead">
+                <div class="bw-kicker"><?= t(['ru'=>'Ваш отдых в Альпах','en'=>'Your alpine escape','de'=>'Ihre Alpen-Auszeit']) ?></div>
+                <div class="bw-title" data-inline-key="widget-title"><?= t(['ru'=>'Хорошие даты.<br>Великие горы.','en'=>'Good dates.<br>Great mountains.','de'=>'Schöne Tage.<br>Große Berge.']) ?></div>
+                <div class="booking-nights d-none" id="booking-nights"></div>
             </div>
-            <div class="booking-widget-grid">
-                <label class="booking-field">
-                    <span class="booking-label"><i class="bi bi-box-arrow-in-right"></i> <?= t(['ru'=>'Заезд','en'=>'Check-in','de'=>'Anreise']) ?></span>
-                    <input type="date" name="inn" id="bw-inn" required>
-                </label>
-                <label class="booking-field">
-                    <span class="booking-label"><i class="bi bi-box-arrow-right"></i> <?= t(['ru'=>'Выезд','en'=>'Check-out','de'=>'Abreise']) ?></span>
-                    <input type="date" name="out" id="bw-out" required>
-                </label>
-                <label class="booking-field booking-field-sm">
-                    <span class="booking-label"><i class="bi bi-people"></i> <?= t(['ru'=>'Гости','en'=>'Guests','de'=>'Gäste']) ?></span>
-                    <select name="guests" id="bw-guests">
-                        <?php for ($i = 1; $i <= 6; $i++): ?>
-                        <option value="<?= $i ?>" <?= $i === 2 ? 'selected' : '' ?>><?= $i ?></option>
-                        <?php endfor; ?>
-                    </select>
-                </label>
-                <label class="booking-field">
-                    <span class="booking-label"><i class="bi bi-house"></i> <?= t(['ru'=>'Апартамент','en'=>'Apartment','de'=>'Apartment']) ?></span>
-                    <select name="apartment" id="bw-apartment">
-                        <option value=""><?= t(['ru'=>'Любой доступный','en'=>'Any available','de'=>'Beliebig verfügbar']) ?></option>
-                        <?php foreach ($widgetRooms as $wr): ?>
-                        <option value="<?= e($wr['slug']) ?>"><?= e(t(['ru' => $wr['name_ru'], 'en' => $wr['name_en'] ?? $wr['name_ru']])) ?></option>
-                        <?php endforeach; ?>
-                    </select>
-                </label>
-                <button type="submit" class="booking-submit">
-                    <i class="bi bi-search me-1"></i>
-                    <span data-inline-key="widget-button"><?= t(['ru'=>'Показать квартиры','en'=>'Show apartments','de'=>'Wohnungen zeigen']) ?></span>
+            <label class="bw-field">
+                <span class="bw-label"><?= t(['ru'=>'Заезд','en'=>'Arrival','de'=>'Anreise']) ?></span>
+                <input type="date" name="inn" id="bw-inn" class="bw-control bw-date" required>
+            </label>
+            <label class="bw-field">
+                <span class="bw-label"><?= t(['ru'=>'Выезд','en'=>'Departure','de'=>'Abreise']) ?></span>
+                <input type="date" name="out" id="bw-out" class="bw-control bw-date" required>
+            </label>
+            <label class="bw-field">
+                <span class="bw-label"><?= t(['ru'=>'Гости','en'=>'Guests','de'=>'Gäste']) ?></span>
+                <select name="guests" id="bw-guests" class="bw-control bw-select">
+                    <?php for ($i = 1; $i <= 6; $i++): ?>
+                    <option value="<?= $i ?>" <?= $i === 2 ? 'selected' : '' ?>><?= $i ?> <?= t(['ru'=>'гостя','en'=>'guests','de'=>'Gäste']) ?></option>
+                    <?php endfor; ?>
+                </select>
+            </label>
+            <div class="bw-action">
+                <button type="submit" class="bw-submit">
+                    <span data-inline-key="widget-button"><?= t(['ru'=>'Проверить доступность','en'=>'Check availability','de'=>'Verfügbarkeit prüfen']) ?></span>
+                    <?= icon('arrow-ur') ?>
                 </button>
-            </div>
-            <div class="booking-trust">
-                <span><i class="bi bi-tag"></i> <?= t(['ru'=>'Лучшая цена — на сайте','en'=>'Best price on this website','de'=>'Bester Preis auf dieser Website']) ?></span>
-                <span><i class="bi bi-lightning-charge"></i> <?= t(['ru'=>'Мгновенное подтверждение','en'=>'Instant confirmation','de'=>'Sofortige Bestätigung']) ?></span>
-                <span><i class="bi bi-key"></i> <?= t(['ru'=>'Самозаселение 24/7','en'=>'Self check-in 24/7','de'=>'Self-Check-in 24/7']) ?></span>
+                <div class="bw-note"><?= t(['ru'=>'Бронируйте напрямую — лучшая цена.','en'=>'Book direct for the best available rate.','de'=>'Direkt buchen zum besten Preis.']) ?></div>
             </div>
         </form>
     </div>
@@ -186,7 +158,7 @@ require_once __DIR__ . '/includes/header.php';
         <div class="row g-4 text-center">
             <div class="col-md-4">
                 <div class="feature-box">
-                    <div class="feature-icon"><i class="bi bi-key"></i></div>
+                    <div class="feature-icon"><?= icon('key') ?></div>
                     <h4 class="h5 mb-2" data-inline-key="feat-1-title"><?= t(['ru'=>'Самозаселение 24/7','en'=>'Self check-in 24/7','de'=>'Self-Check-in 24/7']) ?></h4>
                     <p class="text-muted small mb-0" data-inline-key="feat-1-text">
                         <?= t(['ru'=>'Нет ресепшена. Ключи, инструкции и поддержка — через телефон.','en'=>'No reception. Keys, instructions and support via phone.','de'=>'Kein Empfang. Schlüssel, Anweisungen und Support per Telefon.']) ?>
@@ -195,7 +167,7 @@ require_once __DIR__ . '/includes/header.php';
             </div>
             <div class="col-md-4">
                 <div class="feature-box">
-                    <div class="feature-icon"><i class="bi bi-house-heart"></i></div>
+                    <div class="feature-icon"><?= icon('home') ?></div>
                     <h4 class="h5 mb-2" data-inline-key="feat-2-title"><?= t(['ru'=>'Как дома','en'=>'Like home','de'=>'Wie zu Hause']) ?></h4>
                     <p class="text-muted small mb-0" data-inline-key="feat-2-text">
                         <?= t(['ru'=>'Полная кухня, посуда, кофемашина, холодильник, интернет. Всё для комфортной жизни.','en'=>'Full kitchen, dishes, coffee machine, fridge, internet. Everything for comfortable living.','de'=>'Volle Küche, Geschirr, Kaffeemaschine, Kühlschrank, Internet. Alles für angenehmes Wohnen.']) ?>
@@ -204,7 +176,7 @@ require_once __DIR__ . '/includes/header.php';
             </div>
             <div class="col-md-4">
                 <div class="feature-box">
-                    <div class="feature-icon"><i class="bi bi-geo"></i></div>
+                    <div class="feature-icon"><?= icon('mountain') ?></div>
                     <h4 class="h5 mb-2" data-inline-key="feat-3-title"><?= t(['ru'=>'Идеальная локация','en'=>'Perfect location','de'=>'Perfekte Lage']) ?></h4>
                     <p class="text-muted small mb-0" data-inline-key="feat-3-text">
                         <?= t(['ru'=>'Эпицентр лыжных трасс и Via Claudia Augusta. Тихо, но рядом со всем.','en'=>'Epicentre of ski slopes and Via Claudia Augusta. Quiet, yet close to everything.','de'=>'Zentrum der Skipisten und Via Claudia Augusta. Ruhig, aber nah an allem.']) ?>
@@ -226,7 +198,8 @@ require_once __DIR__ . '/includes/header.php';
                 </p>
             </div>
             <a href="<?= url('apartments.php') ?>" class="btn btn-outline-dark mt-3 mt-md-0" data-inline-key="rooms-all">
-                <?= t(['ru'=>'Все апартаменты','en'=>'All apartments','de'=>'Alle Apartments']) ?> →
+                <?= t(['ru'=>'Все апартаменты','en'=>'All apartments','de'=>'Alle Apartments']) ?>
+                <?= icon('arrow-right', 'ms-1') ?>
             </a>
         </div>
 
@@ -250,9 +223,9 @@ require_once __DIR__ . '/includes/header.php';
                                 <?= e($room['short_desc_ru'] ?? '') ?>
                             </p>
                             <div class="room-meta mb-3">
-                                <span><i class="bi bi-rulers"></i> <?= (int)$room['area'] ?> м²</span>
-                                <span><i class="bi bi-door-open"></i> <?= (int)$room['bedrooms'] ?> <?= t(['ru'=>'сп.','en'=>'bed','de'=>'SZ']) ?></span>
-                                <span><i class="bi bi-people"></i> <?= (int)$room['max_guests'] ?></span>
+                                <span><?= icon('area') ?> <?= (int)$room['area'] ?> м²</span>
+                                <span><?= icon('bed') ?> <?= (int)$room['bedrooms'] ?> <?= t(['ru'=>'сп.','en'=>'bed','de'=>'SZ']) ?></span>
+                                <span><?= icon('users') ?> <?= (int)$room['max_guests'] ?></span>
                             </div>
                             <div class="d-flex justify-content-between align-items-center">
                                 <div class="room-price">
@@ -269,8 +242,47 @@ require_once __DIR__ . '/includes/header.php';
     </div>
 </section>
 
+<!-- The house -->
+<section class="section bg-sand" id="the-house">
+    <div class="container">
+        <div class="mb-5">
+            <p class="house-kicker" data-inline-key="house-kicker"><?= t(['ru'=>'Дом','en'=>'The house','de'=>'Das Haus']) ?></p>
+            <h2 class="section-title" data-inline-key="house-title"><?= t(['ru'=>'Продуманная база в Альпах','en'=>'A thoughtful alpine base','de'=>'Eine durchdachte Basis in den Alpen']) ?></h2>
+            <p class="section-subtitle mb-0" data-inline-key="house-sub">
+                <?= t([
+                    'ru' => 'Светлые апартаменты с полной кухней, деревянная лестница и общая игровая — дом для медленных утр и долгих прогулок.',
+                    'en' => 'Bright apartments with full kitchens, a wooden staircase and a shared games room — a house for slow mornings and long walks.',
+                    'de' => 'Helle Apartments mit voller Küche, Holztreppe und gemeinsamem Spielzimmer — ein Haus für langsame Morgen und lange Spaziergänge.'
+                ]) ?>
+            </p>
+        </div>
+        <div class="house-grid">
+            <figure class="house-item house-main" data-inline-image="house-exterior">
+                <img src="<?= e(url('assets/img/hotel/exterior.jpg')) ?>" alt="<?= t(['ru'=>'Дом в Райте у Зеефельда','en'=>'The house in Reith','de'=>'Das Haus in Reith']) ?>" loading="lazy">
+                <figcaption data-inline-key="house-cap-1"><?= t(['ru'=>'Дом в Райте у Зеефельда','en'=>'The house in Reith','de'=>'Das Haus in Reith']) ?></figcaption>
+            </figure>
+            <figure class="house-item" data-inline-image="house-living">
+                <img src="<?= e(url('assets/img/hotel/living.jpg')) ?>" alt="<?= t(['ru'=>'Гостиная','en'=>'Living room','de'=>'Wohnzimmer']) ?>" loading="lazy">
+                <figcaption data-inline-key="house-cap-2"><?= t(['ru'=>'Гостиная','en'=>'Living room','de'=>'Wohnzimmer']) ?></figcaption>
+            </figure>
+            <figure class="house-item" data-inline-image="house-kitchen">
+                <img src="<?= e(url('assets/img/hotel/kitchen.jpg')) ?>" alt="<?= t(['ru'=>'Кухня в каждом апартаменте','en'=>'Kitchen in every apartment','de'=>'Küche in jedem Apartment']) ?>" loading="lazy">
+                <figcaption data-inline-key="house-cap-3"><?= t(['ru'=>'Кухня в каждом апартаменте','en'=>'Kitchen in every apartment','de'=>'Küche in jedem Apartment']) ?></figcaption>
+            </figure>
+            <figure class="house-item" data-inline-image="house-stair">
+                <img src="<?= e(url('assets/img/hotel/stair.jpg')) ?>" alt="<?= t(['ru'=>'Лестница','en'=>'Staircase','de'=>'Treppe']) ?>" loading="lazy">
+                <figcaption data-inline-key="house-cap-4"><?= t(['ru'=>'Лестница','en'=>'Staircase','de'=>'Treppe']) ?></figcaption>
+            </figure>
+            <figure class="house-item" data-inline-image="house-games">
+                <img src="<?= e(url('assets/img/hotel/games.jpg')) ?>" alt="<?= t(['ru'=>'Игровая комната','en'=>'Games room','de'=>'Spielzimmer']) ?>" loading="lazy">
+                <figcaption data-inline-key="house-cap-5"><?= t(['ru'=>'Игровая комната','en'=>'Games room','de'=>'Spielzimmer']) ?></figcaption>
+            </figure>
+        </div>
+    </div>
+</section>
+
 <!-- Guide teaser -->
-<section class="section bg-sand">
+<section class="section">
     <div class="container">
         <div class="row align-items-center g-5">
             <div class="col-lg-5">
@@ -330,7 +342,7 @@ require_once __DIR__ . '/includes/header.php';
                     ]) ?>
                 </p>
                 <a href="<?= url('booking.php') ?>" class="btn btn-hero btn-lg px-5" data-inline-key="cta-button">
-                    <i class="bi bi-calendar-check me-2"></i>
+                    <?= icon('calendar', 'me-2') ?>
                     <?= t(['ru'=>'Перейти к бронированию','en'=>'Go to booking','de'=>'Zur Buchung']) ?>
                 </a>
             </div>
@@ -341,14 +353,22 @@ require_once __DIR__ . '/includes/header.php';
 <script src="<?= url('assets/js/hero-slider.js') ?>" defer></script>
 <script>
 document.addEventListener('DOMContentLoaded', function () {
+    var form = document.getElementById('booking-widget-form');
     var inn = document.getElementById('bw-inn');
     var out = document.getElementById('bw-out');
     var nights = document.getElementById('booking-nights');
     if (!inn || !out) return;
+    var lang = form ? form.getAttribute('data-lang') : 'ru';
+    function nightWord(n) {
+        if (lang === 'de') return n === 1 ? 'Nacht' : 'Nächte';
+        if (lang === 'en') return n === 1 ? 'night' : 'nights';
+        if (n % 10 === 1 && n % 100 !== 11) return 'ночь';
+        if (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14)) return 'ночи';
+        return 'ночей';
+    }
     var today = new Date();
     function iso(d) { return d.toISOString().slice(0, 10); }
     inn.min = iso(today);
-    var defOut = new Date(today.getTime() + 86400000);
     // Preselect: check-in = today + 7, check-out = + 10 (only as a hint).
     var hintIn = new Date(today.getTime() + 7 * 86400000);
     var hintOut = new Date(today.getTime() + 10 * 86400000);
@@ -366,10 +386,7 @@ document.addEventListener('DOMContentLoaded', function () {
             var dOut = new Date(out.value + 'T12:00:00');
             var n = Math.round((dOut - dIn) / 86400000);
             if (n > 0) {
-                var word = 'ночей';
-                if (n % 10 === 1 && n % 100 !== 11) word = 'ночь';
-                else if (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14)) word = 'ночи';
-                nights.textContent = n + ' ' + word;
+                nights.textContent = '· ' + n + ' ' + nightWord(n);
                 nights.classList.remove('d-none');
                 return;
             }

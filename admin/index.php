@@ -1,6 +1,7 @@
 <?php
 require_once dirname(__DIR__) . '/includes/config.php';
 require_once __DIR__ . '/i18n.php';
+require_once dirname(__DIR__) . '/includes/hero_slider.php';
 
 // Простая проверка авторизации
 if (empty($_SESSION['admin_logged_in'])) {
@@ -33,10 +34,10 @@ $roomsTotal = dashCount('SELECT COUNT(*) FROM rooms');
 $postsCount = dashCount('SELECT COUNT(*) FROM posts WHERE is_published=1');
 $pagesCount = dashCount("SELECT COUNT(*) FROM pages WHERE is_active=1 AND slug NOT IN ('home_hero','about')");
 $slidesCount = 0;
+$slidesCustom = 0;
 try {
-    $raw = (string)getSetting('hero_slides', '[]');
-    $arr = json_decode($raw, true);
-    $slidesCount = is_array($arr) ? count($arr) : 0;
+    $slidesCustom = count(getHeroDbSlides());
+    $slidesCount = count(getHeroSlides());
 } catch (Exception $e) { $slidesCount = '—'; }
 
 $smoobuOn = (bool)getSetting('smoobu_embed_code');
@@ -116,7 +117,7 @@ $adminVersion = is_file($adminVersionFile) ? trim((string)file_get_contents($adm
                 <div class="col-6 col-lg-3">
                     <div class="stat-card">
                         <div class="text-muted small">Слайдов на главной</div>
-                        <div class="num"><?= e((string)$slidesCount) ?></div>
+                        <div class="num"><?= e((string)$slidesCount) ?> <small class="text-muted fs-6"><?= $slidesCustom > 0 ? 'свои' : 'стандарт' ?></small></div>
                         <a href="slider.php" class="small">Управлять →</a>
                     </div>
                 </div>
@@ -163,7 +164,7 @@ $adminVersion = is_file($adminVersionFile) ? trim((string)file_get_contents($adm
                                 <li><span class="status-dot mt-1 <?= $uploadsWritable ? 'status-ok' : 'status-fail' ?>"></span><span>Папка загрузок <code>assets/uploads</code> — <?= $uploadsWritable ? 'доступна для записи' : '<strong>нет записи! Проверьте права (755/775)</strong>' ?></span></li>
                                 <li><span class="status-dot mt-1 <?= $legalOk ? 'status-ok' : 'status-warn' ?>"></span><span>Юридические страницы (Impressum / Privacy / Rules) — <?= $legalOk ? 'на месте' : 'отсутствуют' ?></span></li>
                                 <li><span class="status-dot mt-1 <?= $smoobuOn ? 'status-ok' : 'status-warn' ?>"></span><span>Smoobu — <?= $smoobuOn ? 'код вставлен, виджет живой' : 'показывается демо-форма (вставьте код в Настройках)' ?></span></li>
-                                <li><span class="status-dot mt-1 <?= ($slidesCount > 0) ? 'status-ok' : 'status-warn' ?>"></span><span>Слайдер главной — <?= ($slidesCount > 0) ? ('фото: ' . e((string)$slidesCount)) : 'пуст, загрузите фото' ?></span></li>
+                                <li><span class="status-dot mt-1 <?= ($slidesCount > 0) ? 'status-ok' : 'status-warn' ?>"></span><span>Слайдер главной — <?= ($slidesCount > 0) ? ('фото: ' . e((string)$slidesCount) . ($slidesCustom > 0 ? '' : ' (стандартные, можно загрузить свои)')) : 'пуст, загрузите фото' ?></span></li>
                                 <li><span class="status-dot mt-1 <?= $dbOk ? 'status-ok' : 'status-fail' ?>"></span><span>Пользовательских страниц опубликовано: <?= e((string)$pagesCount) ?></span></li>
                             </ul>
                         </div>

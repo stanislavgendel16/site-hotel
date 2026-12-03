@@ -28,6 +28,16 @@ document.addEventListener('DOMContentLoaded', function () {
         observer.observe(el);
     });
 
+    // Transparent hero header (v2.2): solid background after scrolling.
+    var heroNav = document.querySelector('.navbar-hero');
+    if (heroNav) {
+        var toggleHeroNav = function () {
+            heroNav.classList.toggle('is-scrolled', window.scrollY > 30);
+        };
+        window.addEventListener('scroll', toggleHeroNav, { passive: true });
+        toggleHeroNav();
+    }
+
     // Sticky mobile booking button (v2.1): show after scrolling past the hero.
     var stickyBook = document.getElementById('sticky-book');
     if (stickyBook) {

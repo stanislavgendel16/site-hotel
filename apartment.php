@@ -96,10 +96,10 @@ require_once __DIR__ . '/includes/header.php';
                 <p class="text-muted mb-4"><?= e($room['short_desc_ru'] ?? '') ?></p>
 
                 <ul class="list-unstyled d-flex flex-wrap gap-3 mb-4 room-meta">
-                    <li><i class="bi bi-rulers" aria-hidden="true"></i> <?= (int)$room['area'] ?> м²</li>
-                    <li><i class="bi bi-door-open" aria-hidden="true"></i> <?= (int)$room['bedrooms'] ?> <?= t(['ru'=>'спальни','en'=>'bedrooms','de'=>'Schlafzimmer']) ?></li>
-                    <li><i class="bi bi-droplet" aria-hidden="true"></i> <?= (int)($room['bathrooms'] ?? 1) ?> <?= t(['ru'=>'санузла','en'=>'bathrooms','de'=>'Bäder']) ?></li>
-                    <li><i class="bi bi-people" aria-hidden="true"></i> <?= (int)$room['max_guests'] ?> <?= t(['ru'=>'гостей','en'=>'guests','de'=>'Gäste']) ?></li>
+                    <li><?= icon('area') ?> <?= (int)$room['area'] ?> м²</li>
+                    <li><?= icon('bed') ?> <?= (int)$room['bedrooms'] ?> <?= t(['ru'=>'спальни','en'=>'bedrooms','de'=>'Schlafzimmer']) ?></li>
+                    <li><?= icon('bath') ?> <?= (int)($room['bathrooms'] ?? 1) ?> <?= t(['ru'=>'санузла','en'=>'bathrooms','de'=>'Bäder']) ?></li>
+                    <li><?= icon('users') ?> <?= (int)$room['max_guests'] ?> <?= t(['ru'=>'гостей','en'=>'guests','de'=>'Gäste']) ?></li>
                     <?php if (!empty($room['has_sauna'])): ?>
                     <li><span class="badge bg-dark">Sauna</span></li>
                     <?php endif; ?>
@@ -112,7 +112,7 @@ require_once __DIR__ . '/includes/header.php';
 
                 <p>
                     <a href="<?= url('booking.php?apartment=' . urlencode($room['slug'])) ?>" class="btn btn-hero btn-lg w-100">
-                        <i class="bi bi-calendar-check me-2" aria-hidden="true"></i>
+                        <?= icon('calendar', 'me-2') ?>
                         <?= t(['ru'=>'Забронировать','en'=>'Book this apartment','de'=>'Dieses Apartment buchen']) ?>
                     </a>
                 </p>

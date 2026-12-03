@@ -41,7 +41,7 @@ require_once __DIR__ . '/includes/header.php';
                     <div class="booking-card">
                         <div class="alert alert-light border mb-4">
                             <div class="d-flex align-items-start gap-3">
-                                <i class="bi bi-info-circle fs-4 text-oak"></i>
+                                <span class="text-oak" style="font-size:1.5rem"><?= icon('info') ?></span>
                                 <div>
                                     <strong><?= t(['ru'=>'Модуль бронирования Smoobu','en'=>'Smoobu Booking Module','de'=>'Smoobu Buchungsmodul']) ?></strong>
                                     <p class="mb-0 small text-muted">
@@ -57,7 +57,7 @@ require_once __DIR__ . '/includes/header.php';
 
                         <?php if ($prefillInn && $prefillOut): ?>
                         <div class="alert alert-success">
-                            <i class="bi bi-calendar-check me-1"></i>
+                            <?= icon('calendar', 'me-1') ?>
                             <?= t(['ru'=>'Вы выбрали:','en'=>'You selected:','de'=>'Sie haben gewählt:']) ?>
                             <strong><?= e($prefillInn) ?> → <?= e($prefillOut) ?></strong>
                             · <?= (int)$prefillGuests ?> <?= t(['ru'=>'гостей','en'=>'guests','de'=>'Gäste']) ?>
@@ -110,7 +110,7 @@ require_once __DIR__ . '/includes/header.php';
                             </div>
                             <div class="col-12 mt-4">
                                 <button type="submit" class="btn btn-hero w-100 py-3">
-                                    <i class="bi bi-calendar-check me-2"></i>
+                                    <?= icon('calendar', 'me-2') ?>
                                     <?= t(['ru'=>'Проверить доступность','en'=>'Check availability','de'=>'Verfügbarkeit prüfen']) ?>
                                 </button>
                             </div>
@@ -133,17 +133,17 @@ require_once __DIR__ . '/includes/header.php';
 
                 <div class="row g-4 mt-5 text-center">
                     <div class="col-md-4">
-                        <i class="bi bi-shield-check fs-3 text-oak"></i>
+                        <span class="trust-icon text-oak"><?= icon('shield') ?></span>
                         <h6 class="mt-2"><?= t(['ru'=>'Безопасная оплата','en'=>'Secure payment','de'=>'Sichere Zahlung']) ?></h6>
                         <p class="small text-muted mb-0"><?= t(['ru'=>'Через Smoobu + Stripe / PayPal','en'=>'Via Smoobu + Stripe / PayPal','de'=>'Über Smoobu + Stripe / PayPal']) ?></p>
                     </div>
                     <div class="col-md-4">
-                        <i class="bi bi-phone fs-3 text-oak"></i>
+                        <span class="trust-icon text-oak"><?= icon('phone') ?></span>
                         <h6 class="mt-2"><?= t(['ru'=>'Мобильный ключ','en'=>'Mobile key','de'=>'Mobiler Schlüssel']) ?></h6>
                         <p class="small text-muted mb-0"><?= t(['ru'=>'Инструкции на телефон','en'=>'Instructions to your phone','de'=>'Anweisungen aufs Handy']) ?></p>
                     </div>
                     <div class="col-md-4">
-                        <i class="bi bi-chat-dots fs-3 text-oak"></i>
+                        <span class="trust-icon text-oak"><?= icon('chat') ?></span>
                         <h6 class="mt-2"><?= t(['ru'=>'Поддержка 24/7','en'=>'Support 24/7','de'=>'Support 24/7']) ?></h6>
                         <p class="small text-muted mb-0"><?= t(['ru'=>'Сообщения и помощь онлайн','en'=>'Messages and online help','de'=>'Nachrichten und Online-Hilfe']) ?></p>
                     </div>

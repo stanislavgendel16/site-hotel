@@ -110,6 +110,14 @@ function url(string $path = ''): string {
     return BASE_URL . '/' . ltrim($path, '/');
 }
 
+// Строгая одноцветная иконка из SVG-спрайта (наследует currentColor).
+// Пример использования в шаблонах: icon("pin"), icon("arrow-right", "ms-1")
+function icon(string $name, string $class = ''): string {
+    $name = preg_replace('/[^a-z-]/', '', $name);
+    $cls = trim('icon ' . $class);
+    return '<svg class="' . e($cls) . '" aria-hidden="true"><use href="' . e(url('assets/img/icons.svg#i-' . $name)) . '"></use></svg>';
+}
+
 // Старт сессии
 if (session_status() === PHP_SESSION_NONE) {
     session_start();

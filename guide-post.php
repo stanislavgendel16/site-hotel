@@ -97,7 +97,7 @@ require_once __DIR__ . '/includes/header.php';
 
                 <div class="mt-5 pt-4 border-top">
                     <a href="<?= url('guide.php') ?>" class="btn btn-outline-dark">
-                        ← <?= t(['ru'=>'Все статьи','en'=>'All articles','de'=>'Alle Artikel']) ?>
+                        <?= icon('arrow-left', 'me-1') ?><?= t(['ru'=>'Все статьи','en'=>'All articles','de'=>'Alle Artikel']) ?>
                     </a>
                 </div>
             </div>
