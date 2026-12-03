@@ -13,6 +13,7 @@ function adminT(string $key): string {
         'dashboard'=>['ru'=>'Дашборд','en'=>'Dashboard','de'=>'Dashboard'],
         'apartments'=>['ru'=>'Апартаменты','en'=>'Apartments','de'=>'Apartments'],
         'guide'=>['ru'=>'Путеводитель','en'=>'Guide','de'=>'Reiseführer'],
+        'media'=>['ru'=>'Медиа','en'=>'Media','de'=>'Medien'],
         'pages'=>['ru'=>'Страницы','en'=>'Pages','de'=>'Seiten'],
         'menu'=>['ru'=>'Меню сайта','en'=>'Site menu','de'=>'Website-Menü'],
         'favicon'=>['ru'=>'Иконка сайта','en'=>'Site icon','de'=>'Website-Symbol'],
