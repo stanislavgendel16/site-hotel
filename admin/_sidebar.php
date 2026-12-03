@@ -5,6 +5,8 @@
  */
 require_once __DIR__ . '/i18n.php';
 $adminCurrentFile = basename($_SERVER['PHP_SELF'] ?? '');
+$adminVersionFile = dirname(__DIR__) . '/VERSION';
+$adminVersion = is_file($adminVersionFile) ? trim((string)file_get_contents($adminVersionFile)) : '';
 $adminNavItems = [
     ['file' => 'index.php', 'icon' => 'speedometer2', 'label' => adminT('dashboard')],
     ['file' => 'pages.php', 'icon' => 'files', 'label' => adminT('pages')],
@@ -15,7 +17,7 @@ $adminNavItems = [
 ];
 ?>
 <div class="col-md-3 col-lg-2 sidebar p-0">
-    <div class="brand">TOPTIME Desk</div>
+    <div class="brand">TOPTIME Desk<?php if ($adminVersion !== ''): ?><small class="d-block mt-1 text-white-50">v<?= e($adminVersion) ?></small><?php endif; ?></div>
     <nav class="p-3" aria-label="<?= e(adminT('settings')) ?>">
         <?php foreach ($adminNavItems as $item): ?>
             <a href="<?= e($item['file']) ?>" class="<?= $adminCurrentFile === $item['file'] ? 'active' : '' ?>">
