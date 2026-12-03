@@ -17,6 +17,7 @@ function adminT(string $key): string {
         'menu'=>['ru'=>'Меню сайта','en'=>'Site menu','de'=>'Website-Menü'],
         'favicon'=>['ru'=>'Иконка сайта','en'=>'Site icon','de'=>'Website-Symbol'],
         'settings'=>['ru'=>'Настройки','en'=>'Settings','de'=>'Einstellungen'],
+        'password'=>['ru'=>'Смена пароля','en'=>'Change password','de'=>'Passwort ändern'],
         'version'=>['ru'=>'Версия и обновления','en'=>'Version & updates','de'=>'Version & Updates'],
         'site'=>['ru'=>'Сайт','en'=>'Website','de'=>'Website'],
         'logout'=>['ru'=>'Выход','en'=>'Log out','de'=>'Abmelden'],

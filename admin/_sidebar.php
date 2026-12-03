@@ -14,6 +14,7 @@ $adminNavItems = [
     ['file' => 'rooms.php', 'icon' => 'house', 'label' => adminT('apartments')],
     ['file' => 'posts.php', 'icon' => 'journal-text', 'label' => adminT('guide')],
     ['file' => 'settings.php', 'icon' => 'gear', 'label' => adminT('settings')],
+    ['file' => 'password.php', 'icon' => 'key', 'label' => adminT('password')],
 ];
 ?>
 <div class="col-md-3 col-lg-2 sidebar p-0">

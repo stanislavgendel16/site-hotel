@@ -4,16 +4,25 @@
  * Для Beget: измените данные подключения к БД
  */
 
-// Режим отладки (на продакшене поставьте false)
-define('DEBUG', true);
+// Локальные переопределения для продакшена (БД, DEBUG).
+// Создайте на сервере includes/config.local.php по шаблону config.local.example.php.
+// Этот файл НЕ хранится в git и НЕ перезаписывается при деплое.
+$__toptimeLocal = __DIR__ . '/config.local.php';
+if (is_readable($__toptimeLocal)) {
+    require $__toptimeLocal;
+}
+unset($__toptimeLocal);
+
+// Значения ниже — только для разработки; config.local.php имеет приоритет.
+if (!defined('DEBUG')) define('DEBUG', true); // на продакшене: false (в config.local.php)
 
 // Подключение к базе данных Beget
-// В панели Beget: MySQL → создать БД → взять данные
-define('DB_HOST', 'localhost');
-define('DB_NAME', 'yourlogin_toptime');      // замените yourlogin на ваш логин Beget
-define('DB_USER', 'yourlogin_toptime');
-define('DB_PASS', 'your_password_here');
-define('DB_CHARSET', 'utf8mb4');
+// Реальные данные — только в config.local.php на сервере, никогда в git!
+if (!defined('DB_HOST')) define('DB_HOST', 'localhost');
+if (!defined('DB_NAME')) define('DB_NAME', 'yourlogin_toptime'); // замените yourlogin на ваш логин Beget
+if (!defined('DB_USER')) define('DB_USER', 'yourlogin_toptime');
+if (!defined('DB_PASS')) define('DB_PASS', 'your_password_here');
+if (!defined('DB_CHARSET')) define('DB_CHARSET', 'utf8mb4');
 
 // Пути
 define('BASE_PATH', dirname(__DIR__));
