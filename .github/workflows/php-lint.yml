@@ -6,8 +6,7 @@ on:
       - main
       - fix/admin-encoding-versioning
       - feature/visual-editor-redesign
-  pull_request:
-      - feature/visual-editor-redesign
+  pull_request: {}
 
 jobs:
   lint:
