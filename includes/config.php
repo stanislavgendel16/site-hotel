@@ -1,0 +1,119 @@
+<?php
+/**
+ * TOPTIME Holiday Apartments - Configuration
+ * Для Beget: измените данные подключения к БД
+ */
+
+// Режим отладки (на продакшене поставьте false)
+define('DEBUG', true);
+
+// Подключение к базе данных Beget
+// В панели Beget: MySQL → создать БД → взять данные
+define('DB_HOST', 'localhost');
+define('DB_NAME', 'yourlogin_toptime');      // замените yourlogin на ваш логин Beget
+define('DB_USER', 'yourlogin_toptime');
+define('DB_PASS', 'your_password_here');
+define('DB_CHARSET', 'utf8mb4');
+
+// Пути
+define('BASE_PATH', dirname(__DIR__));
+define('BASE_URL', ''); // если сайт в корне домена, оставьте пустым. Если в подпапке — '/subdir'
+define('UPLOADS_PATH', BASE_PATH . '/assets/uploads');
+define('UPLOADS_URL', BASE_URL . '/assets/uploads');
+
+// Секрет для сессий админки
+define('ADMIN_SESSION_NAME', 'toptime_admin');
+
+// Язык по умолчанию
+define('DEFAULT_LANG', 'ru');
+
+// Часовой пояс
+date_default_timezone_set('Europe/Vienna');
+
+// Обработка ошибок
+if (DEBUG) {
+    error_reporting(E_ALL);
+    ini_set('display_errors', 1);
+} else {
+    error_reporting(0);
+    ini_set('display_errors', 0);
+}
+
+// Автозагрузка простых классов (если понадобится)
+spl_autoload_register(function ($class) {
+    $file = BASE_PATH . '/includes/classes/' . $class . '.php';
+    if (file_exists($file)) {
+        require_once $file;
+    }
+});
+
+// Подключение к БД
+function getDB(): PDO {
+    static $pdo = null;
+    if ($pdo === null) {
+        $dsn = 'mysql:host=' . DB_HOST . ';dbname=' . DB_NAME . ';charset=' . DB_CHARSET;
+        $options = [
+            PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
+            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+            PDO::ATTR_EMULATE_PREPARES   => false,
+        ];
+        try {
+            $pdo = new PDO($dsn, DB_USER, DB_PASS, $options);
+        } catch (PDOException $e) {
+            if (DEBUG) {
+                die('Ошибка подключения к БД: ' . $e->getMessage());
+            }
+            die('Ошибка подключения к базе данных. Проверьте настройки.');
+        }
+    }
+    return $pdo;
+}
+
+// Получить настройку
+function getSetting(string $key, $default = null) {
+    static $cache = [];
+    if (isset($cache[$key])) {
+        return $cache[$key];
+    }
+    try {
+        $stmt = getDB()->prepare('SELECT setting_value FROM settings WHERE setting_key = ?');
+        $stmt->execute([$key]);
+        $row = $stmt->fetch();
+        $cache[$key] = $row ? $row['setting_value'] : $default;
+        return $cache[$key];
+    } catch (Exception $e) {
+        return $default;
+    }
+}
+
+// Текущий язык
+function currentLang(): string {
+    if (isset($_GET['lang']) && in_array($_GET['lang'], ['ru', 'en', 'de'])) {
+        $_SESSION['lang'] = $_GET['lang'];
+    }
+    return $_SESSION['lang'] ?? DEFAULT_LANG;
+}
+
+// Хелпер перевода (простой)
+function t(array $texts) {
+    $lang = currentLang();
+    return $texts[$lang] ?? $texts['ru'] ?? $texts['en'] ?? reset($texts);
+}
+
+// Безопасный вывод
+function e(?string $str): string {
+    return htmlspecialchars($str ?? '', ENT_QUOTES | ENT_HTML5, 'UTF-8');
+}
+
+// URL хелпер
+function url(string $path = ''): string {
+    return BASE_URL . '/' . ltrim($path, '/');
+}
+
+// Старт сессии
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
+// Media helpers
+require_once __DIR__ . '/media.php';
