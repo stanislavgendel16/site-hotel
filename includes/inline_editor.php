@@ -34,9 +34,10 @@ main section.inline-section-bg-light{background:#f5f2eb}
 main section.inline-section-bg-sand{background:#e9dfcc}
 main section.inline-section-bg-dark{background:#1a1612;color:#f8f5ee}
 main section.inline-section-bg-dark h1,main section.inline-section-bg-dark h2,main section.inline-section-bg-dark h3,main section.inline-section-bg-dark p{color:inherit}
-main section.inline-section-align-left{text-align:left}
-main section.inline-section-align-center{text-align:center}
-main section.inline-section-align-right{text-align:right}
+main section.inline-section-align-left,main section.inline-section-align-left .container,main section.inline-section-align-left .container *{text-align:left}
+main section.inline-section-align-center,main section.inline-section-align-center .container,main section.inline-section-align-center .container *{text-align:center}
+main section.inline-section-align-right,main section.inline-section-align-right .container,main section.inline-section-align-right .container *{text-align:right}
+main section.inline-section-bg-dark a{color:#d9bd7a}
 main section.inline-section-width-narrow>.container,main section.inline-section-width-narrow .container{max-width:760px}
 main section.inline-section-width-wide>.container,main section.inline-section-width-wide .container{max-width:1440px}
 
