@@ -101,7 +101,7 @@ try {
 
 $customPages = [];
 try {
-    $customPages = getDB()->query('SELECT id,slug,title_ru,is_active,updated_at FROM pages WHERE slug NOT IN ('home_hero','about') ORDER BY updated_at DESC,id DESC')->fetchAll();
+    $customPages = getDB()->query("SELECT id,slug,title_ru,is_active,updated_at FROM pages WHERE slug NOT IN ('home_hero','about') ORDER BY updated_at DESC,id DESC")->fetchAll();
 } catch (Throwable $e) {
     $error = $error ?: 'Не удалось загрузить список страниц: ' . $e->getMessage();
 }
