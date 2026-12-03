@@ -50,10 +50,13 @@
         return parts.join('>');
     }
 
-    const textElements = Array.from(main.querySelectorAll('h1,h2,h3,h4,h5,p,li')).filter(el =>
-        !el.closest('form,.booking-mini,button,nav,footer,.navbar,.site-footer,[data-no-inline-edit]') &&
-        !el.querySelector('a,button,img,svg,input,select,textarea')
-    );
+    const textElements = Array.from(main.querySelectorAll('.page-content,h1,h2,h3,h4,h5,p,li')).filter(el => {
+        if (el.closest('form,.booking-mini,button,nav,footer,.navbar,.site-footer,[data-no-inline-edit]')) return false;
+        // Edit the plain page-content container as one text field; avoid flattening
+        // nested markup in headings/paragraphs (bold, links, icons, etc.).
+        if (el.classList.contains('page-content')) return true;
+        return el.children.length === 0;
+    });
     const imageElements = Array.from(main.querySelectorAll('img')).filter(el =>
         !el.closest('form,.booking-mini,button,nav,footer,.navbar,.site-footer,[data-no-inline-edit]')
     );
