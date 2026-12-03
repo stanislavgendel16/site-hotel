@@ -26,6 +26,20 @@ window.TOPTIME_INLINE_EDITOR = {
 .inline-editor-toolbar button{border:0;border-radius:7px;background:#c4a35a;color:#1a1612;padding:10px 14px;font-weight:600;cursor:pointer}
 .inline-editor-status{max-width:220px;color:rgba(255,255,255,.8)}
 .inline-editor-status.is-error{color:#ffb4a9}
+.inline-editor-toolbar select{max-width:170px;min-width:110px;border:1px solid rgba(255,255,255,.2);border-radius:7px;background:#302a23;color:#fff;padding:9px 10px;font:13px system-ui,sans-serif}
+.inline-editor-toolbar .inline-editor-section{max-width:220px}
+.inline-editor-toolbar .inline-editor-save-style{background:#e8e0d0}
+main section.inline-section-selected{outline:2px dashed #c4a35a;outline-offset:-4px}
+main section.inline-section-bg-light{background:#f5f2eb}
+main section.inline-section-bg-sand{background:#e9dfcc}
+main section.inline-section-bg-dark{background:#1a1612;color:#f8f5ee}
+main section.inline-section-bg-dark h1,main section.inline-section-bg-dark h2,main section.inline-section-bg-dark h3,main section.inline-section-bg-dark p{color:inherit}
+main section.inline-section-align-left{text-align:left}
+main section.inline-section-align-center{text-align:center}
+main section.inline-section-align-right{text-align:right}
+main section.inline-section-width-narrow>.container,main section.inline-section-width-narrow .container{max-width:760px}
+main section.inline-section-width-wide>.container,main section.inline-section-width-wide .container{max-width:1440px}
+
 .inline-editor-active .inline-editable{outline:1px dashed #c4a35a;outline-offset:3px;cursor:text}
 .inline-editor-active img.inline-editable{cursor:pointer;outline:2px dashed #c4a35a}
 @media(max-width:700px){.inline-editor-toolbar{left:10px;right:10px;bottom:10px;justify-content:center}.inline-editor-status{max-width:100%;width:100%;text-align:center}}
