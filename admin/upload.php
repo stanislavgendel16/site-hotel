@@ -42,7 +42,7 @@ if ($_FILES[$field]['error'] !== UPLOAD_ERR_OK) {
 
 $filename = uploadImage($field, $prefix);
 if (!$filename) {
-    echo json_encode(['ok' => false, 'error' => 'Недопустимый файл (JPG/PNG/WebP, до 8 МБ)']);
+    echo json_encode(['ok' => false, 'error' => 'Недопустимый файл (JPG/PNG/WebP/GIF, до 8 МБ)']);
     exit;
 }
 
