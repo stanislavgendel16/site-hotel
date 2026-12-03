@@ -93,6 +93,11 @@ function adminT(string $key): string {
         'form_expired'=>['ru'=>'Форма устарела. Обновите страницу.','en'=>'The form expired. Reload the page.','de'=>'Das Formular ist abgelaufen. Bitte laden Sie die Seite neu.'],
         'upload_dir_error'=>['ru'=>'Не удалось создать папку загрузок.','en'=>'Could not create the uploads directory.','de'=>'Upload-Verzeichnis konnte nicht erstellt werden.'],
         'upload_failed'=>['ru'=>'Не удалось сохранить файл.','en'=>'Could not save the file.','de'=>'Datei konnte nicht gespeichert werden.'],
+        'admin_language'=>['ru'=>'Язык админки','en'=>'Admin language','de'=>'Sprache der Verwaltung'],
+        'language_saved'=>['ru'=>'Язык админки сохранён.','en'=>'Admin language saved.','de'=>'Sprache der Verwaltung gespeichert.'],
+        'upload_favicon'=>['ru'=>'Загрузить favicon','en'=>'Upload favicon','de'=>'Favicon hochladen'],
+        'save_settings'=>['ru'=>'Сохранить настройки','en'=>'Save settings','de'=>'Einstellungen speichern'],
+
 
 
 
@@ -100,18 +105,6 @@ function adminT(string $key): string {
     $lang = adminLang();
     return $dict[$key][$lang] ?? $dict[$key]['ru'] ?? $key;
 }
-function adminLangSwitcher(): string {
-    $params = $_GET;
-    $html = '<div class="admin-language" aria-label="Admin language" style="display:flex;gap:6px;justify-content:flex-end;margin:0 0 16px">';
-    foreach (['ru'=>'RU','en'=>'EN','de'=>'DE'] as $code=>$label) {
-        $params['admin_lang'] = $code;
-        $href = basename($_SERVER['PHP_SELF']) . '?' . http_build_query($params);
-        $active = adminLang() === $code ? ' active' : '';
-        $html .= '<a class="admin-language-link'.$active.'" style="padding:5px 9px;border:1px solid #d8d1c5;border-radius:5px;text-decoration:none;color:#332d24;background:'.($active ? '#e7dfd1' : '#fff').'" href="'.htmlspecialchars($href, ENT_QUOTES, 'UTF-8').'">'.$label.'</a>';
-    }
-    return $html . '</div>';
-}
-
 function adminLimit(string $value, int $limit): string {
     if (function_exists('mb_substr')) return mb_substr($value, 0, $limit, 'UTF-8');
     if (preg_match_all('/./us', $value, $matches)) return implode('', array_slice($matches[0], 0, $limit));
