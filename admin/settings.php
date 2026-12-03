@@ -1,25 +1,66 @@
 <?php
 require_once dirname(__DIR__) . '/includes/config.php';
+require_once __DIR__ . '/i18n.php';
 
 if (empty($_SESSION['admin_logged_in'])) {
     header('Location: login.php');
     exit;
 }
 
+if (empty($_SESSION['admin_csrf'])) {
+    $_SESSION['admin_csrf'] = bin2hex(random_bytes(32));
+}
+$csrfToken = $_SESSION['admin_csrf'];
 $message = '';
+$error = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $keys = ['site_name', 'address', 'phone', 'email', 'smoobu_embed_code', 'games_room_enabled'];
-    try {
-        $pdo = getDB();
-        $stmt = $pdo->prepare('INSERT INTO settings (setting_key, setting_value) VALUES (?, ?) ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value)');
-        foreach ($keys as $key) {
-            $val = $_POST[$key] ?? '';
-            $stmt->execute([$key, $val]);
+    if (!hash_equals($csrfToken, (string)($_POST['csrf_token'] ?? ''))) {
+        $error = adminT('form_expired');
+    } else {
+        $action = $_POST['action'] ?? 'save_settings';
+        try {
+            $pdo = getDB();
+            $stmt = $pdo->prepare('INSERT INTO settings (setting_key, setting_value) VALUES (?, ?) ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value)');
+
+            if ($action === 'save_admin_language') {
+                $language = (string)($_POST['admin_language'] ?? 'ru');
+                if (!in_array($language, ['ru', 'en', 'de'], true)) $language = 'ru';
+                $_SESSION['admin_lang'] = $language;
+                $message = adminT('language_saved');
+            } elseif ($action === 'upload_favicon') {
+                if (empty($_FILES['favicon']['tmp_name']) || !is_uploaded_file($_FILES['favicon']['tmp_name'])) {
+                    throw new RuntimeException(adminT('choose_file'));
+                }
+                $tmp = $_FILES['favicon']['tmp_name'];
+                $size = (int)($_FILES['favicon']['size'] ?? 0);
+                $head = file_get_contents($tmp, false, null, 0, 8);
+                $isPng = $head === "\x89PNG\r\n\x1a\n" && @getimagesize($tmp) !== false;
+                $ico = @unpack('vreserved/vtype/vcount', file_get_contents($tmp, false, null, 0, 6));
+                $isIco = is_array($ico) && $ico['reserved'] === 0 && in_array($ico['type'], [1, 2], true) && $ico['count'] > 0;
+                $extension = $isPng ? 'png' : ($isIco ? 'ico' : '');
+                if ($extension === '' || $size < 8 || $size > 2097152) {
+                    throw new RuntimeException(adminT('invalid_icon'));
+                }
+                if (!is_dir(UPLOADS_PATH) && !mkdir(UPLOADS_PATH, 0755, true) && !is_dir(UPLOADS_PATH)) {
+                    throw new RuntimeException(adminT('upload_dir_error'));
+                }
+                $filename = 'favicon-' . bin2hex(random_bytes(8)) . '.' . $extension;
+                if (!move_uploaded_file($tmp, UPLOADS_PATH . '/' . $filename)) {
+                    throw new RuntimeException(adminT('upload_failed'));
+                }
+                $stmt->execute(['favicon_path', 'assets/uploads/' . $filename]);
+                $message = adminT('favicon_updated');
+            } else {
+                $keys = ['site_name', 'address', 'phone', 'email', 'smoobu_embed_code'];
+                foreach ($keys as $key) {
+                    $stmt->execute([$key, trim((string)($_POST[$key] ?? ''))]);
+                }
+                $message = 'Настройки сохранены';
+            }
+        } catch (Throwable $e) {
+            $error = $e->getMessage();
         }
-        $message = 'Настройки сохранены';
-    } catch (Exception $e) {
-        $message = 'Ошибка сохранения (проверьте подключение к БД): ' . $e->getMessage();
     }
 }
 
@@ -49,13 +90,50 @@ function s($key, $default = '') {
     <div class="row">
         <?php require __DIR__ . '/_sidebar.php'; ?>
         <div class="col-md-9 col-lg-10 content">
-            <h1 class="h3 mb-4">Настройки сайта</h1>
+            <h1 class="h3 mb-4"><?= e(adminT('settings')) ?> сайта</h1>
             
-            <?php if ($message): ?>
-            <div class="alert alert-success"><?= e($message) ?></div>
-            <?php endif; ?>
+            <?php if ($message): ?><div class="alert alert-success"><?= e($message) ?></div><?php endif; ?>
+            <?php if ($error): ?><div class="alert alert-danger"><?= e($error) ?></div><?php endif; ?>
+
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-body">
+                    <h2 class="h5 mb-3"><?= e(adminT('admin_language')) ?></h2>
+                    <form method="post" class="row align-items-end g-3">
+                        <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
+                        <input type="hidden" name="action" value="save_admin_language">
+                        <div class="col-md-6">
+                            <label class="form-label"><?= e(adminT('admin_language')) ?></label>
+                            <select class="form-select" name="admin_language">
+                                <option value="ru" <?= adminLang()==='ru'?'selected':'' ?>><?= e(adminT('russian')) ?></option>
+                                <option value="en" <?= adminLang()==='en'?'selected':'' ?>><?= e(adminT('english')) ?></option>
+                                <option value="de" <?= adminLang()==='de'?'selected':'' ?>><?= e(adminT('german')) ?></option>
+                            </select>
+                        </div>
+                        <div class="col-md-3"><button class="btn btn-dark" type="submit"><?= e(adminT('save')) ?></button></div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-body">
+                    <h2 class="h5 mb-3"><?= e(adminT('favicon_title')) ?></h2>
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        <img src="<?= e(url(s('favicon_path', 'assets/img/favicon.svg'))) ?>" alt="Favicon" width="48" height="48" style="object-fit:contain">
+                        <span class="text-muted"><?= e(adminT('current_icon')) ?> <?= e(basename((string)s('favicon_path', 'assets/img/favicon.svg'))) ?></span>
+                    </div>
+                    <form method="post" enctype="multipart/form-data" class="row align-items-end g-3">
+                        <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
+                        <input type="hidden" name="action" value="upload_favicon">
+                        <div class="col-md-8"><input class="form-control" type="file" name="favicon" accept=".png,.ico,image/png,image/x-icon" required></div>
+                        <div class="col-md-4"><button class="btn btn-dark" type="submit"><?= e(adminT('upload_favicon')) ?></button></div>
+                        <div class="form-text"><?= e(adminT('favicon_help')) ?></div>
+                    </form>
+                </div>
+            </div>
             
             <form method="post" class="card border-0 shadow-sm">
+                <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
+                <input type="hidden" name="action" value="save_settings">
                 <div class="card-body">
                     <div class="mb-3">
                         <label class="form-label">Название сайта</label>
@@ -84,13 +162,7 @@ function s($key, $default = '') {
                         <div class="form-text">Если поле пустое — на сайте показывается демо-форма бронирования.</div>
                     </div>
                     
-                    <div class="mb-4">
-                        <label class="form-label">Игровая комната</label>
-                        <select name="games_room_enabled" class="form-select">
-                            <option value="0" <?= s('games_room_enabled') != '1' ? 'selected' : '' ?>>Выключена (скрыта в меню)</option>
-                            <option value="1" <?= s('games_room_enabled') == '1' ? 'selected' : '' ?>>Включена</option>
-                        </select>
-                    </div>
+                    <!-- Публикация и главная страница управляются в разделе «Страницы». -->
                     
                     <button type="submit" class="btn btn-dark">Сохранить настройки</button>
                 </div>
