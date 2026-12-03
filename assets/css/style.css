@@ -438,3 +438,24 @@ h1, h2, h3, h4, .font-display {
 .tracking-widest {
     letter-spacing: 0.12em;
 }
+
+
+/* Breadcrumbs: keep the site's quiet alpine palette, not Bootstrap's blue links. */
+.breadcrumb {
+    --bs-breadcrumb-divider-color: var(--color-muted);
+    font-size: 0.9rem;
+}
+.breadcrumb a,
+.breadcrumb a:visited {
+    color: var(--color-muted);
+    text-decoration: none;
+    border-bottom: 0;
+}
+.breadcrumb a:hover,
+.breadcrumb a:focus-visible {
+    color: var(--color-oak);
+    text-decoration: none;
+}
+.breadcrumb-item.active {
+    color: var(--color-ink);
+}
