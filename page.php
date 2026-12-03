@@ -8,7 +8,7 @@ $stmt->execute([$slug]);
 $page = $stmt->fetch();
 if (!$page) { http_response_code(404); exit('Страница не найдена'); }
 $lang = currentLang();
-$pageTitle = $page['title_' . $lang] ?? $page['title_ru'];
+$pageTitle = !empty($page['meta_title']) ? $page['meta_title'] : ($page['title_' . $lang] ?? $page['title_ru']);
 $pageDescription = $page['meta_description'] ?? '';
 $currentPage = 'custom';
 include __DIR__ . '/includes/header.php';
