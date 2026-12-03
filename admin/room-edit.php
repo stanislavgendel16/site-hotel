@@ -150,11 +150,12 @@ $allAmenities = [
         <div class="col-md-3 col-lg-2 sidebar p-0">
             <div class="brand">TOPTIME Desk</div>
             <nav class="p-3">
-                <a href="index.php"><i class="bi bi-speedometer2 me-2"></iДашборд</a>
+                <a href="index.php"><i class="bi bi-speedometer2 me-2"></i>Дашборд</a>
                 <a href="rooms.php" class="active"><i class="bi bi-house me-2"></i>Апартаменты</a>
                 <a href="posts.php"><i class="bi bi-journal-text me-2"></i>Путеводитель</a>
                 <a href="blocks.php"><i class="bi bi-layout-text-window me-2"></i>Блоки страниц</a>
                 <a href="settings.php"><i class="bi bi-gear me-2"></i>Настройки</a>
+                <a href="version.php"><i class="bi bi-clock-history me-2"></i>Версия и обновления</a>
                 <hr class="border-secondary">
                 <a href="<?= url() ?>" target="_blank"><i class="bi bi-box-arrow-up-right me-2"></i>Сайт</a>
                 <a href="logout.php"><i class="bi bi-box-arrow-right me-2"></i>Выход</a>
@@ -162,8 +163,8 @@ $allAmenities = [
         </div>
         <div class="col-md-9 col-lg-10 content">
             <div class="d-flex justify-content-between align-items-center mb-4">
-                <h1 class="h3 mb-0"><?= $id ? ' 540:B8@>20BL 0?0@B0<5=B' : '>2K9 0?0@B0<5=B' ?></h1>
-                <a href="rooms.php" class="btn btn-outline-secondary">  A?8A:C</a>
+                <h1 class="h3 mb-0"><?= $id ? 'Редактировать апартамент' : 'Новый апартамент' ?></h1>
+                <a href="rooms.php" class="btn btn-outline-secondary">← К списку</a>
             </div>
             <?php if ($message): ?><div class="alert alert-success"><?= e($message) ?></div><?php endif; ?>
             <?php if ($error): ?><div class="alert alert-danger"><?= e($error) ?></div><?php endif; ?>
@@ -218,7 +219,7 @@ $allAmenities = [
                             <div class="form-text">Можно выбрать несколько файлов. Нажмите крестик, чтобы удалить фото из галереи.</div>
                         </div>
 
-                        <div class="col-md-2"><label class="form-label">Площадь <²</label><input type="number" step="0.1" name="area" class="form-control" value="<?= e($room['area']) ?>"></div>
+                        <div class="col-md-2"><label class="form-label">Площадь (м²)</label><input type="number" step="0.1" name="area" class="form-control" value="<?= e($room['area']) ?>"></div>
                         <div class="col-md-2"><label class="form-label">Спальни</label><input type="number" name="bedrooms" class="form-control" value="<?= (int)$room['bedrooms'] ?>"></div>
                         <div class="col-md-2"><label class="form-label">Санузлы</label><input type="number" name="bathrooms" class="form-control" value="<?= (int)($room['bathrooms'] ?? 1) ?>"></div>
                         <div class="col-md-2"><label class="form-label">Гостей</label><input type="number" name="max_guests" class="form-control" value="<?= (int)$room['max_guests'] ?>"></div>
