@@ -57,30 +57,33 @@ require_once __DIR__ . '/includes/header.php';
                 <span class="badge rounded-pill bg-white text-dark border px-3 py-2">Общая постирочная</span>
             </div>
 
-            <!-- Mini booking widget -->
-            <div class="booking-mini bg-white rounded-3 p-3 shadow-sm" style="max-width:560px">
-                <form action="<?= url('booking.php') ?>" method="get" class="row g-2 align-items-end">
-                    <div class="col-6 col-sm-3">
-                        <label class="form-label small text-muted mb-1"><?= t(['ru'=>'Заезд','en'=>'Check-in','de'=>'Anreise']) ?></label>
-                        <input type="date" name="inn" class="form-control form-control-sm" required>
+            <!-- Refined booking widget -->
+            <div class="booking-mini booking-panel">
+                <div class="booking-panel-heading">
+                    <span class="booking-panel-kicker"><?= t(['ru'=>'Планируйте отдых','en'=>'Plan your stay','de'=>'Aufenthalt planen']) ?></span>
+                    <span class="booking-panel-note"><i class="bi bi-shield-check me-1"></i><?= t(['ru'=>'Быстрый поиск · 24/7','en'=>'Quick search · 24/7','de'=>'Schnellsuche · 24/7']) ?></span>
+                </div>
+                <form action="<?= url('booking.php') ?>" method="get" class="booking-form">
+                    <div class="booking-field">
+                        <label for="hero-checkin"><?= t(['ru'=>'Заезд','en'=>'Check-in','de'=>'Anreise']) ?></label>
+                        <input id="hero-checkin" type="date" name="inn" required>
                     </div>
-                    <div class="col-6 col-sm-3">
-                        <label class="form-label small text-muted mb-1"><?= t(['ru'=>'Выезд','en'=>'Check-out','de'=>'Abreise']) ?></label>
-                        <input type="date" name="out" class="form-control form-control-sm" required>
+                    <div class="booking-field">
+                        <label for="hero-checkout"><?= t(['ru'=>'Выезд','en'=>'Check-out','de'=>'Abreise']) ?></label>
+                        <input id="hero-checkout" type="date" name="out" required>
                     </div>
-                    <div class="col-6 col-sm-2">
-                        <label class="form-label small text-muted mb-1"><?= t(['ru'=>'Гости','en'=>'Guests','de'=>'Gäste']) ?></label>
-                        <select name="guests" class="form-select form-select-sm">
+                    <div class="booking-field booking-guests">
+                        <label for="hero-guests"><?= t(['ru'=>'Гости','en'=>'Guests','de'=>'Gäste']) ?></label>
+                        <select id="hero-guests" name="guests">
                             <?php for ($i = 1; $i <= 6; $i++): ?>
                             <option value="<?= $i ?>" <?= $i === 2 ? 'selected' : '' ?>><?= $i ?></option>
                             <?php endfor; ?>
                         </select>
                     </div>
-                    <div class="col-6 col-sm-4">
-                        <button type="submit" class="btn btn-hero w-100 btn-sm py-2">
-                            <?= t(['ru'=>'Показать квартиры','en'=>'Show apartments','de'=>'Wohnungen zeigen']) ?>
-                        </button>
-                    </div>
+                    <button type="submit" class="booking-submit">
+                        <span><?= t(['ru'=>'Найти апартамент','en'=>'Find an apartment','de'=>'Apartment finden']) ?></span>
+                        <i class="bi bi-arrow-right"></i>
+                    </button>
                 </form>
             </div>
         </div>
