@@ -8,6 +8,21 @@
     const main = document.querySelector('main');
     if (!main) return;
 
+    function applySectionStyle(section, style) {
+        const backgrounds = ['default', 'light', 'sand', 'dark'];
+        const alignments = ['left', 'center', 'right'];
+        const widths = ['normal', 'narrow', 'wide'];
+        section.classList.remove('inline-section-bg-light', 'inline-section-bg-sand', 'inline-section-bg-dark');
+        section.classList.remove('inline-section-align-left', 'inline-section-align-center', 'inline-section-align-right');
+        section.classList.remove('inline-section-width-normal', 'inline-section-width-narrow', 'inline-section-width-wide');
+        const background = backgrounds.includes(style.background) ? style.background : 'default';
+        const alignment = alignments.includes(style.alignment) ? style.alignment : 'left';
+        const width = widths.includes(style.width) ? style.width : 'normal';
+        if (background !== 'default') section.classList.add('inline-section-bg-' + background);
+        section.classList.add('inline-section-align-' + alignment);
+        section.classList.add('inline-section-width-' + width);
+    }
+
     function setPlainText(el, value) {
         while (el.firstChild) el.removeChild(el.firstChild);
         String(value).split('\n').forEach((line, index) => {
@@ -50,6 +65,14 @@
         return parts.join('>');
     }
 
+    const sectionElements = Array.from(main.querySelectorAll('section'));
+    sectionElements.forEach((section, index) => {
+        const key = 'section-style-' + (index + 1);
+        section.dataset.inlineSectionKey = key;
+        const saved = overrides[key];
+        if (saved && saved.type === 'section_style' && saved.value) applySectionStyle(section, saved.value);
+    });
+
     const textElements = Array.from(main.querySelectorAll('.page-content,h1,h2,h3,h4,h5,p,li')).filter(el => {
         if (el.closest('form,.booking-mini,button,nav,footer,.navbar,.site-footer,[data-no-inline-edit]')) return false;
         // Edit the plain page-content container as one text field; avoid flattening
@@ -73,11 +96,55 @@
 
     const toolbar = document.createElement('div');
     toolbar.className = 'inline-editor-toolbar';
-    toolbar.innerHTML = '<button type="button" class="inline-editor-toggle">Редактировать страницу</button><button type="button" class="inline-editor-add-text" hidden>Добавить текст</button><button type="button" class="inline-editor-add-image" hidden>Добавить фото</button><span class="inline-editor-status" role="status"></span>';
+    toolbar.innerHTML = '<button type="button" class="inline-editor-toggle">Редактировать страницу</button><button type="button" class="inline-editor-add-text" hidden>Добавить текст</button><button type="button" class="inline-editor-add-image" hidden>Добавить фото</button><select class="inline-editor-section" aria-label="Выбрать секцию" hidden></select><select class="inline-editor-bg" aria-label="Фон секции" hidden><option value="default">Фон: исходный</option><option value="light">Светлый</option><option value="sand">Песочный</option><option value="dark">Тёмный</option></select><select class="inline-editor-align" aria-label="Выравнивание секции" hidden><option value="left">Слева</option><option value="center">По центру</option><option value="right">Справа</option></select><select class="inline-editor-width" aria-label="Ширина секции" hidden><option value="normal">Обычная ширина</option><option value="narrow">Узкая</option><option value="wide">Широкая</option></select><button type="button" class="inline-editor-save-style" hidden>Сохранить стиль блока</button><span class="inline-editor-status" role="status"></span>';
     document.body.appendChild(toolbar);
     const toggle = toolbar.querySelector('.inline-editor-toggle');
     const addTextButton = toolbar.querySelector('.inline-editor-add-text');
     const addImageButton = toolbar.querySelector('.inline-editor-add-image');
+    const sectionSelect = toolbar.querySelector('.inline-editor-section');
+    const backgroundSelect = toolbar.querySelector('.inline-editor-bg');
+    const alignmentSelect = toolbar.querySelector('.inline-editor-align');
+    const widthSelect = toolbar.querySelector('.inline-editor-width');
+    const saveStyleButton = toolbar.querySelector('.inline-editor-save-style');
+
+    sectionElements.forEach((section, index) => {
+        const option = document.createElement('option');
+        option.value = section.dataset.inlineSectionKey;
+        const heading = section.querySelector('h1,h2,h3');
+        option.textContent = 'Блок ' + (index + 1) + (heading && heading.innerText.trim() ? ' · ' + heading.innerText.trim().slice(0, 24) : '');
+        sectionSelect.appendChild(option);
+    });
+
+    function selectedSection() {
+        return sectionElements.find(section => section.dataset.inlineSectionKey === sectionSelect.value) || null;
+    }
+
+    function loadSectionControls() {
+        const section = selectedSection();
+        if (!section) return;
+        const saved = overrides[section.dataset.inlineSectionKey];
+        const style = saved && saved.type === 'section_style' ? saved.value : {};
+        backgroundSelect.value = style.background || 'default';
+        alignmentSelect.value = style.alignment || 'left';
+        widthSelect.value = style.width || 'normal';
+        sectionElements.forEach(item => item.classList.toggle('inline-section-selected', item === section && active));
+    }
+
+    sectionSelect.addEventListener('change', loadSectionControls);
+    saveStyleButton.addEventListener('click', async () => {
+        const section = selectedSection();
+        if (!section) return;
+        const style = {
+            background: backgroundSelect.value,
+            alignment: alignmentSelect.value,
+            width: widthSelect.value
+        };
+        try {
+            await save({ key: section.dataset.inlineSectionKey, type: 'section_style', value: JSON.stringify(style) });
+            overrides[section.dataset.inlineSectionKey] = { type: 'section_style', value: style };
+            applySectionStyle(section, style);
+        } catch (_) {}
+    });
     const status = toolbar.querySelector('.inline-editor-status');
     const fileInput = document.createElement('input');
     fileInput.type = 'file';
@@ -148,6 +215,12 @@
         toggle.textContent = active ? 'Завершить редактирование' : 'Редактировать страницу';
         addTextButton.hidden = !active;
         addImageButton.hidden = !active;
+        sectionSelect.hidden = !active || sectionElements.length === 0;
+        backgroundSelect.hidden = !active || sectionElements.length === 0;
+        alignmentSelect.hidden = !active || sectionElements.length === 0;
+        widthSelect.hidden = !active || sectionElements.length === 0;
+        saveStyleButton.hidden = !active || sectionElements.length === 0;
+        sectionElements.forEach(section => section.classList.toggle('inline-section-selected', active && section.dataset.inlineSectionKey === sectionSelect.value));
         allEditable.forEach(el => {
             if (textElements.includes(el)) {
                 el.contentEditable = active ? 'true' : 'false';
@@ -155,7 +228,8 @@
             }
             el.classList.toggle('inline-editable', active);
         });
-        notify(active ? 'Нажмите на текст или фото, чтобы изменить' : '');
+        if (active) loadSectionControls();
+        notify(active ? 'Меняйте текст, фото и оформление выбранного блока' : '');
     }
 
     toggle.addEventListener('click', () => setMode(!active));
