@@ -51,10 +51,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 if ($image !== '' && (strpos($image, 'assets/uploads/') !== 0 || strpos($image, '..') !== false)) $image = '';
                 $clean['blocks'][] = [
                     'type' => $block['type'],
-                    'title' => mb_substr(trim((string)($block['title'] ?? '')), 0, 200),
-                    'text' => mb_substr(trim((string)($block['text'] ?? '')), 0, 10000),
+                    'title' => adminLimit(trim((string)($block['title'] ?? '')), 200),
+                    'text' => adminLimit(trim((string)($block['text'] ?? '')), 10000),
                     'image' => $image,
-                    'button' => mb_substr(trim((string)($block['button'] ?? '')), 0, 100),
+                    'button' => adminLimit(trim((string)($block['button'] ?? '')), 100),
                     'url' => $url
                 ];
             }
