@@ -21,16 +21,12 @@ if (!preg_match('/^[a-zA-Z0-9_-]{1,100}$/', $pageKey)) inlineJsonError('Неко
 if (!preg_match('/^[a-z0-9:>_()\-]+$/i', $elementKey) || strlen($elementKey) > 500) inlineJsonError('Некорректный элемент.');
 if (!in_array($type, ['text', 'image'], true)) inlineJsonError('Неизвестный тип данных.');
 
-$settingKey = 'inline_content_' . $pageKey;
-$raw = (string)getSetting($settingKey, '{}');
-$overrides = json_decode($raw, true);
-if (!is_array($overrides)) $overrides = [];
-
+$uploadedPath = null;
+$url = null;
 if ($type === 'text') {
     $value = trim((string)($_POST['value'] ?? ''));
     if (strlen($value) > 30000) inlineJsonError('Текст слишком длинный.');
-    $overrides[$elementKey] = ['type' => 'text', 'value' => $value];
-    $url = null;
+    $override = ['type' => 'text', 'value' => $value];
 } else {
     if (empty($_FILES['image']['tmp_name']) || !is_uploaded_file($_FILES['image']['tmp_name'])) inlineJsonError('Выберите изображение.');
     $tmp = $_FILES['image']['tmp_name'];
@@ -42,12 +38,34 @@ if ($type === 'text') {
     }
     if (!is_dir(UPLOADS_PATH) && !mkdir(UPLOADS_PATH, 0755, true) && !is_dir(UPLOADS_PATH)) inlineJsonError('Не удалось создать папку загрузок.', 500);
     $filename = 'inline-' . bin2hex(random_bytes(12)) . '.' . $extensions[$mime];
-    if (!move_uploaded_file($tmp, UPLOADS_PATH . '/' . $filename)) inlineJsonError('Не удалось сохранить изображение.', 500);
+    $uploadedPath = UPLOADS_PATH . '/' . $filename;
+    if (!move_uploaded_file($tmp, $uploadedPath)) inlineJsonError('Не удалось сохранить изображение.', 500);
     $relative = 'assets/uploads/' . $filename;
-    $overrides[$elementKey] = ['type' => 'image', 'value' => url($relative)];
     $url = url($relative);
+    $override = ['type' => 'image', 'value' => $url];
 }
 
-$stmt = getDB()->prepare('INSERT INTO settings (setting_key, setting_value) VALUES (?, ?) ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value)');
-$stmt->execute([$settingKey, json_encode($overrides, JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES)]);
+$pdo = getDB();
+$settingKey = 'inline_content_' . $pageKey;
+try {
+    // Lock the setting row while merging one element so near-simultaneous edits
+    // to two different elements cannot overwrite each other's JSON changes.
+    $pdo->beginTransaction();
+    $select = $pdo->prepare('SELECT setting_value FROM settings WHERE setting_key = ? FOR UPDATE');
+    $select->execute([$settingKey]);
+    $raw = $select->fetchColumn();
+    $overrides = is_string($raw) ? json_decode($raw, true) : [];
+    if (!is_array($overrides)) $overrides = [];
+    $overrides[$elementKey] = $override;
+
+    $save = $pdo->prepare('INSERT INTO settings (setting_key, setting_value) VALUES (?, ?) ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value)');
+    $save->execute([$settingKey, json_encode($overrides, JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR)]);
+    $pdo->commit();
+} catch (Throwable $e) {
+    if ($pdo->inTransaction()) $pdo->rollBack();
+    if ($uploadedPath && is_file($uploadedPath)) @unlink($uploadedPath);
+    error_log('Inline editor save failed: ' . $e->getMessage());
+    inlineJsonError('Не удалось сохранить изменения. Попробуйте ещё раз.', 500);
+}
+
 echo json_encode(['success' => true, 'url' => $url], JSON_UNESCAPED_UNICODE);
