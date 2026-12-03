@@ -14,6 +14,7 @@ $csrfToken = $_SESSION['admin_csrf'];
 $message = '';
 $error = '';
 
+$systemContentSlugs = ['home_hero', 'about'];
 $builtInPages = [
     'home' => ['title' => 'Главная', 'file' => 'index.php'],
     'apartments' => ['title' => 'Апартаменты', 'file' => 'apartments.php'],
@@ -37,7 +38,7 @@ try {
             $exists = isset($builtInPages[$slug]);
             if ($exists && !pageIsPublished($slug)) $exists = false;
             if (!$exists) {
-                $check = $pdo->prepare('SELECT id,is_active FROM pages WHERE slug = ? LIMIT 1');
+                $check = $pdo->prepare("SELECT id,is_active FROM pages WHERE slug = ? AND slug NOT IN ('home_hero','about') LIMIT 1");
                 $check->execute([$slug]);
                 $custom = $check->fetch(PDO::FETCH_ASSOC);
                 $exists = $custom && (int)$custom['is_active'] === 1;
@@ -60,7 +61,7 @@ try {
             $message = $next === '1' ? 'Страница опубликована.' : 'Страница снята с публикации.';
         } elseif ($action === 'toggle_custom') {
             $id = (int)($_POST['id'] ?? 0);
-            $stmt = $pdo->prepare('SELECT slug,is_active FROM pages WHERE id = ?');
+            $stmt = $pdo->prepare("SELECT slug,is_active FROM pages WHERE id = ? AND slug NOT IN ('home_hero','about')");
             $stmt->execute([$id]);
             $customPage = $stmt->fetch(PDO::FETCH_ASSOC);
             if (!$customPage) throw new RuntimeException('Страница не найдена.');
@@ -72,7 +73,7 @@ try {
             $message = 'Статус страницы обновлён.';
         } elseif ($action === 'delete_custom') {
             $id = (int)($_POST['id'] ?? 0);
-            $stmt = $pdo->prepare('SELECT slug FROM pages WHERE id = ?');
+            $stmt = $pdo->prepare("SELECT slug FROM pages WHERE id = ? AND slug NOT IN ('home_hero','about')");
             $stmt->execute([$id]);
             $slug = (string)$stmt->fetchColumn();
             if ($slug === '') throw new RuntimeException('Страница не найдена.');
@@ -86,11 +87,11 @@ try {
             $slug = strtolower(trim((string)($_POST['slug'] ?? '')));
             $slug = trim(preg_replace('~[^a-z0-9-]+~', '-', $slug), '-');
             if ($title === '' || $slug === '') throw new RuntimeException('Укажите название и адрес страницы.');
-            if (isset($builtInPages[$slug])) throw new RuntimeException('Этот адрес зарезервирован.');
+            if (isset($builtInPages[$slug]) || in_array($slug, $systemContentSlugs, true)) throw new RuntimeException('Этот адрес зарезервирован.');
             $stmt = $pdo->prepare('INSERT INTO pages (slug,title_ru,title_en,content_ru,content_en,meta_title,meta_description,is_active) VALUES (?,?,NULL,?,NULL,NULL,?,0)');
             $stmt->execute([$slug, $title, '', '']);
             $newId = (int)$pdo->lastInsertId();
-            header('Location: page-edit.php?id=' . $newId);
+            header('Location: ../page.php?slug=' . rawurlencode($slug));
             exit;
         }
     }
@@ -100,7 +101,7 @@ try {
 
 $customPages = [];
 try {
-    $customPages = getDB()->query('SELECT id,slug,title_ru,is_active,updated_at FROM pages ORDER BY updated_at DESC,id DESC')->fetchAll();
+    $customPages = getDB()->query('SELECT id,slug,title_ru,is_active,updated_at FROM pages WHERE slug NOT IN ('home_hero','about') ORDER BY updated_at DESC,id DESC')->fetchAll();
 } catch (Throwable $e) {
     $error = $error ?: 'Не удалось загрузить список страниц: ' . $e->getMessage();
 }
