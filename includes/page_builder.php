@@ -20,7 +20,7 @@ function renderPageLayout($raw) {
         if ($type === 'rooms') {
             echo '<section class="container py-5"><h2 class="section-title mb-4">' . ($title ?: 'Apartments') . '</h2><div class="row g-4">';
             try {
-                $rooms = getDB()->query('SELECT slug,name_ru,name_en,short_desc_ru,area,bedrooms,max_guests,price_from FROM rooms WHERE is_active=1 ORDER BY is_featured DESC,sort_order LIMIT 6')->fetchAll();
+                $rooms = getDB()->query('SELECT slug,name_ru,name_en,name_de,short_desc_ru,short_desc_en,area,bedrooms,max_guests,price_from FROM rooms WHERE is_active=1 ORDER BY is_featured DESC,sort_order LIMIT 6')->fetchAll();
                 foreach ($rooms as $room) {
                     $lang = currentLang();
                     $nameField = 'name_' . $lang;
