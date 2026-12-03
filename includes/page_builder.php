@@ -14,6 +14,7 @@ function renderPageLayout($raw) {
         $text = nl2br(e($block['text'] ?? ''));
         $image = $block['image'] ?? '';
         if ($image && (strpos($image, 'assets/uploads/') !== 0 || strpos($image, '..') !== false)) $image = '';
+        $alt = e($block['alt'] ?? $block['title'] ?? '');
         $button = e($block['button'] ?? '');
         $url = $block['url'] ?? '';
         if ($url && (!preg_match('~^(https?://|/(?!/)|#|mailto:)~i', $url) || preg_match('~^//~', $url))) $url = '';
@@ -44,7 +45,7 @@ function renderPageLayout($raw) {
         }
         echo '<section class="' . e($sectionClass) . '"><div class="container">';
         if ($type === 'hero') echo '<div class="p-4 p-md-5 rounded-3 builder-hero-inner">';
-        if ($image) echo '<img class="img-fluid rounded mb-4" style="max-height:520px;width:100%;object-fit:cover" src="' . e(url($image)) . '" alt="' . $title . '">';
+        if ($image) echo '<img class="img-fluid rounded mb-4" style="max-height:520px;width:100%;object-fit:cover" src="' . e(url($image)) . '" alt="' . $alt . '">';
         if ($title) echo '<h1 class="' . ($type === 'hero' ? 'display-5' : 'h2') . ' mb-3">' . $title . '</h1>';
         if ($text) echo '<div class="lead">' . $text . '</div>';
         if ($button && $url) echo '<a class="btn btn-dark mt-3" href="' . e($url) . '">' . $button . '</a>';
