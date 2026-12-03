@@ -126,9 +126,8 @@ try {
                 </div>
             </div>
 
-            <div class="alert alert-warning mt-4">
-                <strong>Логин по умолчанию:</strong> admin / password<br>
-                <small>Смените пароль после первого входа (через phpMyAdmin или добавьте форму смены пароля).</small>
+            <div class="alert alert-info mt-4">
+                <strong>Безопасность:</strong> используйте индивидуальный пароль администратора и не оставляйте установочные файлы на сервере.
             </div>
         </div>
     </div>
