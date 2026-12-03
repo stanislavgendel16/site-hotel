@@ -12,7 +12,6 @@ $adminNavItems = [
     ['file' => 'pages.php', 'icon' => 'files', 'label' => adminT('pages')],
     ['file' => 'rooms.php', 'icon' => 'house', 'label' => adminT('apartments')],
     ['file' => 'posts.php', 'icon' => 'journal-text', 'label' => adminT('guide')],
-    ['file' => 'media.php', 'icon' => 'images', 'label' => adminT('media')],
     ['file' => 'settings.php', 'icon' => 'gear', 'label' => adminT('settings')],
 ];
 ?>
