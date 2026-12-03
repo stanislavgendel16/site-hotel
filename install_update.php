@@ -73,24 +73,6 @@ try {
         $messages[] = "Блоки уже есть: $count";
     }
 
-    // Release metadata and migration registry.
-    $pdo->exec("CREATE TABLE IF NOT EXISTS app_meta (
-        meta_key varchar(100) NOT NULL,
-        meta_value varchar(255) NOT NULL,
-        updated_at timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-        PRIMARY KEY (meta_key)
-    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
-    $meta = $pdo->prepare("INSERT INTO app_meta (meta_key, meta_value) VALUES ('app_version', ?) ON DUPLICATE KEY UPDATE meta_value = VALUES(meta_value)");
-    $meta->execute([APP_VERSION]);
-    $pdo->exec("CREATE TABLE IF NOT EXISTS app_migrations (
-        migration varchar(120) NOT NULL,
-        applied_at timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
-        PRIMARY KEY (migration)
-    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
-    $migration = $pdo->prepare("INSERT IGNORE INTO app_migrations (migration) VALUES (?)");
-    $migration->execute(['1.1.0']);
-    $messages[] = 'Версия приложения ' . APP_VERSION . ' зарегистрирована';
-
     ensureUploadsDir();
     $messages[] = 'Папка uploads готова: ' . UPLOADS_PATH;
 
@@ -102,14 +84,14 @@ try {
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <title>Обновление TOPTIME</title>
+    <title>Обновление v2</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 </head>
 <body class="bg-light">
 <div class="container py-5" style="max-width:640px">
     <div class="card shadow-sm">
         <div class="card-body">
-            <h1 class="h4">Обновление TOPTIME до версии <?= e(APP_VERSION) ?></h1>
+            <h1 class="h4">Обновление схемы v2</h1>
             <?php foreach ($messages as $m): ?>
             <div class="alert alert-success py-2"><?= htmlspecialchars($m) ?></div>
             <?php endforeach; ?>
