@@ -52,6 +52,7 @@ if (!$post) {
 }
 
 $currentPage = 'guide';
+$inlinePageKey = 'guide-post-' . $slug;
 $pageTitle = e($post['title_ru']) . ' · TOPTIME';
 $pageDescription = $post['excerpt_ru'] ?? '';
 
