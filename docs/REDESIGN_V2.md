@@ -20,7 +20,7 @@ This branch is a rebuild from the original `main` branch, not an incremental upd
 - Admin language selection and favicon upload are placed in Settings.
 - Built-in pages can be unpublished; custom pages can be created, published, unpublished, deleted, and selected as homepage.
 - The homepage setting is honored by the public entry point.
-- The live-site edit overlay supports editing existing plain-text elements and images, adding text/image blocks, and adjusting section background, alignment and content width.
+- The live-site edit overlay supports editing existing plain-text elements and images, adding text/image blocks, and adjusting section background, alignment, content width and vertical spacing, plus moving sections up or down with the order saved per page.
 - The homepage booking widget markup and original style rules are taken from `main` and have not been redesigned in this branch.
 - Breadcrumb links use the site's muted alpine palette rather than Bootstrap's default blue underlined links.
 
