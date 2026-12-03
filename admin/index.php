@@ -51,9 +51,9 @@ try {
                 <a href="index.php" class="active"><i class="bi bi-speedometer2 me-2"></i>Дашборд</a>
                 <a href="rooms.php"><i class="bi bi-house me-2"></i>Апартаменты</a>
                 <a href="posts.php"><i class="bi bi-journal-text me-2"></i>Путеводитель</a>
-                <a href="pages.php"><i class="bi bi-file-earmark-richtext me-2"></i>Страницы</a>
-                <a href="menu.php"><i class="bi bi-list me-2"></i>Меню сайта</a>
-                <a href="favicon.php"><i class="bi bi-image me-2"></i>Иконка сайта</a>
+                <a href="pages.php"><i class="bi bi-file-earmark-richtext me-2"></i><?=e(adminT('pages'))?></a>
+                <a href="menu.php"><i class="bi bi-list me-2"></i><?=e(adminT('menu'))?></a>
+                <a href="favicon.php"><i class="bi bi-image me-2"></i><?=e(adminT('favicon'))?></a>
                 <a href="settings.php"><i class="bi bi-gear me-2"></i>Настройки</a>
                 <a href="version.php"><i class="bi bi-clock-history me-2"></i>Версия и обновления <span class="badge bg-secondary ms-1"><?= e(APP_VERSION) ?></span></a>
                 <hr class="border-secondary">
@@ -63,7 +63,7 @@ try {
         </div>
         <div class="col-md-9 col-lg-10 content">
             <div class="d-flex justify-content-between align-items-center mb-4">
-                <div><h1 class="h3 mb-1">Дашборд</h1><div class="small text-muted">TOPTIME Desk · версия <?= e(APP_VERSION) ?></div></div>
+                <div><h1 class="h3 mb-1"><?=e(adminT('dashboard'))?></h1><div class="small text-muted">TOPTIME Desk · версия <?= e(APP_VERSION) ?></div></div>
                 <div class="small">
                     База данных:
                     <span class="status-dot <?= $dbOk ? 'status-ok' : 'status-fail' ?>"></span>
