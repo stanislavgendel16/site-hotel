@@ -127,11 +127,13 @@ require_once __DIR__ . '/includes/header.php';
             </div>
             <label class="bw-field">
                 <span class="bw-label"><?= t(['ru'=>'Заезд','en'=>'Arrival','de'=>'Anreise']) ?></span>
-                <input type="date" name="inn" id="bw-inn" class="bw-control bw-date" required>
+                <input type="text" id="bw-inn-display" class="bw-control bw-date" readonly placeholder="<?= t(['ru'=>'Выберите дату','en'=>'Add date','de'=>'Datum wählen']) ?>">
+                <input type="hidden" name="inn" id="bw-inn">
             </label>
             <label class="bw-field">
                 <span class="bw-label"><?= t(['ru'=>'Выезд','en'=>'Departure','de'=>'Abreise']) ?></span>
-                <input type="date" name="out" id="bw-out" class="bw-control bw-date" required>
+                <input type="text" id="bw-out-display" class="bw-control bw-date" readonly placeholder="<?= t(['ru'=>'Выберите дату','en'=>'Add date','de'=>'Datum wählen']) ?>">
+                <input type="hidden" name="out" id="bw-out">
             </label>
             <label class="bw-field">
                 <span class="bw-label"><?= t(['ru'=>'Взрослые','en'=>'Adults','de'=>'Erwachsene']) ?></span>
@@ -259,9 +261,9 @@ require_once __DIR__ . '/includes/header.php';
             <h2 class="section-title" data-inline-key="house-title"><?= t(['ru'=>'Продуманная база в Альпах','en'=>'A thoughtful alpine base','de'=>'Eine durchdachte Basis in den Alpen']) ?></h2>
             <p class="section-subtitle mb-0" data-inline-key="house-sub">
                 <?= t([
-                    'ru' => 'Светлые апартаменты с полной кухней, деревянная лестница и общая игровая — дом для медленных утр и долгих прогулок.',
-                    'en' => 'Bright apartments with full kitchens, a wooden staircase and a shared games room — a house for slow mornings and long walks.',
-                    'de' => 'Helle Apartments mit voller Küche, Holztreppe und gemeinsamem Spielzimmer — ein Haus für langsame Morgen und lange Spaziergänge.'
+                    'ru' => 'Светлые апартаменты с полной кухней и гостиной, тёплое дерево в отделке — и общая игровая комната для вечеров после дня в горах.',
+                    'en' => 'Bright apartments with a full kitchen and living room, warm wood finishes — and a shared games room for evenings after a day in the mountains.',
+                    'de' => 'Helle Apartments mit Vollküche und Wohnzimmer, warme Holzoptik — und ein gemeinsamer Spielraum für Abende nach einem Tag in den Bergen.'
                 ]) ?>
             </p>
         </div>
@@ -360,48 +362,7 @@ require_once __DIR__ . '/includes/header.php';
 </section>
 
 <script src="<?= url('assets/js/hero-slider.js') ?>" defer></script>
-<script>
-document.addEventListener('DOMContentLoaded', function () {
-    var form = document.getElementById('booking-widget-form');
-    var inn = document.getElementById('bw-inn');
-    var out = document.getElementById('bw-out');
-    var nights = document.getElementById('booking-nights');
-    if (!inn || !out) return;
-    var lang = form ? form.getAttribute('data-lang') : 'ru';
-    function nightWord(n) {
-        if (lang === 'de') return n === 1 ? 'Nacht' : 'Nächte';
-        if (lang === 'en') return n === 1 ? 'night' : 'nights';
-        if (n % 10 === 1 && n % 100 !== 11) return 'ночь';
-        if (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14)) return 'ночи';
-        return 'ночей';
-    }
-    var today = new Date();
-    function iso(d) { return d.toISOString().slice(0, 10); }
-    inn.min = iso(today);
-    out.min = iso(new Date(today.getTime() + 86400000));
-    // No preselected dates: the nights counter appears only after the guest picks both dates.
-    function update() {
-        if (!inn.value || !out.value) { nights.classList.add('d-none'); return; }
-        var dIn = new Date(inn.value + 'T12:00:00');
-        out.min = iso(new Date(dIn.getTime() + 86400000));
-        if (out.value && out.value <= inn.value) {
-            out.value = iso(new Date(dIn.getTime() + 86400000));
-        }
-        if (out.value) {
-            var dOut = new Date(out.value + 'T12:00:00');
-            var n = Math.round((dOut - dIn) / 86400000);
-            if (n > 0) {
-                nights.textContent = '· ' + n + ' ' + nightWord(n);
-                nights.classList.remove('d-none');
-                return;
-            }
-        }
-        nights.classList.add('d-none');
-    }
-    inn.addEventListener('change', update);
-    out.addEventListener('change', update);
-    update();
-});
-</script>
+<script src="<?= url('assets/js/date-picker.js') ?>" defer></script>
+
 
 <?php require_once __DIR__ . '/includes/footer.php'; ?>
