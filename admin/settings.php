@@ -136,20 +136,20 @@ function s($key, $default = '') {
                 <input type="hidden" name="action" value="save_settings">
                 <div class="card-body">
                     <div class="mb-3">
-                        <label class="form-label">Название сайта</label>
+                        <label class="form-label"><?= e(adminT('site_name_label')) ?></label>
                         <input type="text" name="site_name" class="form-control" value="<?= e(s('site_name', 'TOPTIME Holiday Apartments')) ?>">
                     </div>
                     <div class="mb-3">
-                        <label class="form-label">Адрес</label>
+                        <label class="form-label"><?= e(adminT('address_label')) ?></label>
                         <textarea name="address" class="form-control" rows="2"><?= e(s('address', 'Leithener Dorfstraße 9, 6103 Reith bei Seefeld, Tirol, Austria')) ?></textarea>
                     </div>
                     <div class="row">
                         <div class="col-md-6 mb-3">
-                            <label class="form-label">Телефон</label>
+                            <label class="form-label"><?= e(adminT('phone_label')) ?></label>
                             <input type="text" name="phone" class="form-control" value="<?= e(s('phone')) ?>">
                         </div>
                         <div class="col-md-6 mb-3">
-                            <label class="form-label">Email</label>
+                            <label class="form-label"><?= e(adminT('email_label')) ?></label>
                             <input type="email" name="email" class="form-control" value="<?= e(s('email', 'info@toptime.at')) ?>">
                         </div>
                     </div>
@@ -157,14 +157,14 @@ function s($key, $default = '') {
                     <hr>
                     
                     <div class="mb-3">
-                        <label class="form-label">Код вставки Smoobu (HTML/JS)</label>
+                        <label class="form-label"><?= e(adminT('smoobu_label')) ?></label>
                         <textarea name="smoobu_embed_code" class="form-control font-monospace" rows="6" placeholder="Вставьте сюда код из Configuration → Booking Engine → Embed in Website"><?= e(s('smoobu_embed_code')) ?></textarea>
-                        <div class="form-text">Если поле пустое — на сайте показывается демо-форма бронирования.</div>
+                        <div class="form-text"><?= e(adminT('smoobu_help')) ?></div>
                     </div>
                     
                     <!-- Публикация и главная страница управляются в разделе «Страницы». -->
                     
-                    <button type="submit" class="btn btn-dark">Сохранить настройки</button>
+                    <button type="submit" class="btn btn-dark"><?= e(adminT('save_settings_button')) ?></button>
                 </div>
             </form>
         </div>
