@@ -1,5 +1,6 @@
 <?php
 require_once dirname(__DIR__) . '/includes/config.php';
+require_once __DIR__ . '/i18n.php';
 require_once dirname(__DIR__) . '/includes/version.php';
 
 // Простая проверка авторизации
@@ -41,7 +42,7 @@ try {
         .status-fail { background: #dc3545; }
     </style>
 </head>
-<body>
+<body><div class="container-fluid"><div class="row"><div class="col-12 px-3 pt-3"><?=adminLangSwitcher()?></div></div></div>
 <div class="container-fluid">
     <div class="row">
         <div class="col-md-3 col-lg-2 sidebar p-0">
