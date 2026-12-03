@@ -88,5 +88,6 @@ document.addEventListener('DOMContentLoaded', function () {
 });
 </script>
 <?php endif; ?>
+<?php require __DIR__ . '/inline_editor.php'; ?>
 </body>
 </html>
