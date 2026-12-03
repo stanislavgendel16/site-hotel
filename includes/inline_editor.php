@@ -40,6 +40,10 @@ main section.inline-section-align-right,main section.inline-section-align-right 
 main section.inline-section-bg-dark a{color:#d9bd7a}
 main section.inline-section-width-narrow>.container,main section.inline-section-width-narrow .container{max-width:760px}
 main section.inline-section-width-wide>.container,main section.inline-section-width-wide .container{max-width:1440px}
+main section.inline-section-padding-compact{padding-top:2rem!important;padding-bottom:2rem!important}
+main section.inline-section-padding-normal{padding-top:4rem!important;padding-bottom:4rem!important}
+main section.inline-section-padding-spacious{padding-top:6rem!important;padding-bottom:6rem!important}
+.inline-editor-toolbar button:disabled{opacity:.4;cursor:not-allowed}
 
 .inline-editor-active .inline-editable{outline:1px dashed #c4a35a;outline-offset:3px;cursor:text}
 .inline-editor-active img.inline-editable{cursor:pointer;outline:2px dashed #c4a35a}
