@@ -9,7 +9,6 @@ if (empty($_SESSION['admin_logged_in'])) {
 $releaseNotes = require dirname(__DIR__) . '/includes/changelog.php';
 $databaseVersion = null;
 $installedAt = null;
-$dbAvailable = false;
 
 try {
     $stmt = getDB()->prepare("SELECT meta_value FROM app_meta WHERE meta_key = 'app_version' LIMIT 1");
@@ -17,11 +16,10 @@ try {
     $storedVersion = $stmt->fetchColumn();
     if ($storedVersion) {
         $databaseVersion = $storedVersion;
-        $dbAvailable = true;
     }
     $installedAt = getDB()->query("SELECT updated_at FROM app_meta WHERE meta_key = 'app_version'")->fetchColumn();
 } catch (Exception $e) {
-    // The release page remains available before the version migration is applied.
+    // app_meta is optional; the code version remains available without it.
 }
 ?>
 <!DOCTYPE html>
