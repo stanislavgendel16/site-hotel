@@ -183,6 +183,7 @@
         contentRoot.appendChild(img);
         imageElements.push(img);
         allEditable.push(img);
+        attachImage(img);
         selectedImage = img;
         fileInput.click();
     });
