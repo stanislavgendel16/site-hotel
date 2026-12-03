@@ -484,3 +484,12 @@ h1, h2, h3, h4, .font-display {
     .booking-form { grid-template-columns:1fr; }
     .booking-guests,.booking-submit { grid-column:auto; }
 }
+
+
+/* Accessible scroll reveal */
+.reveal-on-scroll { opacity:0; transform:translateY(22px); transition:opacity .65s ease, transform .65s cubic-bezier(.2,.7,.2,1); }
+.reveal-on-scroll.is-visible { opacity:1; transform:translateY(0); }
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { scroll-behavior:auto !important; animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; }
+    .reveal-on-scroll { opacity:1; transform:none; }
+}
