@@ -6,7 +6,7 @@ if (empty($_SESSION['admin_logged_in'])) {
 }
 
 $releaseNotes = require dirname(__DIR__) . '/includes/changelog.php';
-$installedVersion = APP_VERSION;
+$databaseVersion = null;
 $installedAt = null;
 $dbAvailable = false;
 
@@ -15,7 +15,7 @@ try {
     $stmt->execute();
     $storedVersion = $stmt->fetchColumn();
     if ($storedVersion) {
-        $installedVersion = $storedVersion;
+        $databaseVersion = $storedVersion;
         $dbAvailable = true;
     }
     $installedAt = getDB()->query("SELECT updated_at FROM app_meta WHERE meta_key = 'app_version'")->fetchColumn();
@@ -70,14 +70,15 @@ try {
             <section class="card border-0 shadow-sm mb-4">
                 <div class="card-body p-4">
                     <div class="text-muted small mb-1">Установленная версия</div>
-                    <div class="display-5 fw-semibold"><?= e($installedVersion) ?></div>
+                    <div class="display-5 fw-semibold"><?= e(APP_VERSION) ?></div>
                     <div class="small text-muted mt-2">
                         <?php if ($dbAvailable): ?>
-                            Версия записана в базе данных
-                            <?php if ($installedAt): ?> · обновлено <?= e($installedAt) ?><?php endif; ?>
-                        <?php else: ?>
-                            Версия кода определена. Для регистрации версии БД запустите install_update.php.
-                        <?php endif; ?>
+                            Версия приложения берётся из файлов сайта.
+                            <?php if ($databaseVersion): ?>
+                                <div class="mt-2">Версия, записанная в БД: <strong><?= e($databaseVersion) ?></strong><?php if ($installedAt): ?> · обновлено <?= e($installedAt) ?><?php endif; ?></div>
+                            <?php else: ?>
+                                <div class="mt-2">Метаданные версии в БД пока не зарегистрированы. Это не мешает работе сайта.</div>
+                            <?php endif; ?>
                     </div>
                 </div>
             </section>
