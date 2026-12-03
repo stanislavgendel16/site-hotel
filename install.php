@@ -31,6 +31,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['install'])) {
                 if ($stmt === '' || stripos($stmt, 'SET NAMES') === 0 || stripos($stmt, 'SET FOREIGN') === 0) {
                     continue;
                 }
+                // Seed data may be encountered again when an operator reruns the installer.
+                $stmt = preg_replace('/^INSERT\\s+INTO\\s+/i', 'INSERT IGNORE INTO ', $stmt);
                 try {
                     $pdo->exec($stmt);
                 } catch (PDOException $e) {
@@ -42,6 +44,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['install'])) {
             }
             $pdo->exec('SET FOREIGN_KEY_CHECKS = 1');
 
+            // Register the installed application release.
+            $pdo->exec("CREATE TABLE IF NOT EXISTS app_meta (
+                meta_key varchar(100) NOT NULL,
+                meta_value varchar(255) NOT NULL,
+                updated_at timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                PRIMARY KEY (meta_key)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+            $meta = $pdo->prepare("INSERT INTO app_meta (meta_key, meta_value) VALUES ('app_version', ?) ON DUPLICATE KEY UPDATE meta_value = VALUES(meta_value)");
+            $meta->execute([APP_VERSION]);
+
             // Проверка
             $tables = $pdo->query("SHOW TABLES")->fetchAll(PDO::FETCH_COLUMN);
             $messages[] = 'Таблицы в БД: ' . implode(', ', $tables);
@@ -50,12 +62,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['install'])) {
             $messages[] = "Апартаментов в базе: $roomCount";
 
             $userCount = $pdo->query('SELECT COUNT(*) FROM users')->fetchColumn();
-            $messages[] = "Пользователей админки: $userCount (логин: admin / password)";
+            $messages[] = "Пользователей админки: $userCount";
 
             $done = empty($errors);
             if ($done) {
                 $messages[] = '✅ Установка завершена успешно!';
-                $messages[] = '⚠️ СЕЙЧАС УДАЛИТЕ файл install.php с сервера!';
+                $messages[] = '⚠️ Удалите файл install.php с сервера после проверки установки!';
             }
         } catch (Exception $e) {
             $errors[] = 'Ошибка подключения/выполнения: ' . $e->getMessage();
@@ -129,7 +141,7 @@ try {
         </form>
         <p class="text-muted small mt-3 mb-0">
             Будут созданы таблицы: users, settings, rooms, pages, posts, reviews, media<br>
-            и добавлены 10 апартаментов + 3 статьи путеводителя + админ admin / password
+            и добавлены начальные данные. При повторном запуске существующие записи не дублируются.
         </p>
         <?php else: ?>
         <a href="/admin/" class="btn btn-success w-100">Перейти в админку</a>
