@@ -1,5 +1,6 @@
 <?php
 require_once dirname(__DIR__) . '/includes/config.php';
+require_once dirname(__DIR__) . '/includes/version.php';
 if (empty($_SESSION['admin_logged_in'])) {
     header('Location: login.php');
     exit;
