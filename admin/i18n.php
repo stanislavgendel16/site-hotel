@@ -120,6 +120,19 @@ function adminT(string $key): string {
         'page_name_slug_required'=>['ru'=>'Укажите название и адрес страницы.','en'=>'Enter a page title and address.','de'=>'Geben Sie einen Seitentitel und eine Adresse ein.'],
         'reserved_slug'=>['ru'=>'Этот адрес зарезервирован.','en'=>'This address is reserved.','de'=>'Diese Adresse ist reserviert.'],
         'new_page_note'=>['ru'=>'Новая страница создаётся как черновик. Её можно опубликовать после заполнения.','en'=>'New pages are created as drafts. Publish them after adding content.','de'=>'Neue Seiten werden als Entwurf erstellt und können nach dem Befüllen veröffentlicht werden.'],
+
+        'site_name_label'=>['ru'=>'Название сайта','en'=>'Website name','de'=>'Website-Name'],
+        'address_label'=>['ru'=>'Адрес','en'=>'Address','de'=>'Adresse'],
+        'phone_label'=>['ru'=>'Телефон','en'=>'Phone','de'=>'Telefon'],
+        'email_label'=>['ru'=>'Email','en'=>'Email','de'=>'E-Mail'],
+        'smoobu_label'=>['ru'=>'Код вставки Smoobu (HTML/JS)','en'=>'Smoobu embed code (HTML/JS)','de'=>'Smoobu-Einbettungscode (HTML/JS)'],
+        'smoobu_help'=>['ru'=>'Если поле пустое — на сайте показывается демо-форма бронирования.','en'=>'If empty, the demo booking form is shown on the website.','de'=>'Wenn das Feld leer ist, wird das Demo-Buchungsformular angezeigt.'],
+        'save_settings_button'=>['ru'=>'Сохранить настройки','en'=>'Save settings','de'=>'Einstellungen speichern'],
+        'add_page_button'=>['ru'=>'Добавить страницу','en'=>'Add page','de'=>'Seite hinzufügen'],
+        'page_status_published'=>['ru'=>'Опубликована','en'=>'Published','de'=>'Veröffentlicht'],
+        'page_status_unpublished'=>['ru'=>'Снята с публикации','en'=>'Unpublished','de'=>'Nicht veröffentlicht'],
+        'page_status_draft'=>['ru'=>'Черновик','en'=>'Draft','de'=>'Entwurf'],
+        'delete_page_confirm'=>['ru'=>'Удалить страницу без возможности восстановления?','en'=>'Delete this page permanently?','de'=>'Diese Seite endgültig löschen?'],
     ];
     $lang = adminLang();
     return $dict[$key][$lang] ?? $dict[$key]['ru'] ?? $key;
