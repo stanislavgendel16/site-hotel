@@ -1,5 +1,6 @@
 <?php
 require_once dirname(__DIR__) . '/includes/config.php';
+require_once __DIR__ . '/i18n.php';
 if (empty($_SESSION['admin_logged_in'])) { header('Location: login.php'); exit; }
 
 $message = '';
@@ -82,7 +83,7 @@ if ($editId) {
         .thumb { width: 64px; height: 48px; object-fit: cover; border-radius: 4px; background: #e8e0d0; }
     </style>
 </head>
-<body>
+<body><div class="container-fluid"><div class="row"><div class="col-12 px-3 pt-3"><?=adminLangSwitcher()?></div></div></div>
 <div class="container-fluid">
     <div class="row">
         <div class="col-md-3 col-lg-2 sidebar p-0">
