@@ -71,6 +71,7 @@ try {
                 <a href="posts.php"><i class="bi bi-journal-text me-2"></i>Путеводитель</a>
                 <a href="blocks.php"><i class="bi bi-layout-text-window me-2"></i>Блоки страниц</a>
                 <a href="settings.php"><i class="bi bi-gear me-2"></i>Настройки</a>
+                <a href="version.php"><i class="bi bi-clock-history me-2"></i>Версия и обновления</a>
                 <hr class="border-secondary">
                 <a href="<?= url() ?>" target="_blank"><i class="bi bi-box-arrow-up-right me-2"></i>Сайт</a>
                 <a href="logout.php"><i class="bi bi-box-arrow-right me-2"></i>Выход</a>
