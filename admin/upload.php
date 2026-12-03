@@ -21,6 +21,11 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 }
 
 $prefix = preg_replace('/[^a-z0-9_]/', '', $_POST['prefix'] ?? 'img');
+if ($prefix === 'page' && (empty($_SESSION['csrf_pages']) || !hash_equals($_SESSION['csrf_pages'], $_POST['csrf'] ?? ''))) {
+    http_response_code(403);
+    echo json_encode(['ok' => false, 'error' => 'Недействительный токен безопасности']);
+    exit;
+}
 if ($prefix === '') $prefix = 'img';
 
 // accept field name "file" or "image"
