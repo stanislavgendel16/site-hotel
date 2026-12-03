@@ -58,5 +58,7 @@ function adminLangSwitcher(): string {
 }
 
 function adminLimit(string $value, int $limit): string {
-    return function_exists('mb_substr') ? mb_substr($value, 0, $limit, 'UTF-8') : substr($value, 0, $limit);
+    if (function_exists('mb_substr')) return mb_substr($value, 0, $limit, 'UTF-8');
+    if (preg_match_all('/./us', $value, $matches)) return implode('', array_slice($matches[0], 0, $limit));
+    return substr($value, 0, $limit);
 }
