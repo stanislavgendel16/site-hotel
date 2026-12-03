@@ -21,6 +21,32 @@ if ($inlineIsAdmin) {
     const main = document.querySelector('main');
     if (!main) return;
 
+    function setPlainText(el, value) {
+        while (el.firstChild) el.removeChild(el.firstChild);
+        String(value).split('\n').forEach((line, index) => {
+            if (index) el.appendChild(document.createElement('br'));
+            el.appendChild(document.createTextNode(line));
+        });
+    }
+
+    const contentRoot = main.querySelector('.content-page') || main.querySelector('.container') || main;
+    Object.entries(overrides).forEach(([key, saved]) => {
+        if (key.startsWith('added-text-') && saved && saved.type === 'text') {
+            const p = document.createElement('p');
+            p.className = 'inline-added-text';
+            p.dataset.inlineKey = key;
+            setPlainText(p, saved.value || '');
+            contentRoot.appendChild(p);
+        } else if (key.startsWith('added-image-') && saved && saved.type === 'image' && saved.value) {
+            const img = document.createElement('img');
+            img.className = 'img-fluid rounded my-3 inline-added-image';
+            img.alt = 'Изображение страницы';
+            img.src = saved.value;
+            img.dataset.inlineKey = key;
+            contentRoot.appendChild(img);
+        }
+    });
+
     function pathFor(el) {
         const parts = [];
         let node = el;
@@ -37,24 +63,16 @@ if ($inlineIsAdmin) {
         return parts.join('>');
     }
 
-    function setPlainText(el, value) {
-        while (el.firstChild) el.removeChild(el.firstChild);
-        String(value).split('\n').forEach((line, index) => {
-            if (index) el.appendChild(document.createElement('br'));
-            el.appendChild(document.createTextNode(line));
-        });
-    }
-
-    const textSelector = 'h1,h2,h3,h4,h5,p,li';
-    const textElements = Array.from(main.querySelectorAll(textSelector)).filter(el =>
-        !el.closest('form,.booking-mini,button,nav,footer,.navbar,.site-footer,[data-no-inline-edit]')
+    const textElements = Array.from(main.querySelectorAll('h1,h2,h3,h4,h5,p,li')).filter(el =>
+        !el.closest('form,.booking-mini,button,nav,footer,.navbar,.site-footer,[data-no-inline-edit]') &&
+        !el.querySelector('a,button,img,svg,input,select,textarea')
     );
     const imageElements = Array.from(main.querySelectorAll('img')).filter(el =>
         !el.closest('form,.booking-mini,button,nav,footer,.navbar,.site-footer,[data-no-inline-edit]')
     );
 
     [...textElements, ...imageElements].forEach(el => {
-        const key = pathFor(el);
+        const key = el.dataset.inlineKey || pathFor(el);
         const saved = overrides[key];
         if (saved && saved.type === 'text' && textElements.includes(el)) setPlainText(el, saved.value || '');
         if (saved && saved.type === 'image' && imageElements.includes(el) && saved.value) el.src = saved.value;
@@ -65,9 +83,11 @@ if ($inlineIsAdmin) {
 
     const toolbar = document.createElement('div');
     toolbar.className = 'inline-editor-toolbar';
-    toolbar.innerHTML = '<button type="button" class="inline-editor-toggle">Редактировать страницу</button><span class="inline-editor-status" role="status"></span>';
+    toolbar.innerHTML = '<button type="button" class="inline-editor-toggle">Редактировать страницу</button><button type="button" class="inline-editor-add-text" hidden>Добавить текст</button><button type="button" class="inline-editor-add-image" hidden>Добавить фото</button><span class="inline-editor-status" role="status"></span>';
     document.body.appendChild(toolbar);
-    const toggle = toolbar.querySelector('button');
+    const toggle = toolbar.querySelector('.inline-editor-toggle');
+    const addTextButton = toolbar.querySelector('.inline-editor-add-text');
+    const addImageButton = toolbar.querySelector('.inline-editor-add-image');
     const status = toolbar.querySelector('.inline-editor-status');
     const fileInput = document.createElement('input');
     fileInput.type = 'file';
@@ -77,6 +97,7 @@ if ($inlineIsAdmin) {
 
     let active = false;
     let selectedImage = null;
+    let addedCounter = 0;
     const allEditable = [...textElements, ...imageElements];
 
     function notify(message, failed) {
@@ -105,21 +126,7 @@ if ($inlineIsAdmin) {
         }
     }
 
-    function setMode(enabled) {
-        active = enabled;
-        document.body.classList.toggle('inline-editor-active', active);
-        toggle.textContent = active ? 'Завершить редактирование' : 'Редактировать страницу';
-        allEditable.forEach(el => {
-            if (textElements.includes(el)) {
-                el.contentEditable = active ? 'true' : 'false';
-                el.spellcheck = active;
-            }
-            el.classList.toggle('inline-editable', active);
-        });
-        notify(active ? 'Нажмите на текст или изображение, чтобы изменить его' : '');
-    }
-
-    textElements.forEach(el => {
+    function attachText(el) {
         el.addEventListener('blur', async () => {
             if (!active) return;
             const value = el.innerText.replace(/\r/g, '');
@@ -131,15 +138,63 @@ if ($inlineIsAdmin) {
                 setMode(false);
             }
         });
-    });
+    }
 
-    imageElements.forEach(el => {
+    function attachImage(el) {
         el.addEventListener('click', event => {
             if (!active) return;
             event.preventDefault();
             selectedImage = el;
             fileInput.click();
         });
+    }
+
+    textElements.forEach(attachText);
+    imageElements.forEach(attachImage);
+
+    function setMode(enabled) {
+        active = enabled;
+        document.body.classList.toggle('inline-editor-active', active);
+        toggle.textContent = active ? 'Завершить редактирование' : 'Редактировать страницу';
+        addTextButton.hidden = !active;
+        addImageButton.hidden = !active;
+        allEditable.forEach(el => {
+            if (textElements.includes(el)) {
+                el.contentEditable = active ? 'true' : 'false';
+                el.spellcheck = active;
+            }
+            el.classList.toggle('inline-editable', active);
+        });
+        notify(active ? 'Нажмите на текст или фото, чтобы изменить' : '');
+    }
+
+    toggle.addEventListener('click', () => setMode(!active));
+
+    addTextButton.addEventListener('click', () => {
+        const p = document.createElement('p');
+        p.className = 'inline-added-text';
+        p.dataset.inlineKey = 'added-text-' + Date.now() + '-' + (++addedCounter);
+        p.textContent = 'Новый текст — нажмите, чтобы изменить';
+        contentRoot.appendChild(p);
+        textElements.push(p);
+        allEditable.push(p);
+        p.classList.add('inline-editable');
+        p.contentEditable = 'true';
+        attachText(p);
+        p.focus();
+    });
+
+    addImageButton.addEventListener('click', () => {
+        const img = document.createElement('img');
+        img.className = 'img-fluid rounded my-3 inline-added-image inline-editable';
+        img.alt = 'Новое изображение';
+        img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="640" height="240"><rect width="100%" height="100%" fill="#eee8dc"/><text x="50%" y="50%" text-anchor="middle" fill="#6b6358" font-size="22">Нажмите, чтобы загрузить фото</text></svg>');
+        img.dataset.inlineKey = 'added-image-' + Date.now() + '-' + (++addedCounter);
+        contentRoot.appendChild(img);
+        imageElements.push(img);
+        allEditable.push(img);
+        selectedImage = img;
+        fileInput.click();
     });
 
     fileInput.addEventListener('change', async () => {
@@ -151,16 +206,14 @@ if ($inlineIsAdmin) {
         fileInput.value = '';
         selectedImage = null;
     });
-
-    toggle.addEventListener('click', () => setMode(!active));
 })();
 </script>
 <style>
-.inline-editor-toolbar{position:fixed;right:18px;bottom:18px;z-index:99999;display:flex;align-items:center;gap:12px;padding:10px 12px;background:#1a1612;color:#fff;border-radius:10px;box-shadow:0 8px 30px rgba(0,0,0,.22);font:14px/1.4 system-ui,sans-serif}
-.inline-editor-toggle{border:0;border-radius:7px;background:#c4a35a;color:#1a1612;padding:10px 14px;font-weight:600;cursor:pointer}
+.inline-editor-toolbar{position:fixed;right:18px;bottom:18px;z-index:99999;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 12px;background:#1a1612;color:#fff;border-radius:10px;box-shadow:0 8px 30px rgba(0,0,0,.22);font:14px/1.4 system-ui,sans-serif}
+.inline-editor-toolbar button{border:0;border-radius:7px;background:#c4a35a;color:#1a1612;padding:10px 14px;font-weight:600;cursor:pointer}
 .inline-editor-status{max-width:220px;color:rgba(255,255,255,.8)}
 .inline-editor-status.is-error{color:#ffb4a9}
 .inline-editor-active .inline-editable{outline:1px dashed #c4a35a;outline-offset:3px;cursor:text}
 .inline-editor-active img.inline-editable{cursor:pointer;outline:2px dashed #c4a35a}
-@media(max-width:600px){.inline-editor-toolbar{left:10px;right:10px;bottom:10px;justify-content:space-between}.inline-editor-status{max-width:42%}}
+@media(max-width:700px){.inline-editor-toolbar{left:10px;right:10px;bottom:10px;justify-content:center}.inline-editor-status{max-width:100%;width:100%;text-align:center}}
 </style>
