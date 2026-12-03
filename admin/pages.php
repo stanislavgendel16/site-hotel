@@ -46,7 +46,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             foreach (array_slice($layout['blocks'], 0, 30) as $block) {
                 if (!is_array($block) || !in_array($block['type'] ?? '', $allowed, true)) continue;
                 $url = trim((string)($block['url'] ?? ''));
-                if ($url !== '' && !preg_match('~^(https?://|/|#|mailto:)~i', $url)) $url = '';
+                if ($url !== '' && (!preg_match('~^(https?://|/(?!/)|#|mailto:)~i', $url) || preg_match('~^//~', $url))) $url = '';
                 $image = trim((string)($block['image'] ?? ''));
                 if ($image !== '' && (strpos($image, 'assets/uploads/') !== 0 || strpos($image, '..') !== false)) $image = '';
                 $clean['blocks'][] = [
