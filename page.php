@@ -19,6 +19,7 @@ $content = $lang === 'en' && !empty($page['content_en']) ? $page['content_en'] :
 $pageTitle = !empty($page['meta_title']) ? $page['meta_title'] : $title . ' · ' . getSetting('site_name', 'TOPTIME');
 $pageDescription = (string)($page['meta_description'] ?? '');
 $currentPage = 'custom-' . $slug;
+$inlinePageKey = 'custom-' . $slug;
 require __DIR__ . '/includes/header.php';
 ?>
 <section class="section">
