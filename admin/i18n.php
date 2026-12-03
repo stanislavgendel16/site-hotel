@@ -101,6 +101,25 @@ function adminT(string $key): string {
 
 
 
+
+        'page_manager_intro'=>['ru'=>'Публикация, главная страница и управление всеми страницами сайта','en'=>'Publish pages, choose the homepage and manage all website pages','de'=>'Seiten veröffentlichen, Startseite festlegen und alle Website-Seiten verwalten'],
+        'page_list'=>['ru'=>'Страницы сайта','en'=>'Website pages','de'=>'Website-Seiten'],
+        'homepage_badge'=>['ru'=>'Главная','en'=>'Homepage','de'=>'Startseite'],
+        'set_homepage'=>['ru'=>'Назначить главной','en'=>'Set as homepage','de'=>'Als Startseite festlegen'],
+        'unpublish_page'=>['ru'=>'Снять с публикации','en'=>'Unpublish','de'=>'Veröffentlichung aufheben'],
+        'publish_page_button'=>['ru'=>'Опубликовать','en'=>'Publish','de'=>'Veröffentlichen'],
+        'open_live_editor'=>['ru'=>'Открыть и редактировать на сайте','en'=>'Open and edit on website','de'=>'Auf der Website öffnen und bearbeiten'],
+        'built_in_page'=>['ru'=>'встроенная страница','en'=>'built-in page','de'=>'integrierte Seite'],
+        'custom_page'=>['ru'=>'пользовательская страница','en'=>'custom page','de'=>'benutzerdefinierte Seite'],
+        'page_deleted'=>['ru'=>'Страница удалена.','en'=>'Page deleted.','de'=>'Seite gelöscht.'],
+        'page_status_updated'=>['ru'=>'Статус страницы обновлён.','en'=>'Page status updated.','de'=>'Seitenstatus aktualisiert.'],
+        'homepage_updated'=>['ru'=>'Главная страница изменена.','en'=>'Homepage updated.','de'=>'Startseite geändert.'],
+        'page_not_found'=>['ru'=>'Страница не найдена.','en'=>'Page not found.','de'=>'Seite nicht gefunden.'],
+        'page_unpublished_error'=>['ru'=>'Страница не найдена или снята с публикации.','en'=>'Page not found or unpublished.','de'=>'Seite nicht gefunden oder nicht veröffentlicht.'],
+        'cannot_change_home_publish'=>['ru'=>'Нельзя изменить публикацию этой страницы.','en'=>'This page publication status cannot be changed.','de'=>'Der Veröffentlichungsstatus dieser Seite kann nicht geändert werden.'],
+        'page_name_slug_required'=>['ru'=>'Укажите название и адрес страницы.','en'=>'Enter a page title and address.','de'=>'Geben Sie einen Seitentitel und eine Adresse ein.'],
+        'reserved_slug'=>['ru'=>'Этот адрес зарезервирован.','en'=>'This address is reserved.','de'=>'Diese Adresse ist reserviert.'],
+        'new_page_note'=>['ru'=>'Новая страница создаётся как черновик. Её можно опубликовать после заполнения.','en'=>'New pages are created as drafts. Publish them after adding content.','de'=>'Neue Seiten werden als Entwurf erstellt und können nach dem Befüllen veröffentlicht werden.'],
     ];
     $lang = adminLang();
     return $dict[$key][$lang] ?? $dict[$key]['ru'] ?? $key;
