@@ -128,8 +128,8 @@ $homepageSlug = (string)getSetting('homepage_slug', 'home');
     <?php require __DIR__ . '/_sidebar.php'; ?>
     <main class="col-md-9 col-lg-10 content">
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
-            <div><h1 class="h3 mb-1">Страницы сайта</h1><p class="text-muted mb-0"><?= e(adminT('page_manager_intro')) ?></p></div>
-            <a class="btn btn-dark" href="#new-page"><i class="bi bi-plus-lg me-1"></i>Добавить страницу</a>
+            <div><h1 class="h3 mb-1"><?= e(adminT('page_title')) ?></h1><p class="text-muted mb-0"><?= e(adminT('page_manager_intro')) ?></p></div>
+            <a class="btn btn-dark" href="#new-page"><i class="bi bi-plus-lg me-1"></i><?= e(adminT('add_page_button')) ?></a>
         </div>
         <?php if ($message): ?><div class="alert alert-success"><?= e($message) ?></div><?php endif; ?>
         <?php if ($error): ?><div class="alert alert-danger"><?= e($error) ?></div><?php endif; ?>
@@ -147,7 +147,7 @@ $homepageSlug = (string)getSetting('homepage_slug', 'home');
                         <div><div class="fw-semibold"><?= e($page['title']) ?><?php if($isHome): ?> <span class="badge text-bg-warning ms-1"><?= e(adminT('homepage_badge')) ?></span><?php endif; ?></div><small class="text-muted"><?= e($page['file']) ?> · <?= e(adminT('built_in_page')) ?></small></div>
                     </div>
                     <div class="d-flex align-items-center flex-wrap gap-2">
-                        <span class="badge <?= $published?'text-bg-success':'text-bg-secondary' ?>"><?= $published?'Опубликована':'Снята с публикации' ?></span>
+                        <span class="badge <?= $published?'text-bg-success':'text-bg-secondary' ?>"><?= e($published ? adminT('page_status_published') : adminT('page_status_unpublished')) ?></span>
                         <?php if (!$isHome): ?>
                         <form method="post" class="d-inline">
                             <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>"><input type="hidden" name="action" value="set_home"><input type="hidden" name="slug" value="<?= e($slug) ?>">
@@ -173,11 +173,11 @@ $homepageSlug = (string)getSetting('homepage_slug', 'home');
                         <div><div class="fw-semibold"><?= e($page['title_ru']) ?><?php if($isHome): ?> <span class="badge text-bg-warning ms-1"><?= e(adminT('homepage_badge')) ?></span><?php endif; ?></div><small class="text-muted">page.php?slug=<?= e($slug) ?> · <?= e(adminT('custom_page')) ?></small></div>
                     </div>
                     <div class="d-flex align-items-center flex-wrap gap-2">
-                        <span class="badge <?= $published?'text-bg-success':'text-bg-secondary' ?>"><?= $published?'Опубликована':'Черновик' ?></span>
+                        <span class="badge <?= $published?'text-bg-success':'text-bg-secondary' ?>"><?= e($published ? adminT('page_status_published') : adminT('page_status_draft')) ?></span>
                         <form method="post" class="d-inline"><input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>"><input type="hidden" name="action" value="set_home"><input type="hidden" name="slug" value="<?= e($slug) ?>"><button class="btn btn-sm btn-outline-dark" type="submit"><?= e(adminT('set_homepage')) ?></button></form>
                         <a class="btn btn-sm btn-outline-dark" href="<?= e(url('page.php?slug=' . rawurlencode($slug))) ?>" target="_blank" rel="noopener"> <?= e(adminT('open_live_editor')) ?></a>
                         <form method="post" class="d-inline"><input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>"><input type="hidden" name="action" value="toggle_custom"><input type="hidden" name="id" value="<?= (int)$page['id'] ?>"><button class="btn btn-sm btn-outline-secondary" type="submit"><?= e($published ? adminT('unpublish_page') : adminT('publish_page_button')) ?></button></form>
-                        <form method="post" class="d-inline" onsubmit="return confirm('Удалить страницу без возможности восстановления?')"><input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>"><input type="hidden" name="action" value="delete_custom"><input type="hidden" name="id" value="<?= (int)$page['id'] ?>"><button class="btn btn-sm btn-outline-danger" type="submit">Удалить</button></form>
+                        <form method="post" class="d-inline" onsubmit="return confirm(<?= json_encode(adminT('delete_page_confirm'), JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_TAG|JSON_HEX_AMP) ?>)"><input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>"><input type="hidden" name="action" value="delete_custom"><input type="hidden" name="id" value="<?= (int)$page['id'] ?>"><button class="btn btn-sm btn-outline-danger" type="submit">Удалить</button></form>
                     </div>
                 </div>
                 <?php endforeach; ?>
