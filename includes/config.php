@@ -139,6 +139,42 @@ function noChildrenLabel(): string {
     return t(['ru' => 'Без детей', 'en' => 'No children', 'de' => 'Keine Kinder']);
 }
 
+function bedroomWord(int $n): string {
+    $lang = currentLang();
+    if ($lang === 'de') return 'Schlafzimmer';
+    if ($lang === 'en') return $n === 1 ? 'bedroom' : 'bedrooms';
+    if ($n % 10 === 1 && $n % 100 !== 11) return 'спальня';
+    if ($n % 10 >= 2 && $n % 10 <= 4 && ($n % 100 < 12 || $n % 100 > 14)) return 'спальни';
+    return 'спален';
+}
+
+function bathroomWord(int $n): string {
+    $lang = currentLang();
+    if ($lang === 'de') return $n === 1 ? 'Bad' : 'Bäder';
+    if ($lang === 'en') return $n === 1 ? 'bathroom' : 'bathrooms';
+    if ($n % 10 === 1 && $n % 100 !== 11) return 'санузел';
+    if ($n % 10 >= 2 && $n % 10 <= 4 && ($n % 100 < 12 || $n % 100 > 14)) return 'санузла';
+    return 'санузлов';
+}
+
+function bedWord(int $n): string {
+    $lang = currentLang();
+    if ($lang === 'de') return $n === 1 ? 'Bett' : 'Betten';
+    if ($lang === 'en') return $n === 1 ? 'bed' : 'beds';
+    if ($n % 10 === 1 && $n % 100 !== 11) return 'кровать';
+    if ($n % 10 >= 2 && $n % 10 <= 4 && ($n % 100 < 12 || $n % 100 > 14)) return 'кровати';
+    return 'кроватей';
+}
+
+function guestWord(int $n): string {
+    $lang = currentLang();
+    if ($lang === 'de') return $n === 1 ? 'Gast' : 'Gäste';
+    if ($lang === 'en') return $n === 1 ? 'guest' : 'guests';
+    if ($n % 10 === 1 && $n % 100 !== 11) return 'гость';
+    if ($n % 10 >= 2 && $n % 10 <= 4 && ($n % 100 < 12 || $n % 100 > 14)) return 'гостя';
+    return 'гостей';
+}
+
 // Старт сессии
 if (session_status() === PHP_SESSION_NONE) {
     session_start();

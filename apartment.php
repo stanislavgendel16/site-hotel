@@ -95,11 +95,12 @@ require_once __DIR__ . '/includes/header.php';
                 </h1>
                 <p class="text-muted mb-4"><?= e($room['short_desc_ru'] ?? '') ?></p>
 
+                <?php $bedCount = (int)($room['beds'] ?? $room['max_guests']); ?>
                 <ul class="list-unstyled d-flex flex-wrap gap-3 mb-4 room-meta">
                     <li><?= icon('area') ?> <?= (int)$room['area'] ?> м²</li>
-                    <li><?= icon('bed') ?> <?= (int)$room['bedrooms'] ?> <?= t(['ru'=>'спальни','en'=>'bedrooms','de'=>'Schlafzimmer']) ?></li>
-                    <li><?= icon('bath') ?> <?= (int)($room['bathrooms'] ?? 1) ?> <?= t(['ru'=>'санузла','en'=>'bathrooms','de'=>'Bäder']) ?></li>
-                    <li><?= icon('users') ?> <?= (int)$room['max_guests'] ?> <?= t(['ru'=>'гостей','en'=>'guests','de'=>'Gäste']) ?></li>
+                    <li><?= icon('bed') ?> <?= (int)$room['bedrooms'] ?> <?= e(bedroomWord((int)$room['bedrooms'])) ?> · <?= $bedCount ?> <?= e(bedWord($bedCount)) ?></li>
+                    <li><?= icon('bath') ?> <?= (int)($room['bathrooms'] ?? 1) ?> <?= e(bathroomWord((int)($room['bathrooms'] ?? 1))) ?></li>
+                    <li><?= icon('users') ?> <?= (int)$room['max_guests'] ?> <?= e(guestWord((int)$room['max_guests'])) ?></li>
                     <?php if (!empty($room['has_sauna'])): ?>
                     <li><span class="badge bg-dark">Sauna</span></li>
                     <?php endif; ?>

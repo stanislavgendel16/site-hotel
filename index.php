@@ -42,9 +42,9 @@ try {
 } catch (Exception $e) {
     // fallback data if DB not connected
     $featuredRooms = [
-        ['slug' => 'alm', 'name_ru' => 'Alm', 'name_en' => 'Alm', 'short_desc_ru' => 'Уютный апартамент с видом на горы', 'area' => 45, 'bedrooms' => 1, 'max_guests' => 3, 'price_from' => 120],
-        ['slug' => 'wetterstein', 'name_ru' => 'Wetterstein', 'name_en' => 'Wetterstein', 'short_desc_ru' => 'Премиум с сауной', 'area' => 75, 'bedrooms' => 2, 'max_guests' => 6, 'price_from' => 220],
-        ['slug' => 'deluxe', 'name_ru' => 'Deluxe Suite', 'name_en' => 'Deluxe Suite', 'short_desc_ru' => 'Люкс: 2 спальни, сауна', 'area' => 85, 'bedrooms' => 2, 'max_guests' => 6, 'price_from' => 280],
+        ['slug' => 'alm', 'name_ru' => 'Alm', 'name_en' => 'Alm', 'short_desc_ru' => 'Уютный апартамент с видом на горы', 'area' => 45, 'bedrooms' => 1, 'beds' => 3, 'max_guests' => 3, 'price_from' => 120],
+        ['slug' => 'wetterstein', 'name_ru' => 'Wetterstein', 'name_en' => 'Wetterstein', 'short_desc_ru' => 'Премиум с сауной', 'area' => 75, 'bedrooms' => 2, 'beds' => 6, 'max_guests' => 6, 'price_from' => 220],
+        ['slug' => 'deluxe', 'name_ru' => 'Deluxe Suite', 'name_en' => 'Deluxe Suite', 'short_desc_ru' => 'Люкс: 2 спальни, сауна', 'area' => 85, 'bedrooms' => 2, 'beds' => 6, 'max_guests' => 6, 'price_from' => 280],
     ];
 }
 
@@ -87,9 +87,9 @@ require_once __DIR__ . '/includes/header.php';
             </h1>
             <p class="hero-lead" data-inline-key="hero-lead">
                 <?= t([
-                    'ru' => 'Десять современных апартаментов с полной кухней. Самостоятельное заселение в любое время. Тихий дом в Reith bei Seefeld — 20 минут до трасс и римской дороги Via Claudia Augusta.',
-                    'en' => 'Ten modern apartments with full kitchen. Self check-in any time. Quiet house in Reith bei Seefeld — 20 minutes to the slopes and the Roman road Via Claudia Augusta.',
-                    'de' => 'Zehn moderne Apartments mit voller Küche. Self-Check-in jederzeit. Ruhiges Haus in Reith bei Seefeld — 20 Minuten zu den Pisten und der Römerstraße Via Claudia Augusta.'
+                    'ru' => 'Одиннадцать современных апартаментов с полной кухней. Самостоятельное заселение в любое время. Тихий дом в Reith bei Seefeld — 20 минут до трасс и римской дороги Via Claudia Augusta.',
+                    'en' => 'Eleven modern apartments with full kitchen. Self check-in any time. Quiet house in Reith bei Seefeld — 20 minutes to the slopes and the Roman road Via Claudia Augusta.',
+                    'de' => 'Elf moderne Apartments mit voller Küche. Self-Check-in jederzeit. Ruhiges Haus in Reith bei Seefeld — 20 Minuten zu den Pisten und der Römerstraße Via Claudia Augusta.'
                 ]) ?>
             </p>
             <a class="hero-discover" href="<?= url('apartments.php') ?>">
@@ -205,7 +205,7 @@ require_once __DIR__ . '/includes/header.php';
             <div>
                 <h2 class="section-title" data-inline-key="rooms-title"><?= t(['ru'=>'Апартаменты','en'=>'Apartments','de'=>'Apartments']) ?></h2>
                 <p class="section-subtitle mb-0" data-inline-key="rooms-sub">
-                    <?= t(['ru'=>'Десять одинаково комфортных апартаментов. Отличаются площадью и планировкой.','en'=>'Ten equally comfortable apartments. Differ in size and layout.','de'=>'Zehn gleich komfortable Apartments. Unterschiedliche Größe und Grundriss.']) ?>
+                    <?= t(['ru'=>'Одиннадцать одинаково комфортных апартаментов. Отличаются площадью и планировкой.','en'=>'Eleven equally comfortable apartments. Differ in size and layout.','de'=>'Elf gleich komfortable Apartments. Unterschiedliche Größe und Grundriss.']) ?>
                 </p>
             </div>
             <a href="<?= url('apartments.php') ?>" class="btn btn-outline-dark mt-3 mt-md-0" data-inline-key="rooms-all">
@@ -233,10 +233,11 @@ require_once __DIR__ . '/includes/header.php';
                             <p class="text-muted small mb-3">
                                 <?= e($room['short_desc_ru'] ?? '') ?>
                             </p>
+                            <?php $bedCount = (int)($room['beds'] ?? $room['max_guests']); ?>
                             <div class="room-meta mb-3">
                                 <span><?= icon('area') ?> <?= (int)$room['area'] ?> м²</span>
-                                <span><?= icon('bed') ?> <?= (int)$room['bedrooms'] ?> <?= t(['ru'=>'сп.','en'=>'bed','de'=>'SZ']) ?></span>
-                                <span><?= icon('users') ?> <?= (int)$room['max_guests'] ?></span>
+                                <span><?= icon('bed') ?> <?= $bedCount ?> <?= e(bedWord($bedCount)) ?></span>
+                                <span><?= icon('users') ?> <?= (int)$room['max_guests'] ?> <?= e(guestWord((int)$room['max_guests'])) ?></span>
                             </div>
                             <div class="d-flex justify-content-between align-items-center">
                                 <div class="room-price">

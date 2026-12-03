@@ -15,7 +15,7 @@ $id = isset($_GET['id']) ? (int)$_GET['id'] : 0;
 $room = [
     'slug' => '', 'name_ru' => '', 'name_en' => '', 'name_de' => '',
     'short_desc_ru' => '', 'short_desc_en' => '', 'full_desc_ru' => '', 'full_desc_en' => '',
-    'area' => 45, 'bedrooms' => 1, 'bathrooms' => 1, 'max_guests' => 2, 'floor' => 0,
+    'area' => 45, 'bedrooms' => 1, 'bathrooms' => 1, 'beds' => 2, 'max_guests' => 2, 'floor' => 0,
     'has_sauna' => 0, 'has_balcony' => 0, 'price_from' => 100, 'sort_order' => 0,
     'is_active' => 1, 'is_featured' => 0, 'amenities' => '[]', 'main_image' => '', 'gallery' => '[]'
 ];
@@ -54,6 +54,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             'area' => (float)($_POST['area'] ?? 0),
             'bedrooms' => (int)($_POST['bedrooms'] ?? 1),
             'bathrooms' => (int)($_POST['bathrooms'] ?? 1),
+            'beds' => (int)($_POST['beds'] ?? 2),
             'max_guests' => (int)($_POST['max_guests'] ?? 2),
             'floor' => (int)($_POST['floor'] ?? 0),
             'has_sauna' => isset($_POST['has_sauna']) ? 1 : 0,
@@ -112,26 +113,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $pdo = getDB();
                 if ($id > 0) {
                     $sql = 'UPDATE rooms SET slug=?, name_ru=?, name_en=?, name_de=?, short_desc_ru=?, short_desc_en=?, full_desc_ru=?, full_desc_en=?,
-                            area=?, bedrooms=?, bathrooms=?, max_guests=?, floor=?, has_sauna=?, has_balcony=?,
+                            area=?, bedrooms=?, bathrooms=?, beds=?, max_guests=?, floor=?, has_sauna=?, has_balcony=?,
                             amenities=?, price_from=?, sort_order=?, is_active=?, is_featured=?, main_image=?, gallery=? WHERE id=?';
                     $stmt = $pdo->prepare($sql);
                     $stmt->execute([
                         $data['slug'], $data['name_ru'], $data['name_en'], $data['name_de'],
                         $data['short_desc_ru'], $data['short_desc_en'], $data['full_desc_ru'], $data['full_desc_en'],
-                        $data['area'], $data['bedrooms'], $data['bathrooms'], $data['max_guests'], $data['floor'],
+                        $data['area'], $data['bedrooms'], $data['bathrooms'], $data['beds'], $data['max_guests'], $data['floor'],
                         $data['has_sauna'], $data['has_balcony'], $data['amenities'], $data['price_from'],
                         $data['sort_order'], $data['is_active'], $data['is_featured'], $data['main_image'], $data['gallery'], $id
                     ]);
                     $message = 'Апартамент сохранён';
                 } else {
-                    $sql = 'INSERT INTO rooms (slug, name_ru, name_en, name_de, short_desc_ru, short_desc_en, full_desc_ru, full_desc_en, area, bedrooms, bathrooms,
+                    $sql = 'INSERT INTO rooms (slug, name_ru, name_en, name_de, short_desc_ru, short_desc_en, full_desc_ru, full_desc_en, area, bedrooms, bathrooms, beds,
                             max_guests, floor, has_sauna, has_balcony, amenities, price_from, sort_order, is_active, is_featured, main_image, gallery)
-                            VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)';
+                            VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)';
                     $stmt = $pdo->prepare($sql);
                     $stmt->execute([
                         $data['slug'], $data['name_ru'], $data['name_en'], $data['name_de'],
                         $data['short_desc_ru'], $data['short_desc_en'], $data['full_desc_ru'], $data['full_desc_en'],
-                        $data['area'], $data['bedrooms'], $data['bathrooms'], $data['max_guests'], $data['floor'],
+                        $data['area'], $data['bedrooms'], $data['bathrooms'], $data['beds'], $data['max_guests'], $data['floor'],
                         $data['has_sauna'], $data['has_balcony'], $data['amenities'], $data['price_from'],
                         $data['sort_order'], $data['is_active'], $data['is_featured'], $data['main_image'], $data['gallery']
                     ]);
@@ -283,6 +284,7 @@ $pageH1 = $id > 0 ? 'Редактировать апартамент' : 'Нов�
                     <div class="row g-3 mb-4">
                         <div class="col-6 col-md-2"><label class="form-label">Площадь, м²</label><input type="number" step="0.1" min="0" name="area" class="form-control" value="<?= e((string)$room['area']) ?>"></div>
                         <div class="col-6 col-md-2"><label class="form-label">Спальни</label><input type="number" min="0" max="10" name="bedrooms" class="form-control" value="<?= (int)$room['bedrooms'] ?>"></div>
+                        <div class="col-6 col-md-2"><label class="form-label">Кровати</label><input type="number" min="1" max="20" name="beds" class="form-control" value="<?= (int)($room['beds'] ?? 2) ?>"></div>
                         <div class="col-6 col-md-2"><label class="form-label">Санузлы</label><input type="number" min="0" max="10" name="bathrooms" class="form-control" value="<?= (int)($room['bathrooms'] ?? 1) ?>"></div>
                         <div class="col-6 col-md-2"><label class="form-label">Гостей</label><input type="number" min="1" max="20" name="max_guests" class="form-control" value="<?= (int)$room['max_guests'] ?>"></div>
                         <div class="col-6 col-md-2"><label class="form-label">Этаж</label><input type="number" name="floor" class="form-control" value="<?= (int)($room['floor'] ?? 0) ?>"></div>

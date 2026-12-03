@@ -1051,6 +1051,71 @@ span.bw-cal-nav {
 }
 /* ---- end booking calendar ---- */
 
+/* ============ v2.3: apartment filters ============ */
+.flt-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 1rem 1.25rem;
+    background: #fff;
+    border: 1px solid var(--color-line);
+    border-radius: 12px;
+    padding: 1rem 1.25rem;
+}
+.flt-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    min-width: 130px;
+}
+.flt-field label {
+    font-size: 0.66rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+    margin: 0;
+}
+.flt-field .form-select {
+    border-color: var(--color-line);
+    border-radius: 8px;
+    font-size: 0.9rem;
+}
+.flt-checks {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    padding-bottom: 0.35rem;
+}
+.flt-checks .form-check {
+    margin: 0;
+}
+.flt-checks .form-check-input:checked {
+    background-color: var(--color-forest);
+    border-color: var(--color-forest);
+}
+.flt-reset {
+    border-radius: 8px;
+}
+.flt-count {
+    margin-left: auto;
+    font-size: 0.82rem;
+    color: var(--color-muted);
+    padding-bottom: 0.35rem;
+    white-space: nowrap;
+}
+.room-features {
+    font-size: 0.8rem;
+    color: var(--color-muted);
+    margin: -0.25rem 0 0.75rem;
+}
+@media (max-width: 575.98px) {
+    .flt-count {
+        margin-left: 0;
+        width: 100%;
+    }
+}
+/* ---- end apartment filters ---- */
+
 /* ============ v2.2: The house ============ */
 #the-house {
     scroll-margin-top: 84px;
