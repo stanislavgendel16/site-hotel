@@ -118,6 +118,27 @@ function icon(string $name, string $class = ''): string {
     return '<svg class="' . e($cls) . '" aria-hidden="true"><use href="' . e(url('assets/img/icons.svg#i-' . $name)) . '"></use></svg>';
 }
 
+// Plural labels for booking forms (homepage widget + booking page share them).
+function adultWord(int $n): string {
+    $lang = currentLang();
+    if ($lang === 'de') return $n === 1 ? 'Erwachsener' : 'Erwachsene';
+    if ($lang === 'en') return $n === 1 ? 'adult' : 'adults';
+    return $n === 1 ? 'взрослый' : 'взрослых';
+}
+
+function childWord(int $n): string {
+    $lang = currentLang();
+    if ($lang === 'de') return $n === 1 ? 'Kind' : 'Kinder';
+    if ($lang === 'en') return $n === 1 ? 'child' : 'children';
+    if ($n === 1) return 'ребёнок';
+    if ($n >= 2 && $n <= 4) return 'ребёнка';
+    return 'детей';
+}
+
+function noChildrenLabel(): string {
+    return t(['ru' => 'Без детей', 'en' => 'No children', 'de' => 'Keine Kinder']);
+}
+
 // Старт сессии
 if (session_status() === PHP_SESSION_NONE) {
     session_start();

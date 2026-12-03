@@ -14,7 +14,7 @@ function defaultHeroSlides(): array {
     $defaults = [
         ['image' => 'assets/img/hero/hero-village-dusk.jpg', 'alt' => 'Alpine village at dusk, Tyrol'],
         ['image' => 'assets/img/hero/hero-bedroom-alps.jpg', 'alt' => 'Bedroom with a view of the Alps'],
-        ['image' => 'assets/img/hotel/exterior.jpg', 'alt' => 'TOPTIME house in Reith bei Seefeld'],
+        ['image' => 'assets/img/hero/hero-house-exterior.jpg', 'alt' => 'TOPTIME house in Reith bei Seefeld'],
     ];
     $out = [];
     foreach ($defaults as $s) {

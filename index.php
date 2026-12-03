@@ -134,10 +134,19 @@ require_once __DIR__ . '/includes/header.php';
                 <input type="date" name="out" id="bw-out" class="bw-control bw-date" required>
             </label>
             <label class="bw-field">
-                <span class="bw-label"><?= t(['ru'=>'Гости','en'=>'Guests','de'=>'Gäste']) ?></span>
-                <select name="guests" id="bw-guests" class="bw-control bw-select">
-                    <?php for ($i = 1; $i <= 6; $i++): ?>
-                    <option value="<?= $i ?>" <?= $i === 2 ? 'selected' : '' ?>><?= $i ?> <?= t(['ru'=>'гостя','en'=>'guests','de'=>'Gäste']) ?></option>
+                <span class="bw-label"><?= t(['ru'=>'Взрослые','en'=>'Adults','de'=>'Erwachsene']) ?></span>
+                <select name="adults" id="bw-adults" class="bw-control bw-select">
+                    <?php for ($i = 1; $i <= 8; $i++): ?>
+                    <option value="<?= $i ?>" <?= $i === 2 ? 'selected' : '' ?>><?= $i ?> <?= e(adultWord($i)) ?></option>
+                    <?php endfor; ?>
+                </select>
+            </label>
+            <label class="bw-field">
+                <span class="bw-label"><?= t(['ru'=>'Дети','en'=>'Children','de'=>'Kinder']) ?></span>
+                <select name="children" id="bw-children" class="bw-control bw-select">
+                    <option value="0" selected><?= e(noChildrenLabel()) ?></option>
+                    <?php for ($i = 1; $i <= 4; $i++): ?>
+                    <option value="<?= $i ?>"><?= $i ?> <?= e(childWord($i)) ?></option>
                     <?php endfor; ?>
                 </select>
             </label>
@@ -369,14 +378,10 @@ document.addEventListener('DOMContentLoaded', function () {
     var today = new Date();
     function iso(d) { return d.toISOString().slice(0, 10); }
     inn.min = iso(today);
-    // Preselect: check-in = today + 7, check-out = + 10 (only as a hint).
-    var hintIn = new Date(today.getTime() + 7 * 86400000);
-    var hintOut = new Date(today.getTime() + 10 * 86400000);
-    inn.value = iso(hintIn);
-    out.min = iso(new Date(hintIn.getTime() + 86400000));
-    out.value = iso(hintOut);
+    out.min = iso(new Date(today.getTime() + 86400000));
+    // No preselected dates: the nights counter appears only after the guest picks both dates.
     function update() {
-        if (!inn.value) { nights.classList.add('d-none'); return; }
+        if (!inn.value || !out.value) { nights.classList.add('d-none'); return; }
         var dIn = new Date(inn.value + 'T12:00:00');
         out.min = iso(new Date(dIn.getTime() + 86400000));
         if (out.value && out.value <= inn.value) {

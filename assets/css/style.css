@@ -745,7 +745,7 @@ html {
 }
 .booking-widget {
     display: grid;
-    grid-template-columns: 1.25fr 1fr 1fr 0.85fr auto;
+    grid-template-columns: 1.15fr 1fr 1fr 0.72fr 0.72fr auto;
     background: #fff;
     border-radius: 6px;
     box-shadow: 0 24px 60px rgba(26,22,18,0.25);
@@ -858,6 +858,7 @@ html {
     font-weight: 500;
     font-family: var(--font-body);
     padding: 1.05rem 1.5rem;
+    border-radius: 10px;
     cursor: pointer;
     white-space: nowrap;
     transition: background 0.25s;
@@ -872,6 +873,11 @@ html {
     font-size: 0.7rem;
     color: var(--color-muted);
     text-align: center;
+}
+
+/* Booking page stub submit matches the widget rounding. */
+#booking-stub .btn-hero {
+    border-radius: 10px;
 }
 
 /* ============ v2.2: The house ============ */
@@ -931,6 +937,9 @@ html {
         grid-template-columns: 1fr 1fr;
     }
     .bw-lead {
+        grid-column: 1 / -1;
+    }
+    .bw-action {
         grid-column: 1 / -1;
     }
     .bw-field, .bw-action {
