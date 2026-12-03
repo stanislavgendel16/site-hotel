@@ -8,10 +8,13 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
  if(!hash_equals($_SESSION['csrf_favicon'],$_POST['csrf']??''))$error='Форма устарела.';
  elseif(empty($_FILES['favicon'])||$_FILES['favicon']['error']!==UPLOAD_ERR_OK)$error='Выберите файл для загрузки.';
  else{
-  $f=$_FILES['favicon'];$mime=(new finfo(FILEINFO_MIME_TYPE))->file($f['tmp_name']);
-  $ext=['image/png'=>'png','image/vnd.microsoft.icon'=>'ico','image/x-icon'=>'ico'][$mime]??'';
-  if(!$ext||$f['size']>2097152)$error='Разрешены только PNG или ICO размером до 2 МБ.';
-  elseif($ext==='png'&&!getimagesize($f['tmp_name']))$error='Файл PNG повреждён.';
+  $f=$_FILES['favicon'];
+  $signature=file_get_contents($f['tmp_name'], false, null, 0, 8);
+  $isPng=$signature==="\x89PNG\r\n\x1a\n" && @getimagesize($f['tmp_name'])!==false;
+  $icoHeader=@unpack('vreserved/vtype/vcount', file_get_contents($f['tmp_name'], false, null, 0, 6));
+  $isIco=is_array($icoHeader) && $icoHeader['reserved']===0 && in_array($icoHeader['type'],[1,2],true) && $icoHeader['count']>0;
+  $ext=$isPng?'png':($isIco?'ico':'');
+  if(!$ext||$f['size']<8||$f['size']>2097152)$error='Разрешены только корректные PNG или ICO размером до 2 МБ.';
   elseif(!is_dir(UPLOADS_PATH)&&!mkdir(UPLOADS_PATH,0755,true))$error='Не удалось создать папку загрузок.';
   else{
    $name='favicon-'.bin2hex(random_bytes(8)).'.'.$ext;
