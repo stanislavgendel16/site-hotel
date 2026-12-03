@@ -13,29 +13,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $user = $stmt->fetch();
 
         if ($user && password_verify($password, $user['password'])) {
+            session_regenerate_id(true);
             $_SESSION['admin_logged_in'] = true;
             $_SESSION['admin_user'] = $user['username'];
             header('Location: index.php');
             exit;
         } else {
-            // Fallback for demo without DB
-            if ($username === 'admin' && $password === 'password') {
-                $_SESSION['admin_logged_in'] = true;
-                $_SESSION['admin_user'] = 'admin';
-                header('Location: index.php');
-                exit;
-            }
             $error = 'Неверный логин или пароль';
         }
     } catch (Exception $e) {
-        // Demo mode without DB
-        if ($username === 'admin' && $password === 'password') {
-            $_SESSION['admin_logged_in'] = true;
-            $_SESSION['admin_user'] = 'admin';
-            header('Location: index.php');
-            exit;
-        }
-        $error = 'Неверный логин или пароль (или БД не подключена)';
+        $error = 'Не удалось проверить данные для входа. Проверьте подключение к базе данных.';
     }
 }
 
@@ -79,10 +66,7 @@ if (!empty($_SESSION['admin_logged_in'])) {
             </div>
             <button type="submit" class="btn btn-dark w-100">Войти</button>
         </form>
-        
-        <p class="text-muted small text-center mt-4 mb-0">
-            По умолчанию: admin / password
-        </p>
+
     </div>
 </body>
 </html>
