@@ -3,26 +3,27 @@
  * Единая боковая навигация админки.
  * Подключается после проверки авторизации.
  */
+require_once __DIR__ . '/i18n.php';
 $adminCurrentFile = basename($_SERVER['PHP_SELF'] ?? '');
 $adminNavItems = [
-    ['file' => 'index.php', 'icon' => 'speedometer2', 'label' => 'Дашборд'],
-    ['file' => 'pages.php', 'icon' => 'files', 'label' => 'Страницы'],
-    ['file' => 'rooms.php', 'icon' => 'house', 'label' => 'Апартаменты'],
-    ['file' => 'posts.php', 'icon' => 'journal-text', 'label' => 'Путеводитель'],
-    ['file' => 'media.php', 'icon' => 'images', 'label' => 'Медиа'],
-    ['file' => 'settings.php', 'icon' => 'gear', 'label' => 'Настройки'],
+    ['file' => 'index.php', 'icon' => 'speedometer2', 'label' => adminT('dashboard')],
+    ['file' => 'pages.php', 'icon' => 'files', 'label' => adminT('pages')],
+    ['file' => 'rooms.php', 'icon' => 'house', 'label' => adminT('apartments')],
+    ['file' => 'posts.php', 'icon' => 'journal-text', 'label' => adminT('guide')],
+    ['file' => 'media.php', 'icon' => 'images', 'label' => adminT('media')],
+    ['file' => 'settings.php', 'icon' => 'gear', 'label' => adminT('settings')],
 ];
 ?>
 <div class="col-md-3 col-lg-2 sidebar p-0">
     <div class="brand">TOPTIME Desk</div>
-    <nav class="p-3" aria-label="Основная навигация админки">
+    <nav class="p-3" aria-label="<?= e(adminT('settings')) ?>">
         <?php foreach ($adminNavItems as $item): ?>
             <a href="<?= e($item['file']) ?>" class="<?= $adminCurrentFile === $item['file'] ? 'active' : '' ?>">
                 <i class="bi bi-<?= e($item['icon']) ?> me-2" aria-hidden="true"></i><?= e($item['label']) ?>
             </a>
         <?php endforeach; ?>
         <hr class="border-secondary">
-        <a href="<?= e(url()) ?>" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right me-2" aria-hidden="true"></i>Сайт</a>
-        <a href="logout.php"><i class="bi bi-box-arrow-right me-2" aria-hidden="true"></i>Выход</a>
+        <a href="<?= e(url()) ?>" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right me-2" aria-hidden="true"></i><?= e(adminT('site')) ?></a>
+        <a href="logout.php"><i class="bi bi-box-arrow-right me-2" aria-hidden="true"></i><?= e(adminT('logout')) ?></a>
     </nav>
 </div>
