@@ -87,6 +87,9 @@
     const imageElements = Array.from(main.querySelectorAll('img')).filter(el =>
         !el.closest('form,.booking-mini,button,nav,footer,.navbar,.site-footer,[data-no-inline-edit]')
     );
+    const linkElements = Array.from(main.querySelectorAll('a[href]')).filter(el =>
+        !el.closest('form,.booking-mini,button,nav,footer,.navbar,.site-footer,[data-no-inline-edit]')
+    );
 
     [...textElements, ...imageElements].forEach(el => {
         const key = el.dataset.inlineKey || pathFor(el);
@@ -107,13 +110,24 @@
         });
     }
 
+    linkElements.forEach(el => {
+        const key = el.dataset.inlineKey || pathFor(el);
+        const saved = overrides[key];
+        if (saved && saved.type === 'link' && saved.value && typeof saved.value === 'object') {
+            if (typeof saved.value.text === 'string') el.textContent = saved.value.text;
+            if (typeof saved.value.href === 'string') el.setAttribute('href', saved.value.href);
+        }
+        el.dataset.inlineKey = key;
+    });
+
     if (!isAdmin) return;
 
     const toolbar = document.createElement('div');
     toolbar.className = 'inline-editor-toolbar';
-    toolbar.innerHTML = '<button type="button" class="inline-editor-toggle">Редактировать страницу</button><button type="button" class="inline-editor-add-text" hidden>Добавить текст</button><button type="button" class="inline-editor-add-image" hidden>Добавить фото</button><select class="inline-editor-section" aria-label="Выбрать секцию" hidden></select><select class="inline-editor-bg" aria-label="Фон секции" hidden><option value="default">Фон: исходный</option><option value="light">Светлый</option><option value="sand">Песочный</option><option value="dark">Тёмный</option></select><select class="inline-editor-align" aria-label="Выравнивание секции" hidden><option value="left">Слева</option><option value="center">По центру</option><option value="right">Справа</option></select><select class="inline-editor-width" aria-label="Ширина секции" hidden><option value="normal">Обычная ширина</option><option value="narrow">Узкая</option><option value="wide">Широкая</option></select><select class="inline-editor-padding" aria-label="Отступы секции" hidden><option value="compact">Маленькие отступы</option><option value="normal">Обычные отступы</option><option value="spacious">Большие отступы</option></select><button type="button" class="inline-editor-move-up" hidden>↑ Выше</button><button type="button" class="inline-editor-move-down" hidden>↓ Ниже</button><button type="button" class="inline-editor-save-style" hidden>Сохранить стиль блока</button><span class="inline-editor-status" role="status"></span>';
+    toolbar.innerHTML = '<button type="button" class="inline-editor-toggle">Редактировать страницу</button><button type="button" class="inline-editor-link" hidden>Изменить ссылку</button><button type="button" class="inline-editor-add-text" hidden>Добавить текст</button><button type="button" class="inline-editor-add-image" hidden>Добавить фото</button><select class="inline-editor-section" aria-label="Выбрать секцию" hidden></select><select class="inline-editor-bg" aria-label="Фон секции" hidden><option value="default">Фон: исходный</option><option value="light">Светлый</option><option value="sand">Песочный</option><option value="dark">Тёмный</option></select><select class="inline-editor-align" aria-label="Выравнивание секции" hidden><option value="left">Слева</option><option value="center">По центру</option><option value="right">Справа</option></select><select class="inline-editor-width" aria-label="Ширина секции" hidden><option value="normal">Обычная ширина</option><option value="narrow">Узкая</option><option value="wide">Широкая</option></select><select class="inline-editor-padding" aria-label="Отступы секции" hidden><option value="compact">Маленькие отступы</option><option value="normal">Обычные отступы</option><option value="spacious">Большие отступы</option></select><button type="button" class="inline-editor-move-up" hidden>↑ Выше</button><button type="button" class="inline-editor-move-down" hidden>↓ Ниже</button><button type="button" class="inline-editor-save-style" hidden>Сохранить стиль блока</button><span class="inline-editor-status" role="status"></span>';
     document.body.appendChild(toolbar);
     const toggle = toolbar.querySelector('.inline-editor-toggle');
+    const editLinkButton = toolbar.querySelector('.inline-editor-link');
     const addTextButton = toolbar.querySelector('.inline-editor-add-text');
     const addImageButton = toolbar.querySelector('.inline-editor-add-image');
     const sectionSelect = toolbar.querySelector('.inline-editor-section');
@@ -195,6 +209,7 @@
 
     let active = false;
     let selectedImage = null;
+    let selectedLink = null;
     let addedCounter = 0;
     const allEditable = [...textElements, ...imageElements];
 
@@ -249,11 +264,34 @@
 
     textElements.forEach(attachText);
     imageElements.forEach(attachImage);
+    linkElements.forEach(el => el.addEventListener('click', event => {
+        if (!active) return;
+        event.preventDefault();
+        selectedLink = el;
+        editLinkButton.hidden = false;
+        notify('Ссылка выбрана — измените её в панели');
+    }));
+    editLinkButton.addEventListener('click', async () => {
+        if (!selectedLink) return;
+        const text = window.prompt('Текст ссылки:', selectedLink.textContent.trim());
+        if (text === null) return;
+        const href = window.prompt('Адрес ссылки (URL):', selectedLink.getAttribute('href') || '');
+        if (href === null) return;
+        try {
+            const value = { text: text.trim(), href: href.trim() };
+            await save({ key: selectedLink.dataset.inlineKey, type: 'link', value: JSON.stringify(value) });
+            selectedLink.textContent = value.text;
+            selectedLink.setAttribute('href', value.href);
+            overrides[selectedLink.dataset.inlineKey] = { type: 'link', value };
+            notify('Ссылка сохранена');
+        } catch (_) {}
+    });
 
     function setMode(enabled) {
         active = enabled;
         document.body.classList.toggle('inline-editor-active', active);
         toggle.textContent = active ? 'Завершить редактирование' : 'Редактировать страницу';
+        editLinkButton.hidden = !active || !selectedLink;
         addTextButton.hidden = !active;
         addImageButton.hidden = !active;
         sectionSelect.hidden = !active || sectionElements.length === 0;
