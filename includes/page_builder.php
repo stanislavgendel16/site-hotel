@@ -13,7 +13,7 @@ function renderPageLayout($raw) {
         $title = e($block['title'] ?? '');
         $text = nl2br(e($block['text'] ?? ''));
         $image = $block['image'] ?? '';
-        if ($image && (strpos($image, 'assets/uploads/') !== 0 || strpos($image, '..') !== false)) $image = '';
+        if ($image && (!preg_match('~^assets/uploads/[A-Za-z0-9._/-]+$~', $image) || preg_match('~(?:^|/)\.\.(?:/|$)~', $image))) $image = '';
         $alt = e($block['alt'] ?? $block['title'] ?? '');
         $button = e($block['button'] ?? '');
         $url = $block['url'] ?? '';
