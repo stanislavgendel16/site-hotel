@@ -493,3 +493,19 @@ h1, h2, h3, h4, .font-display {
     *, *::before, *::after { scroll-behavior:auto !important; animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; }
     .reveal-on-scroll { opacity:1; transform:none; }
 }
+
+
+/* Booking panels used inside visual page-builder sections */
+.page-builder-block .booking-panel,
+.page-builder-block + .booking-panel,
+.booking-panel:not(.hero .booking-panel) {
+    width:100%;
+    margin:0 auto;
+    padding:1.25rem 1.35rem 1.35rem;
+    color:var(--color-ink);
+    background:#fff;
+    border:1px solid #e8e0d4;
+    border-radius:12px;
+    box-shadow:0 12px 34px rgba(0,0,0,.08);
+}
+.page-builder-block .booking-form { margin-top:1rem; }
