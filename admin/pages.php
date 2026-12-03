@@ -1,6 +1,7 @@
 <?php
 require_once dirname(__DIR__) . '/includes/config.php';
 require_once __DIR__ . '/i18n.php';
+require_once dirname(__DIR__) . '/includes/page_status.php';
 
 if (empty($_SESSION['admin_logged_in'])) {
     header('Location: login.php');
@@ -35,12 +36,12 @@ try {
             $slug = trim((string)($_POST['slug'] ?? ''));
             $exists = isset($builtInPages[$slug]);
             if (!$exists) {
-                $check = $pdo->prepare('SELECT id FROM pages WHERE slug = ? LIMIT 1');
+                $check = $pdo->prepare('SELECT id,is_active FROM pages WHERE slug = ? LIMIT 1');
                 $check->execute([$slug]);
                 $custom = $check->fetch(PDO::FETCH_ASSOC);
                 $exists = $custom && (int)$custom['is_active'] === 1;
             }
-            if (!$exists) throw new RuntimeException('Страница не найдена.');
+            if (!$exists) throw new RuntimeException('Страница не найдена или снята с публикации.');
             $stmt = $pdo->prepare('INSERT INTO settings (setting_key, setting_value) VALUES (?, ?) ON DUPLICATE KEY UPDATE setting_value=VALUES(setting_value)');
             $stmt->execute(['homepage_slug', $slug]);
             $message = 'Главная страница изменена.';
