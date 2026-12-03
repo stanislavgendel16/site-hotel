@@ -5,8 +5,9 @@ if ($slug === '' || !preg_match('/^[a-z0-9-]{1,100}$/', $slug)) {
     http_response_code(404);
     exit('404 — Page not found');
 }
-$stmt = getDB()->prepare('SELECT * FROM pages WHERE slug = ? AND is_active = 1 LIMIT 1');
-$stmt->execute([$slug]);
+$isAdminPreview = !empty($_SESSION['admin_logged_in']);
+$stmt = getDB()->prepare('SELECT * FROM pages WHERE slug = ? AND (is_active = 1 OR ? = 1) LIMIT 1');
+$stmt->execute([$slug, $isAdminPreview ? 1 : 0]);
 $page = $stmt->fetch();
 if (!$page) {
     http_response_code(404);
@@ -29,6 +30,7 @@ require __DIR__ . '/includes/header.php';
             </ol>
         </nav>
         <article class="content-page">
+            <?php if (!(int)$page['is_active']): ?><div class="alert alert-warning">Черновик — страницу видит только администратор</div><?php endif; ?>
             <h1 class="display-5 mb-4"><?= e($title) ?></h1>
             <?php if ($content !== ''): ?>
                 <div class="page-content"><?= nl2br(e($content)) ?></div>
