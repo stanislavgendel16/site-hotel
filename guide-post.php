@@ -1,0 +1,101 @@
+<?php
+require_once __DIR__ . '/includes/config.php';
+
+$slug = trim($_GET['slug'] ?? '');
+if ($slug === '') {
+    header('Location: ' . url('guide.php'));
+    exit;
+}
+
+$post = null;
+try {
+    $stmt = getDB()->prepare('SELECT * FROM posts WHERE slug = ? AND is_published = 1 LIMIT 1');
+    $stmt->execute([$slug]);
+    $post = $stmt->fetch();
+} catch (Exception $e) {
+    $post = null;
+}
+
+if (!$post) {
+    // fallback
+    $fallback = [
+        'via-claudia-augusta' => [
+            'slug' => 'via-claudia-augusta',
+            'title_ru' => 'Via Claudia Augusta — римская дорога под окном',
+            'excerpt_ru' => 'Древняя римская дорога от Адриатики до Аугсбурга проходит прямо через наш регион.',
+            'content_ru' => '<p>Летом здесь гоняют велосипедисты со всей Европы. Маршрут длиной почти 700 км — один из самых красивых веломаршрутов Альп.</p><p>От дома до трассы — считанные минуты. Можно взять велосипед напрокат в Зеефельде или привезти свой.</p>',
+            'category' => 'guide',
+        ],
+        'skiing-nearby' => [
+            'slug' => 'skiing-nearby',
+            'title_ru' => 'Лыжи рядом, но не у порога',
+            'excerpt_ru' => '20 минут — и вы на трассах Зеефельда и окрестностей. Более 600 км подготовленных трасс.',
+            'content_ru' => '<p>Reith bei Seefeld — идеальная точка: тихое проживание + быстрый доступ к большим лыжным регионам.</p><p>Прямого выхода на подъёмник нет — зато нет и шума и толп у дома.</p>',
+            'category' => 'guide',
+        ],
+        'hiking-paths' => [
+            'slug' => 'hiking-paths',
+            'title_ru' => 'Пешие маршруты над Зеефельдом',
+            'excerpt_ru' => 'От лёгких прогулок до серьёзных восхождений — всё начинается прямо от дома.',
+            'content_ru' => '<p>Карвендель, Веттерштайн, озёра и альпийские луга. Мы подготовим для вас подробные GPX и описания.</p>',
+            'category' => 'guide',
+        ],
+    ];
+    $post = $fallback[$slug] ?? null;
+}
+
+if (!$post) {
+    header('Location: ' . url('guide.php'));
+    exit;
+}
+
+$currentPage = 'guide';
+$pageTitle = e($post['title_ru']) . ' · TOPTIME';
+$pageDescription = $post['excerpt_ru'] ?? '';
+
+require_once __DIR__ . '/includes/header.php';
+?>
+
+<section class="section">
+    <div class="container">
+        <nav aria-label="breadcrumb" class="mb-4">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="<?= url() ?>"><?= t(['ru'=>'Главная','en'=>'Home','de'=>'Start']) ?></a></li>
+                <li class="breadcrumb-item"><a href="<?= url('guide.php') ?>"><?= t(['ru'=>'Путеводитель','en'=>'Guide','de'=>'Reiseführer']) ?></a></li>
+                <li class="breadcrumb-item active"><?= e($post['title_ru']) ?></li>
+            </ol>
+        </nav>
+
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <p class="text-oak text-uppercase small tracking-widest mb-2">
+                    <?= e($post['category'] ?? 'guide') ?>
+                </p>
+                <h1 class="section-title mb-3"><?= e($post['title_ru']) ?></h1>
+                <?php if (!empty($post['excerpt_ru'])): ?>
+                <p class="lead text-muted mb-4"><?= e($post['excerpt_ru']) ?></p>
+                <?php endif; ?>
+
+                <div class="img-placeholder rounded mb-5" style="aspect-ratio:16/9;min-height:280px">
+                    <span>фото маршрута</span>
+                </div>
+
+                <div class="content-body">
+                    <?php
+                    $content = $post['content_ru'] ?? '';
+                    // allow basic HTML from admin
+                    echo $content;
+                    ?>
+                </div>
+
+                <div class="mt-5 pt-4 border-top">
+                    <a href="<?= url('guide.php') ?>" class="btn btn-outline-dark">
+                        ← <?= t(['ru'=>'Все статьи','en'=>'All articles','de'=>'Alle Artikel']) ?>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<?php require_once __DIR__ . '/includes/footer.php'; ?>

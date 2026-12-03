@@ -1,0 +1,148 @@
+<?php
+require_once __DIR__ . '/includes/config.php';
+
+$currentPage = 'booking';
+$pageTitle = t(['ru'=>'Бронирование','en'=>'Booking','de'=>'Buchung']) . ' · TOPTIME';
+$pageDescription = t([
+    'ru' => 'Забронируйте апартамент онлайн. Самостоятельное заселение 24/7.',
+    'en' => 'Book an apartment online. Self check-in 24/7.',
+    'de' => 'Apartment online buchen. Self-Check-in 24/7.'
+]);
+
+$smoobuCode = getSetting('smoobu_embed_code', '');
+
+require_once __DIR__ . '/includes/header.php';
+?>
+
+<section class="section">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+                <div class="text-center mb-5">
+                    <h1 class="section-title"><?= t(['ru'=>'Бронирование','en'=>'Booking','de'=>'Buchung']) ?></h1>
+                    <p class="section-subtitle mx-auto">
+                        <?= t([
+                            'ru' => 'Выберите даты и количество гостей. После бронирования вы получите подтверждение, инструкции по заселению и цифровой ключ.',
+                            'en' => 'Select dates and number of guests. After booking you will receive confirmation, check-in instructions and a digital key.',
+                            'de' => 'Wählen Sie Daten und Gästeanzahl. Nach der Buchung erhalten Sie Bestätigung, Check-in-Anweisungen und einen digitalen Schlüssel.'
+                        ]) ?>
+                    </p>
+                </div>
+
+                <?php if (!empty($smoobuCode)): ?>
+                    <!-- Real Smoobu embed -->
+                    <div class="booking-card">
+                        <?= $smoobuCode ?>
+                    </div>
+                <?php else: ?>
+                    <!-- Stub / placeholder for Smoobu -->
+                    <div class="booking-card">
+                        <div class="alert alert-light border mb-4">
+                            <div class="d-flex align-items-start gap-3">
+                                <i class="bi bi-info-circle fs-4 text-oak"></i>
+                                <div>
+                                    <strong><?= t(['ru'=>'Модуль бронирования Smoobu','en'=>'Smoobu Booking Module','de'=>'Smoobu Buchungsmodul']) ?></strong>
+                                    <p class="mb-0 small text-muted">
+                                        <?= t([
+                                            'ru' => 'Здесь будет встроен официальный виджет Smoobu. Сейчас показана демонстрационная форма. После получения кода вставки от Smoobu — просто вставьте его в админке в настройках «Код Smoobu».',
+                                            'en' => 'The official Smoobu widget will be embedded here. Currently a demo form is shown. After receiving the embed code from Smoobu — just paste it in the admin settings under “Smoobu code”.',
+                                            'de' => 'Hier wird das offizielle Smoobu-Widget eingebettet. Derzeit wird ein Demo-Formular angezeigt. Nach Erhalt des Einbettungscodes von Smoobu — einfach im Admin unter „Smoobu-Code“ einfügen.'
+                                        ]) ?>
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <form id="booking-stub" class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label"><?= t(['ru'=>'Заезд','en'=>'Check-in','de'=>'Anreise']) ?></label>
+                                <input type="date" class="form-control" name="checkin" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label"><?= t(['ru'=>'Выезд','en'=>'Check-out','de'=>'Abreise']) ?></label>
+                                <input type="date" class="form-control" name="checkout" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label"><?= t(['ru'=>'Гости','en'=>'Guests','de'=>'Gäste']) ?></label>
+                                <select class="form-select" name="guests">
+                                    <?php for ($i = 1; $i <= 6; $i++): ?>
+                                    <option value="<?= $i ?>"><?= $i ?> <?= t(['ru'=>'гостей','en'=>'guests','de'=>'Gäste']) ?></option>
+                                    <?php endfor; ?>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label"><?= t(['ru'=>'Апартамент','en'=>'Apartment','de'=>'Apartment']) ?></label>
+                                <select class="form-select" name="apartment">
+                                    <option value=""><?= t(['ru'=>'Любой доступный','en'=>'Any available','de'=>'Beliebig verfügbar']) ?></option>
+                                    <option value="alm">Alm</option>
+                                    <option value="gipfel">Gipfel</option>
+                                    <option value="wetterstein">Wetterstein (Sauna)</option>
+                                    <option value="deluxe">Deluxe Suite</option>
+                                </select>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label"><?= t(['ru'=>'Имя','en'=>'Name','de'=>'Name']) ?></label>
+                                <input type="text" class="form-control" name="name" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Email</label>
+                                <input type="email" class="form-control" name="email" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label"><?= t(['ru'=>'Телефон','en'=>'Phone','de'=>'Telefon']) ?></label>
+                                <input type="tel" class="form-control" name="phone">
+                            </div>
+                            <div class="col-12 mt-4">
+                                <button type="submit" class="btn btn-hero w-100 py-3">
+                                    <i class="bi bi-calendar-check me-2"></i>
+                                    <?= t(['ru'=>'Проверить доступность','en'=>'Check availability','de'=>'Verfügbarkeit prüfen']) ?>
+                                </button>
+                            </div>
+                        </form>
+
+                        <div id="booking-result" class="mt-4 d-none">
+                            <div class="alert alert-success">
+                                <h5 class="alert-heading"><?= t(['ru'=>'Демо-режим','en'=>'Demo mode','de'=>'Demo-Modus']) ?></h5>
+                                <p class="mb-0">
+                                    <?= t([
+                                        'ru' => 'Это заглушка. В реальной версии здесь появится результат поиска и кнопка оплаты через Smoobu. После интеграции с вашим аккаунтом Smoobu форма будет полностью рабочей.',
+                                        'en' => 'This is a placeholder. In the real version search results and a payment button via Smoobu will appear here. After integration with your Smoobu account the form will be fully functional.',
+                                        'de' => 'Dies ist ein Platzhalter. In der echten Version erscheinen hier Suchergebnisse und ein Zahlungsbutton über Smoobu. Nach Integration mit Ihrem Smoobu-Konto wird das Formular voll funktionsfähig.'
+                                    ]) ?>
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                <?php endif; ?>
+
+                <div class="row g-4 mt-5 text-center">
+                    <div class="col-md-4">
+                        <i class="bi bi-shield-check fs-3 text-oak"></i>
+                        <h6 class="mt-2"><?= t(['ru'=>'Безопасная оплата','en'=>'Secure payment','de'=>'Sichere Zahlung']) ?></h6>
+                        <p class="small text-muted mb-0"><?= t(['ru'=>'Через Smoobu + Stripe / PayPal','en'=>'Via Smoobu + Stripe / PayPal','de'=>'Über Smoobu + Stripe / PayPal']) ?></p>
+                    </div>
+                    <div class="col-md-4">
+                        <i class="bi bi-phone fs-3 text-oak"></i>
+                        <h6 class="mt-2"><?= t(['ru'=>'Мобильный ключ','en'=>'Mobile key','de'=>'Mobiler Schlüssel']) ?></h6>
+                        <p class="small text-muted mb-0"><?= t(['ru'=>'Инструкции на телефон','en'=>'Instructions to your phone','de'=>'Anweisungen aufs Handy']) ?></p>
+                    </div>
+                    <div class="col-md-4">
+                        <i class="bi bi-chat-dots fs-3 text-oak"></i>
+                        <h6 class="mt-2"><?= t(['ru'=>'Поддержка 24/7','en'=>'Support 24/7','de'=>'Support 24/7']) ?></h6>
+                        <p class="small text-muted mb-0"><?= t(['ru'=>'Сообщения и помощь онлайн','en'=>'Messages and online help','de'=>'Nachrichten und Online-Hilfe']) ?></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<script>
+document.getElementById('booking-stub')?.addEventListener('submit', function(e) {
+    e.preventDefault();
+    document.getElementById('booking-result').classList.remove('d-none');
+    document.getElementById('booking-result').scrollIntoView({behavior: 'smooth', block: 'center'});
+});
+</script>
+
+<?php require_once __DIR__ . '/includes/footer.php'; ?>

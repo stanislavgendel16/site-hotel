@@ -1,0 +1,61 @@
+<?php
+require_once __DIR__ . '/includes/config.php';
+$currentPage = 'guide';
+$pageTitle = t(['ru'=>'Путеводитель','en'=>'Guide','de'=>'Reiseführer']) . ' · TOPTIME';
+
+$posts = [];
+try {
+    $stmt = getDB()->query('SELECT * FROM posts WHERE is_published = 1 ORDER BY published_at DESC');
+    $posts = $stmt->fetchAll();
+} catch (Exception $e) {
+    $posts = [
+        ['slug'=>'skiing-nearby','title_ru'=>'Лыжи рядом, но не у порога','excerpt_ru'=>'20 минут — и вы на трассах Зеефельда. Более 600 км подготовленных трасс.','category'=>'Зима'],
+        ['slug'=>'hiking-paths','title_ru'=>'Тропы над Зеефельдом','excerpt_ru'=>'От лёгких прогулок до серьёзных восхождений — всё начинается прямо от дома.','category'=>'Тропы'],
+        ['slug'=>'via-claudia-augusta','title_ru'=>'Via Claudia Augusta','excerpt_ru'=>'Старая римская дорога от Адриатики к Аугсбургу проходит этим краем Тироля.','category'=>'Вело'],
+    ];
+}
+
+require_once __DIR__ . '/includes/header.php';
+?>
+<section class="section">
+    <div class="container">
+        <div class="mb-5">
+            <p class="text-oak text-uppercase small tracking-widest mb-2"><?= t(['ru'=>'Путеводитель','en'=>'Guide','de'=>'Reiseführer']) ?></p>
+            <h1 class="section-title">
+                <?= t(['ru'=>'Куда отсюда имеет смысл ехать.','en'=>'Where it makes sense to go from here.','de'=>'Wohin es sich von hier aus lohnt.']) ?>
+            </h1>
+            <p class="section-subtitle">
+                <?= t([
+                    'ru' => 'Не гид и не ски-пасс. Направления, дистанции и сезон. Картинки региона — иллюстрации, пока нет своей съёмки.',
+                    'en' => 'Not a guidebook or ski pass. Directions, distances and season. Regional images are illustrations until we have our own photography.',
+                    'de' => 'Kein Reiseführer und kein Skipass. Richtungen, Entfernungen und Saison. Regionalbilder sind Illustrationen, bis wir eigene Aufnahmen haben.'
+                ]) ?>
+            </p>
+        </div>
+        
+        <div class="row g-0">
+            <?php foreach ($posts as $i => $post): ?>
+            <div class="col-12">
+                <a href="<?= url('guide-post.php?slug=' . urlencode($post['slug'])) ?>" class="text-decoration-none text-dark d-block border-top py-4 py-md-5">
+                    <div class="row align-items-center g-4 <?= $i % 2 === 1 ? 'flex-md-row-reverse' : '' ?>">
+                        <div class="col-md-6">
+                            <div class="img-placeholder rounded" style="aspect-ratio:16/10;min-height:220px">
+                                <span><?= e(mb_substr($post['title_ru'], 0, 24)) ?></span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <?php if (!empty($post['category'])): ?>
+                            <p class="text-oak text-uppercase small tracking-widest mb-2"><?= e($post['category']) ?></p>
+                            <?php endif; ?>
+                            <h2 class="font-display h2 mb-3"><?= e($post['title_ru']) ?></h2>
+                            <p class="text-muted mb-3"><?= e($post['excerpt_ru'] ?? '') ?></p>
+                            <span class="text-oak"><?= t(['ru'=>'Читать','en'=>'Read','de'=>'Lesen']) ?> →</span>
+                        </div>
+                    </div>
+                </a>
+            </div>
+            <?php endforeach; ?>
+        </div>
+    </div>
+</section>
+<?php require_once __DIR__ . '/includes/footer.php'; ?>
