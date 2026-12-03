@@ -19,7 +19,7 @@ $elementKey = (string)($_POST['element_key'] ?? '');
 $type = (string)($_POST['type'] ?? '');
 if (!preg_match('/^[a-zA-Z0-9_-]{1,100}$/', $pageKey)) inlineJsonError('Некорректная страница.');
 if (!preg_match('/^[a-z0-9:>_()\-]+$/i', $elementKey) || strlen($elementKey) > 500) inlineJsonError('Некорректный элемент.');
-if (!in_array($type, ['text', 'image', 'section_style', 'section_order'], true)) inlineJsonError('Неизвестный тип данных.');
+if (!in_array($type, ['text', 'image', 'section_style', 'section_order', 'link'], true)) inlineJsonError('Неизвестный тип данных.');
 
 $uploadedPath = null;
 $url = null;
@@ -27,6 +27,18 @@ if ($type === 'text') {
     $value = trim((string)($_POST['value'] ?? ''));
     if (strlen($value) > 30000) inlineJsonError('Текст слишком длинный.');
     $override = ['type' => 'text', 'value' => $value];
+} elseif ($type === 'link') {
+    $link = json_decode((string)($_POST['value'] ?? ''), true);
+    if (!is_array($link)) inlineJsonError('Некорректные данные ссылки.');
+    $text = trim((string)($link['text'] ?? ''));
+    $href = trim((string)($link['href'] ?? ''));
+    if ($text === '' || strlen($text) > 500 || $href === '' || strlen($href) > 2048) inlineJsonError('Укажите текст и адрес ссылки.');
+    // Allow ordinary web, in-page, relative, email and telephone links; reject executable schemes.
+    if (preg_match('/^[a-z][a-z0-9+.-]*:/i', $href) && !preg_match('/^(https?:|mailto:|tel:)/i', $href)) {
+        inlineJsonError('Этот тип адреса ссылки запрещён.');
+    }
+    if (preg_match('/^(https?:)?\\/\\//i', $href) && !preg_match('/^https?:\\/\\//i', $href)) inlineJsonError('Некорректный адрес ссылки.');
+    $override = ['type' => 'link', 'value' => ['text' => $text, 'href' => $href]];
 } elseif ($type === 'section_style') {
     $style = json_decode((string)($_POST['value'] ?? ''), true);
     if (!is_array($style)) inlineJsonError('Некорректные настройки блока.');
