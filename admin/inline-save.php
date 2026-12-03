@@ -19,7 +19,7 @@ $elementKey = (string)($_POST['element_key'] ?? '');
 $type = (string)($_POST['type'] ?? '');
 if (!preg_match('/^[a-zA-Z0-9_-]{1,100}$/', $pageKey)) inlineJsonError('Некорректная страница.');
 if (!preg_match('/^[a-z0-9:>_()\-]+$/i', $elementKey) || strlen($elementKey) > 500) inlineJsonError('Некорректный элемент.');
-if (!in_array($type, ['text', 'image', 'section_style'], true)) inlineJsonError('Неизвестный тип данных.');
+if (!in_array($type, ['text', 'image', 'section_style', 'section_order'], true)) inlineJsonError('Неизвестный тип данных.');
 
 $uploadedPath = null;
 $url = null;
@@ -33,16 +33,28 @@ if ($type === 'text') {
     $background = (string)($style['background'] ?? 'default');
     $alignment = (string)($style['alignment'] ?? 'left');
     $width = (string)($style['width'] ?? 'normal');
+    $padding = (string)($style['padding'] ?? 'normal');
     if (!in_array($background, ['default', 'light', 'sand', 'dark'], true)
         || !in_array($alignment, ['left', 'center', 'right'], true)
-        || !in_array($width, ['normal', 'narrow', 'wide'], true)) {
+        || !in_array($width, ['normal', 'narrow', 'wide'], true)
+        || !in_array($padding, ['compact', 'normal', 'spacious'], true)) {
         inlineJsonError('Недопустимые параметры оформления блока.');
     }
     $override = ['type' => 'section_style', 'value' => [
         'background' => $background,
         'alignment' => $alignment,
-        'width' => $width
+        'width' => $width,
+        'padding' => $padding
     ]];
+} elseif ($type === 'section_order') {
+    $order = json_decode((string)($_POST['value'] ?? ''), true);
+    if (!is_array($order) || count($order) > 50) inlineJsonError('Некорректный порядок блоков.');
+    $cleanOrder = [];
+    foreach ($order as $key) {
+        if (!is_string($key) || !preg_match('/^section-style-[1-9][0-9]{0,2}$/', $key)) inlineJsonError('Некорректный идентификатор блока.');
+        if (!in_array($key, $cleanOrder, true)) $cleanOrder[] = $key;
+    }
+    $override = ['type' => 'section_order', 'value' => $cleanOrder];
 } else {
     if (empty($_FILES['image']['tmp_name']) || !is_uploaded_file($_FILES['image']['tmp_name'])) inlineJsonError('Выберите изображение.');
     $tmp = $_FILES['image']['tmp_name'];
