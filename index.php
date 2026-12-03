@@ -10,10 +10,11 @@ $pageDescription = t([
 ]);
 \n// If a visual-builder page with slug "home" is published, use it as the homepage.
 try {
-    $homeStmt = getDB()->prepare('SELECT content_ru, content_en FROM pages WHERE slug = ? AND is_active = 1 LIMIT 1');
+    $homeStmt = getDB()->prepare('SELECT title_ru, title_en, content_ru, content_en FROM pages WHERE slug = ? AND is_active = 1 LIMIT 1');
     $homeStmt->execute(['home']);
     $homeLayout = $homeStmt->fetch();
     if ($homeLayout) {
+        $pageTitle = $homeLayout['title_' . currentLang()] ?? $homeLayout['title_ru'];
         $homeContent = $homeLayout['content_' . currentLang()] ?? $homeLayout['content_ru'];
         $decodedHome = json_decode((string)$homeContent, true);
         if (is_array($decodedHome) && isset($decodedHome['blocks']) && is_array($decodedHome['blocks'])) {
