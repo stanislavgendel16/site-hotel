@@ -46,12 +46,12 @@ function adminT(string $key): string {
 }
 function adminLangSwitcher(): string {
     $params = $_GET;
-    $html = '<div class="admin-language" aria-label="Admin language">';
+    $html = '<div class="admin-language" aria-label="Admin language" style="display:flex;gap:6px;justify-content:flex-end;margin:0 0 16px">';
     foreach (['ru'=>'RU','en'=>'EN','de'=>'DE'] as $code=>$label) {
         $params['admin_lang'] = $code;
         $href = basename($_SERVER['PHP_SELF']) . '?' . http_build_query($params);
         $active = adminLang() === $code ? ' active' : '';
-        $html .= '<a class="admin-language-link'.$active.'" href="'.htmlspecialchars($href, ENT_QUOTES, 'UTF-8').'">'.$label.'</a>';
+        $html .= '<a class="admin-language-link'.$active.'" style="padding:5px 9px;border:1px solid #d8d1c5;border-radius:5px;text-decoration:none;color:#332d24;background:'.($active ? '#e7dfd1' : '#fff').'" href="'.htmlspecialchars($href, ENT_QUOTES, 'UTF-8').'">'.$label.'</a>';
     }
     return $html . '</div>';
 }
