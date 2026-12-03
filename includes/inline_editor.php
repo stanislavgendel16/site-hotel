@@ -29,7 +29,7 @@ if ($inlineIsAdmin) {
         });
     }
 
-    const contentRoot = main.querySelector('.content-page') || main.querySelector('.container') || main;
+    const contentRoot = main.querySelector('.content-page') || main;
     Object.entries(overrides).forEach(([key, saved]) => {
         if (key.startsWith('added-text-') && saved && saved.type === 'text') {
             const p = document.createElement('p');
