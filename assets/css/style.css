@@ -509,3 +509,34 @@ h1, h2, h3, h4, .font-display {
     box-shadow:0 12px 34px rgba(0,0,0,.08);
 }
 .page-builder-block .booking-form { margin-top:1rem; }
+
+
+/* Visual page builder presentation controls */
+.builder-bg-light{background:#f3f1ec;color:#29251f}
+.builder-bg-sand{background:#e8dfd0;color:#29251f}
+.builder-bg-dark{background:#28231e;color:#fff}
+.builder-bg-white{background:#fff;color:#29251f}
+.builder-width-narrow>.container{max-width:760px}
+.builder-width-container>.container{max-width:1140px}
+.builder-width-wide>.container{max-width:1440px}
+.builder-align-left{text-align:left}
+.builder-align-center{text-align:center}
+.builder-align-right{text-align:right}
+.builder-align-center .booking-form{justify-content:center}
+.builder-bg-dark .builder-hero-inner{background:#383128;color:#fff}
+.builder-bg-light .builder-hero-inner{background:#fff}
+.builder-bg-sand .builder-hero-inner{background:rgba(255,255,255,.55)}
+.builder-bg-white .builder-hero-inner{background:#f8f8f7}
+.builder-bg-dark .section-title,.builder-bg-dark .text-muted{color:#fff!important}
+.builder-bg-dark .card{color:#29251f;text-align:left}
+.builder-bg-dark .booking-panel{color:#29251f;text-align:left}
+.builder-preview{padding:1rem;border-radius:8px;min-height:90px}
+.builder-preview.bg-light{background:#f3f1ec!important;color:#29251f}
+.builder-preview.bg-sand{background:#e8dfd0!important;color:#29251f}
+.builder-preview.bg-dark{background:#28231e!important;color:#fff}
+.builder-preview.bg-white{background:#fff!important;color:#29251f}
+.builder-preview.width-narrow{max-width:65%;margin-left:auto;margin-right:auto}
+.builder-preview.width-container{max-width:90%;margin-left:auto;margin-right:auto}
+.builder-preview.width-wide{width:100%}
+.builder-preview.align-center{text-align:center}
+.builder-preview.align-right{text-align:right}
