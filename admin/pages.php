@@ -80,6 +80,8 @@ try {
             if (getSetting('homepage_slug', 'home') === $slug) {
                 $pdo->prepare("INSERT INTO settings (setting_key,setting_value) VALUES ('homepage_slug','home') ON DUPLICATE KEY UPDATE setting_value='home'")->execute();
             }
+            // Remove page-specific live-editor data so recreating the same slug starts clean.
+            $pdo->prepare('DELETE FROM settings WHERE setting_key = ?')->execute(['inline_content_custom-' . $slug]);
             $pdo->prepare('DELETE FROM pages WHERE id = ?')->execute([$id]);
             $message = adminT('page_deleted');
         } elseif ($action === 'create_custom') {
