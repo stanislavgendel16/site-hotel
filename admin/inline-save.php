@@ -33,11 +33,15 @@ if ($type === 'text') {
     $text = trim((string)($link['text'] ?? ''));
     $href = trim((string)($link['href'] ?? ''));
     if ($text === '' || strlen($text) > 500 || $href === '' || strlen($href) > 2048) inlineJsonError('Укажите текст и адрес ссылки.');
+    // Reject whitespace/control characters before checking schemes: browsers may
+    // normalize embedded tabs/newlines in dangerous URLs such as java\\nscript:.
+    if (preg_match('/[\\x00-\\x20\\x7f]/', $href)) inlineJsonError('Адрес ссылки не должен содержать пробелы или управляющие символы.');
     // Allow ordinary web, in-page, relative, email and telephone links; reject executable schemes.
     if (preg_match('/^[a-z][a-z0-9+.-]*:/i', $href) && !preg_match('/^(https?:|mailto:|tel:)/i', $href)) {
         inlineJsonError('Этот тип адреса ссылки запрещён.');
     }
-    if (preg_match('/^(https?:)?\\/\\//i', $href) && !preg_match('/^https?:\\/\\//i', $href)) inlineJsonError('Некорректный адрес ссылки.');
+    if (strpos($href, '//') === 0) inlineJsonError('Укажите полный адрес сайта с https://.');
+    if (preg_match('/^https?:\\/\\//i', $href) && !filter_var($href, FILTER_VALIDATE_URL)) inlineJsonError('Некорректный адрес ссылки.');
     $override = ['type' => 'link', 'value' => ['text' => $text, 'href' => $href]];
 } elseif ($type === 'section_style') {
     $style = json_decode((string)($_POST['value'] ?? ''), true);
