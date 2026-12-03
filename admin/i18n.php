@@ -10,6 +10,7 @@ function adminT(string $key): string {
     static $dict = [
         'dashboard'=>['ru'=>'Дашборд','en'=>'Dashboard','de'=>'Dashboard'],
         'apartments'=>['ru'=>'Апартаменты','en'=>'Apartments','de'=>'Apartments'],
+        'slider'=>['ru'=>'Слайдер главной','en'=>'Homepage slider','de'=>'Slider der Startseite'],
         'guide'=>['ru'=>'Путеводитель','en'=>'Guide','de'=>'Reiseführer'],
         'media'=>['ru'=>'Медиа','en'=>'Media','de'=>'Medien'],
         'pages'=>['ru'=>'Страницы','en'=>'Pages','de'=>'Seiten'],

@@ -75,6 +75,13 @@
     </div>
 </footer>
 
+<?php if (($currentPage ?? '') !== 'booking'): ?>
+<a href="<?= url('booking.php') ?>" class="sticky-book" id="sticky-book">
+    <i class="bi bi-calendar-check me-1"></i>
+    <?= t(['ru'=>'Забронировать','en'=>'Book now','de'=>'Jetzt buchen']) ?>
+</a>
+<?php endif; ?>
+
 <!-- Bootstrap JS -->
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script src="<?= url('assets/js/main.js') ?>"></script>

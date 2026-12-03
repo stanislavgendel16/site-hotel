@@ -19,7 +19,7 @@ $elementKey = (string)($_POST['element_key'] ?? '');
 $type = (string)($_POST['type'] ?? '');
 if (!preg_match('/^[a-zA-Z0-9_-]{1,100}$/', $pageKey)) inlineJsonError('Некорректная страница.');
 if (!preg_match('/^[a-z0-9:>_()\-]+$/i', $elementKey) || strlen($elementKey) > 500) inlineJsonError('Некорректный элемент.');
-if (!in_array($type, ['text', 'image', 'section_style', 'section_order', 'link'], true)) inlineJsonError('Неизвестный тип данных.');
+if (!in_array($type, ['text', 'image', 'section_style', 'section_order', 'link', 'delete'], true)) inlineJsonError('Неизвестный тип данных.');
 
 $uploadedPath = null;
 $url = null;
@@ -100,7 +100,11 @@ try {
     $raw = $select->fetchColumn();
     $overrides = is_string($raw) ? json_decode($raw, true) : [];
     if (!is_array($overrides)) $overrides = [];
-    $overrides[$elementKey] = $override;
+    if ($type === 'delete') {
+        unset($overrides[$elementKey]);
+    } else {
+        $overrides[$elementKey] = $override;
+    }
 
     $save = $pdo->prepare('INSERT INTO settings (setting_key, setting_value) VALUES (?, ?) ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value)');
     $save->execute([$settingKey, json_encode($overrides, JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR)]);

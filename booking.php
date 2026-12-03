@@ -55,20 +55,28 @@ require_once __DIR__ . '/includes/header.php';
                             </div>
                         </div>
 
+                        <?php if ($prefillInn && $prefillOut): ?>
+                        <div class="alert alert-success">
+                            <i class="bi bi-calendar-check me-1"></i>
+                            <?= t(['ru'=>'Вы выбрали:','en'=>'You selected:','de'=>'Sie haben gewählt:']) ?>
+                            <strong><?= e($prefillInn) ?> → <?= e($prefillOut) ?></strong>
+                            · <?= (int)$prefillGuests ?> <?= t(['ru'=>'гостей','en'=>'guests','de'=>'Gäste']) ?>
+                        </div>
+                        <?php endif; ?>
                         <form id="booking-stub" class="row g-3">
                             <div class="col-md-6">
                                 <label class="form-label"><?= t(['ru'=>'Заезд','en'=>'Check-in','de'=>'Anreise']) ?></label>
-                                <input type="date" class="form-control" name="checkin" required>
+                                <input type="date" class="form-control" name="checkin" required value="<?= e($prefillInn) ?>">
                             </div>
                             <div class="col-md-6">
                                 <label class="form-label"><?= t(['ru'=>'Выезд','en'=>'Check-out','de'=>'Abreise']) ?></label>
-                                <input type="date" class="form-control" name="checkout" required>
+                                <input type="date" class="form-control" name="checkout" required value="<?= e($prefillOut) ?>">
                             </div>
                             <div class="col-md-6">
                                 <label class="form-label"><?= t(['ru'=>'Гости','en'=>'Guests','de'=>'Gäste']) ?></label>
                                 <select class="form-select" name="guests">
                                     <?php for ($i = 1; $i <= 6; $i++): ?>
-                                    <option value="<?= $i ?>"><?= $i ?> <?= t(['ru'=>'гостей','en'=>'guests','de'=>'Gäste']) ?></option>
+                                    <option value="<?= $i ?>" <?= $i === $prefillGuests ? 'selected' : '' ?>><?= $i ?> <?= t(['ru'=>'гостей','en'=>'guests','de'=>'Gäste']) ?></option>
                                     <?php endfor; ?>
                                 </select>
                             </div>
@@ -76,10 +84,16 @@ require_once __DIR__ . '/includes/header.php';
                                 <label class="form-label"><?= t(['ru'=>'Апартамент','en'=>'Apartment','de'=>'Apartment']) ?></label>
                                 <select class="form-select" name="apartment">
                                     <option value=""><?= t(['ru'=>'Любой доступный','en'=>'Any available','de'=>'Beliebig verfügbar']) ?></option>
-                                    <option value="alm">Alm</option>
-                                    <option value="gipfel">Gipfel</option>
-                                    <option value="wetterstein">Wetterstein (Sauna)</option>
-                                    <option value="deluxe">Deluxe Suite</option>
+                                    <?php if ($bookingRooms): ?>
+                                        <?php foreach ($bookingRooms as $br): ?>
+                                        <option value="<?= e($br['slug']) ?>" <?= $br['slug'] === $prefillApartment ? 'selected' : '' ?>><?= e(t(['ru' => $br['name_ru'], 'en' => $br['name_en'] ?? $br['name_ru']])) ?></option>
+                                        <?php endforeach; ?>
+                                    <?php else: ?>
+                                        <option value="alm" <?= $prefillApartment === 'alm' ? 'selected' : '' ?>>Alm</option>
+                                        <option value="gipfel" <?= $prefillApartment === 'gipfel' ? 'selected' : '' ?>>Gipfel</option>
+                                        <option value="wetterstein" <?= $prefillApartment === 'wetterstein' ? 'selected' : '' ?>>Wetterstein (Sauna)</option>
+                                        <option value="deluxe" <?= $prefillApartment === 'deluxe' ? 'selected' : '' ?>>Deluxe Suite</option>
+                                    <?php endif; ?>
                                 </select>
                             </div>
                             <div class="col-12">

@@ -53,8 +53,12 @@ if (!$post) {
 
 $currentPage = 'guide';
 $inlinePageKey = 'guide-post-' . $slug;
-$pageTitle = e($post['title_ru']) . ' · TOPTIME';
-$pageDescription = $post['excerpt_ru'] ?? '';
+$guideLang = currentLang();
+$postTitle = ($guideLang === 'en' && !empty($post['title_en'])) ? $post['title_en'] : $post['title_ru'];
+$postExcerpt = ($guideLang === 'en' && !empty($post['excerpt_en'])) ? $post['excerpt_en'] : ($post['excerpt_ru'] ?? '');
+$postContent = ($guideLang === 'en' && !empty($post['content_en'])) ? $post['content_en'] : ($post['content_ru'] ?? '');
+$pageTitle = e($postTitle) . ' · TOPTIME';
+$pageDescription = $postExcerpt;
 
 require_once __DIR__ . '/includes/header.php';
 ?>

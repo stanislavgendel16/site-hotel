@@ -46,7 +46,7 @@ require_once __DIR__ . '/includes/header.php';
             </p>
         </div>
         
-        <div class="row g-4">
+        <div class="row g-4" data-no-inline-edit title="Карточки правятся в Админка → Апартаменты">
             <?php foreach ($rooms as $room): ?>
             <div class="col-md-6 col-lg-4">
                 <a href="<?= url('apartment.php?slug=' . urlencode($room['slug'])) ?>" class="text-decoration-none text-dark">

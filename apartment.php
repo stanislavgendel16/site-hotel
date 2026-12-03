@@ -111,7 +111,7 @@ require_once __DIR__ . '/includes/header.php';
                 </p>
 
                 <p>
-                    <a href="<?= url('booking.php?apt=' . urlencode($room['slug'])) ?>" class="btn btn-hero btn-lg w-100">
+                    <a href="<?= url('booking.php?apartment=' . urlencode($room['slug'])) ?>" class="btn btn-hero btn-lg w-100">
                         <i class="bi bi-calendar-check me-2" aria-hidden="true"></i>
                         <?= t(['ru'=>'Забронировать','en'=>'Book this apartment','de'=>'Dieses Apartment buchen']) ?>
                     </a>
@@ -134,7 +134,7 @@ require_once __DIR__ . '/includes/header.php';
         <div class="row mt-5">
             <div class="col-lg-8">
                 <h2 class="h4 mb-3"><?= t(['ru'=>'Описание','en'=>'Description','de'=>'Beschreibung']) ?></h2>
-                <div class="text-muted">
+                <div class="text-muted" data-no-inline-edit>
                     <?= nl2br(e($room['full_desc_ru'])) ?>
                 </div>
             </div>

@@ -10,6 +10,7 @@ $adminVersion = is_file($adminVersionFile) ? trim((string)file_get_contents($adm
 $adminNavItems = [
     ['file' => 'index.php', 'icon' => 'speedometer2', 'label' => adminT('dashboard')],
     ['file' => 'pages.php', 'icon' => 'files', 'label' => adminT('pages')],
+    ['file' => 'slider.php', 'icon' => 'images', 'label' => adminT('slider')],
     ['file' => 'rooms.php', 'icon' => 'house', 'label' => adminT('apartments')],
     ['file' => 'posts.php', 'icon' => 'journal-text', 'label' => adminT('guide')],
     ['file' => 'settings.php', 'icon' => 'gear', 'label' => adminT('settings')],

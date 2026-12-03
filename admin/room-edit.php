@@ -1,10 +1,20 @@
 <?php
 require_once dirname(__DIR__) . '/includes/config.php';
-if (empty($_SESSION['admin_logged_in'])) { header('Location: login.php'); exit; }
+require_once __DIR__ . '/i18n.php';
+
+if (empty($_SESSION['admin_logged_in'])) {
+    header('Location: login.php');
+    exit;
+}
+if (empty($_SESSION['admin_csrf'])) {
+    $_SESSION['admin_csrf'] = bin2hex(random_bytes(32));
+}
+$csrfToken = $_SESSION['admin_csrf'];
 
 $id = isset($_GET['id']) ? (int)$_GET['id'] : 0;
 $room = [
-    'slug' => '', 'name_ru' => '', 'name_en' => '', 'short_desc_ru' => '', 'full_desc_ru' => '',
+    'slug' => '', 'name_ru' => '', 'name_en' => '', 'name_de' => '',
+    'short_desc_ru' => '', 'short_desc_en' => '', 'full_desc_ru' => '', 'full_desc_en' => '',
     'area' => 45, 'bedrooms' => 1, 'bathrooms' => 1, 'max_guests' => 2, 'floor' => 0,
     'has_sauna' => 0, 'has_balcony' => 0, 'price_from' => 100, 'sort_order' => 0,
     'is_active' => 1, 'is_featured' => 0, 'amenities' => '[]', 'main_image' => '', 'gallery' => '[]'
@@ -17,96 +27,121 @@ if ($id > 0) {
         $stmt = getDB()->prepare('SELECT * FROM rooms WHERE id = ?');
         $stmt->execute([$id]);
         $found = $stmt->fetch();
-        if ($found) $room = $found;
-        else { $error = '?0@B0<5=B =5 =0945='; $id = 0; }
-    } catch (Exception $e) { $error = 'H81:0 : ' . $e->getMessage(); }
+        if ($found) {
+            $room = array_merge($room, $found);
+        } else {
+            $error = 'Апартамент не найден';
+            $id = 0;
+        }
+    } catch (Exception $e) {
+        $error = 'Ошибка БД: ' . $e->getMessage();
+    }
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $data = [
-        'slug' => trim($_POST['slug'] ?? ''),
-        'name_ru' => trim($_POST['name_ru'] ?? ''),
-        'name_en' => trim($_POST['name_en'] ?? ''),
-        'short_desc_ru' => trim($_POST['short_desc_ru'] ?? ''),
-        'full_desc_ru' => trim($_POST['full_desc_ru'] ?? ''),
-        'area' => (float)($_POST['area'] ?? 0),
-        'bedrooms' => (int)($_POST['bedrooms'] ?? 1),
-        'bathrooms' => (int)($_POST['bathrooms'] ?? 1),
-        'max_guests' => (int)($_POST['max_guests'] ?? 2),
-        'floor' => (int)($_POST['floor'] ?? 0),
-        'has_sauna' => isset($_POST['has_sauna']) ? 1 : 0,
-        'has_balcony' => isset($_POST['has_balcony']) ? 1 : 0,
-        'price_from' => (float)($_POST['price_from'] ?? 0),
-        'sort_order' => (int)($_POST['sort_order'] ?? 0),
-        'is_active' => isset($_POST['is_active']) ? 1 : 0,
-        'is_featured' => isset($_POST['is_featured']) ? 1 : 0,
-        'main_image' => trim($_POST['main_image'] ?? ''),
-        'gallery' => $_POST['gallery_json'] ?? '[]',
-    ];
-    $amenityList = $_POST['amenities'] ?? [];
-    $data['amenities'] = json_encode(array_values($amenityList));
-
-    $up = uploadImage('main_image_file', 'room');
-    if ($up) {
-        $data['main_image'] = $up;
-        try { saveMediaRecord($up, $_FILES['main_image_file']['name'] ?? '', 'room', $id ?: null); } catch (Exception $e) {}
-    }
-
-    if (!empty($_FILES['gallery_files']['name'][0])) {
-        $gal = getGallery($data['gallery']);
-        $count = count($_FILES['gallery_files']['name']);
-        for ($i = 0; $i < $count; $i++) {
-            if ($_FILES['gallery_files']['error'][$i] !== UPLOAD_ERR_OK) continue;
-            $_FILES['_gal_tmp'] = [
-                'name' => $_FILES['gallery_files']['name'][$i],
-                'type' => $_FILES['gallery_files']['type'][$i],
-                'tmp_name' => $_FILES['gallery_files']['tmp_name'][$i],
-                'error' => $_FILES['gallery_files']['error'][$i],
-                'size' => $_FILES['gallery_files']['size'][$i],
-            ];
-            $fn = uploadImage('_gal_tmp', 'room_gal');
-            if ($fn) {
-                $gal[] = $fn;
-                try { saveMediaRecord($fn, $_FILES['gallery_files']['name'][$i], 'room', $id ?: null); } catch (Exception $e) {}
-            }
-        }
-        $data['gallery'] = json_encode(array_values($gal));
-    }
-
-    if ($data['slug'] === '' || $data['name_ru'] === '') {
-        $error = 'Slug 8 =0720=85 >1O70B5;L=K';
+    if (!hash_equals($csrfToken, (string)($_POST['csrf_token'] ?? ''))) {
+        $error = adminT('form_expired');
     } else {
-        try {
-            $pdo = getDB();
-            if ($id > 0) {
-                $sql = 'UPDATE rooms SET slug=?, name_ru=?, name_en=?, short_desc_ru=?, full_desc_ru=?,
-                        area=?, bedrooms=?, bathrooms=?, max_guests=?, floor=?, has_sauna=?, has_balcony=?,
-                        amenities=?, price_from=?, sort_order=?, is_active=?, is_featured=?, main_image=?, gallery=? WHERE id=?';
-                $stmt = $pdo->prepare($sql);
-                $stmt->execute([
-                    $data['slug'], $data['name_ru'], $data['name_en'], $data['short_desc_ru'], $data['full_desc_ru'],
-                    $data['area'], $data['bedrooms'], $data['bathrooms'], $data['max_guests'], $data['floor'],
-                    $data['has_sauna'], $data['has_balcony'], $data['amenities'], $data['price_from'],
-                    $data['sort_order'], $data['is_active'], $data['is_featured'], $data['main_image'], $data['gallery'], $id
-                ]);
-                $message = '!>E@0=5=>';
-            } else {
-                $sql = 'INSERT INTO rooms (slug, name_ru, name_en, short_desc_ru, full_desc_ru, area, bedrooms, bathrooms,
-                        max_guests, floor, has_sauna, has_balcony, amenities, price_from, sort_order, is_active, is_featured, main_image, gallery)
-                        VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)';
-                $stmt = $pdo->prepare($sql);
-                $stmt->execute([
-                    $data['slug'], $data['name_ru'], $data['name_en'], $data['short_desc_ru'], $data['full_desc_ru'],
-                    $data['area'], $data['bedrooms'], $data['bathrooms'], $data['max_guests'], $data['floor'],
-                    $data['has_sauna'], $data['has_balcony'], $data['amenities'], $data['price_from'],
-                    $data['sort_order'], $data['is_active'], $data['is_featured'], $data['main_image'], $data['gallery']
-                ]);
-                $id = (int)$pdo->lastInsertId();
-                $message = '?0@B0<5=B A>740=';
+        $data = [
+            'slug' => trim((string)($_POST['slug'] ?? '')),
+            'name_ru' => trim((string)($_POST['name_ru'] ?? '')),
+            'name_en' => trim((string)($_POST['name_en'] ?? '')),
+            'name_de' => trim((string)($_POST['name_de'] ?? '')),
+            'short_desc_ru' => trim((string)($_POST['short_desc_ru'] ?? '')),
+            'short_desc_en' => trim((string)($_POST['short_desc_en'] ?? '')),
+            'full_desc_ru' => trim((string)($_POST['full_desc_ru'] ?? '')),
+            'full_desc_en' => trim((string)($_POST['full_desc_en'] ?? '')),
+            'area' => (float)($_POST['area'] ?? 0),
+            'bedrooms' => (int)($_POST['bedrooms'] ?? 1),
+            'bathrooms' => (int)($_POST['bathrooms'] ?? 1),
+            'max_guests' => (int)($_POST['max_guests'] ?? 2),
+            'floor' => (int)($_POST['floor'] ?? 0),
+            'has_sauna' => isset($_POST['has_sauna']) ? 1 : 0,
+            'has_balcony' => isset($_POST['has_balcony']) ? 1 : 0,
+            'price_from' => (float)($_POST['price_from'] ?? 0),
+            'sort_order' => (int)($_POST['sort_order'] ?? 0),
+            'is_active' => isset($_POST['is_active']) ? 1 : 0,
+            'is_featured' => isset($_POST['is_featured']) ? 1 : 0,
+            'main_image' => trim((string)($_POST['main_image'] ?? '')),
+            'gallery' => (string)($_POST['gallery_json'] ?? '[]'),
+        ];
+        $amenityList = $_POST['amenities'] ?? [];
+        if (!is_array($amenityList)) $amenityList = [];
+        $data['amenities'] = json_encode(array_values($amenityList), JSON_UNESCAPED_UNICODE);
+
+        // Remove main photo if requested.
+        if (isset($_POST['remove_main_image'])) {
+            $data['main_image'] = '';
+        }
+
+        // New main photo upload.
+        $up = uploadImage('main_image_file', 'room');
+        if ($up) {
+            $data['main_image'] = $up;
+            try { saveMediaRecord($up, (string)($_FILES['main_image_file']['name'] ?? ''), 'room', $id ?: null); } catch (Exception $e) {}
+        }
+
+        // Gallery uploads (append to the kept ones).
+        if (!empty($_FILES['gallery_files']['name'][0])) {
+            $gal = getGallery($data['gallery']);
+            $count = count($_FILES['gallery_files']['name']);
+            for ($i = 0; $i < $count; $i++) {
+                if (($_FILES['gallery_files']['error'][$i] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) continue;
+                $_FILES['_gal_tmp'] = [
+                    'name' => $_FILES['gallery_files']['name'][$i],
+                    'type' => $_FILES['gallery_files']['type'][$i],
+                    'tmp_name' => $_FILES['gallery_files']['tmp_name'][$i],
+                    'error' => $_FILES['gallery_files']['error'][$i],
+                    'size' => $_FILES['gallery_files']['size'][$i],
+                ];
+                $fn = uploadImage('_gal_tmp', 'room_gal');
+                if ($fn) {
+                    $gal[] = $fn;
+                    try { saveMediaRecord($fn, (string)$_FILES['gallery_files']['name'][$i], 'room', $id ?: null); } catch (Exception $e) {}
+                }
             }
-            $room = array_merge($room, $data);
-        } catch (Exception $e) {
-            $error = 'H81:0 A>E@0=5=8O: ' . $e->getMessage();
+            $data['gallery'] = json_encode(array_values($gal), JSON_UNESCAPED_UNICODE);
+        }
+
+        if ($data['slug'] === '' || $data['name_ru'] === '') {
+            $error = 'Заполните обязательные поля: Slug и название (RU).';
+        } elseif (!preg_match('/^[a-z0-9-]{1,100}$/', $data['slug'])) {
+            $error = 'Slug: только латиница, цифры и дефис (например: wetterstein).';
+        } else {
+            try {
+                $pdo = getDB();
+                if ($id > 0) {
+                    $sql = 'UPDATE rooms SET slug=?, name_ru=?, name_en=?, name_de=?, short_desc_ru=?, short_desc_en=?, full_desc_ru=?, full_desc_en=?,
+                            area=?, bedrooms=?, bathrooms=?, max_guests=?, floor=?, has_sauna=?, has_balcony=?,
+                            amenities=?, price_from=?, sort_order=?, is_active=?, is_featured=?, main_image=?, gallery=? WHERE id=?';
+                    $stmt = $pdo->prepare($sql);
+                    $stmt->execute([
+                        $data['slug'], $data['name_ru'], $data['name_en'], $data['name_de'],
+                        $data['short_desc_ru'], $data['short_desc_en'], $data['full_desc_ru'], $data['full_desc_en'],
+                        $data['area'], $data['bedrooms'], $data['bathrooms'], $data['max_guests'], $data['floor'],
+                        $data['has_sauna'], $data['has_balcony'], $data['amenities'], $data['price_from'],
+                        $data['sort_order'], $data['is_active'], $data['is_featured'], $data['main_image'], $data['gallery'], $id
+                    ]);
+                    $message = 'Апартамент сохранён';
+                } else {
+                    $sql = 'INSERT INTO rooms (slug, name_ru, name_en, name_de, short_desc_ru, short_desc_en, full_desc_ru, full_desc_en, area, bedrooms, bathrooms,
+                            max_guests, floor, has_sauna, has_balcony, amenities, price_from, sort_order, is_active, is_featured, main_image, gallery)
+                            VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)';
+                    $stmt = $pdo->prepare($sql);
+                    $stmt->execute([
+                        $data['slug'], $data['name_ru'], $data['name_en'], $data['name_de'],
+                        $data['short_desc_ru'], $data['short_desc_en'], $data['full_desc_ru'], $data['full_desc_en'],
+                        $data['area'], $data['bedrooms'], $data['bathrooms'], $data['max_guests'], $data['floor'],
+                        $data['has_sauna'], $data['has_balcony'], $data['amenities'], $data['price_from'],
+                        $data['sort_order'], $data['is_active'], $data['is_featured'], $data['main_image'], $data['gallery']
+                    ]);
+                    $id = (int)$pdo->lastInsertId();
+                    $message = 'Апартамент создан. Можно добавить фото в галерею.';
+                }
+                $room = array_merge($room, $data);
+            } catch (Exception $e) {
+                $error = 'Ошибка сохранения: ' . $e->getMessage();
+            }
         }
     }
 }
@@ -116,19 +151,25 @@ if (!empty($room['amenities'])) {
     $decoded = is_string($room['amenities']) ? json_decode($room['amenities'], true) : $room['amenities'];
     $currentAmenities = is_array($decoded) ? $decoded : [];
 }
-$gallery = getGallery($room['gallery'] ?? '[]');
+$gallery = getGallery((string)($room['gallery'] ?? '[]'));
 $allAmenities = [
-    'kitchen' => 'CE=O', 'wifi' => 'Wi-Fi', 'dishwasher' => '>AC4><>9:0',
-    'coffee' => '>D5<0H8=0', 'tv' => '"', 'balcony' => '0;:>=',
-    'sauna' => '!0C=0', 'washer' => '!B8@0;L=0O <0H8=0',
+    'kitchen' => 'Кухня',
+    'wifi' => 'Wi-Fi',
+    'dishwasher' => 'Посудомойка',
+    'coffee' => 'Кофемашина',
+    'tv' => 'ТВ',
+    'balcony' => 'Балкон',
+    'sauna' => 'Сауна',
+    'washer' => 'Стиральная машина',
 ];
+$pageH1 = $id > 0 ? 'Редактировать апартамент' : 'Новый апартамент';
 ?>
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="<?= e(adminLang()) ?>">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title><?= $id ? ' 540:B8@>20BL' : '>2K9' ?> 0?0@B0<5=B · TOPTIME</title>
+    <title><?= e($pageH1) ?> · TOPTIME Desk</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <style>
@@ -138,10 +179,12 @@ $allAmenities = [
         .sidebar a:hover, .sidebar a.active { background: rgba(255,255,255,0.1); color: #fff; }
         .sidebar .brand { padding: 1.5rem 1rem; font-weight: 600; letter-spacing: 0.1em; border-bottom: 1px solid rgba(255,255,255,0.1); }
         .content { padding: 2rem; }
-        .gal-item { position: relative; width: 100px; height: 75px; border-radius: 6px; overflow: hidden; background: #e8e0d0; }
+        .gal-item { position: relative; width: 110px; height: 82px; border-radius: 8px; overflow: hidden; background: #e8e0d0; border: 1px solid #d9cfba; }
         .gal-item img { width: 100%; height: 100%; object-fit: cover; }
-        .gal-item .rm { position: absolute; top: 2px; right: 2px; background: rgba(0,0,0,.7); color: #fff; border: 0; border-radius: 4px; width: 22px; height: 22px; font-size: 12px; cursor: pointer; }
-        .main-preview { max-width: 240px; max-height: 160px; object-fit: cover; border-radius: 6px; background: #e8e0d0; }
+        .gal-item .rm { position: absolute; top: 4px; right: 4px; background: rgba(0,0,0,.7); color: #fff; border: 0; border-radius: 6px; width: 24px; height: 24px; font-size: 14px; line-height: 1; cursor: pointer; }
+        .gal-item .rm:hover { background: #c0392b; }
+        .main-preview { max-width: 260px; max-height: 170px; object-fit: cover; border-radius: 8px; background: #e8e0d0; border: 1px solid #d9cfba; }
+        .section-title { font-size: .8rem; letter-spacing: .12em; text-transform: uppercase; color: #8b6914; font-weight: 600; }
     </style>
 </head>
 <body>
@@ -150,91 +193,123 @@ $allAmenities = [
         <?php require __DIR__ . '/_sidebar.php'; ?>
         <div class="col-md-9 col-lg-10 content">
             <div class="d-flex justify-content-between align-items-center mb-4">
-                <h1 class="h3 mb-0"><?= $id ? ' 540:B8@>20BL 0?0@B0<5=B' : '>2K9 0?0@B0<5=B' ?></h1>
-                <a href="rooms.php" class="btn btn-outline-secondary">  A?8A:C</a>
+                <h1 class="h3 mb-0"><?= e($pageH1) ?></h1>
+                <div class="d-flex gap-2">
+                    <?php if ($id > 0 && !empty($room['slug'])): ?>
+                    <a href="<?= e(url('apartment.php?slug=' . urlencode($room['slug']))) ?>" target="_blank" rel="noopener" class="btn btn-outline-dark">
+                        <i class="bi bi-eye me-1"></i> Открыть на сайте
+                    </a>
+                    <?php endif; ?>
+                    <a href="rooms.php" class="btn btn-outline-secondary">← К списку</a>
+                </div>
             </div>
             <?php if ($message): ?><div class="alert alert-success"><?= e($message) ?></div><?php endif; ?>
             <?php if ($error): ?><div class="alert alert-danger"><?= e($error) ?></div><?php endif; ?>
 
             <form method="post" enctype="multipart/form-data" class="card border-0 shadow-sm">
+                <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
                 <div class="card-body">
-                    <div class="row g-3">
+                    <p class="section-title">Основное</p>
+                    <div class="row g-3 mb-4">
                         <div class="col-md-4">
-                            <label class="form-label">Slug (URL) *</label>
-                            <input type="text" name="slug" class="form-control" required value="<?= e($room['slug']) ?>">
+                            <label class="form-label">Slug (адрес URL) *</label>
+                            <input type="text" name="slug" class="form-control" required pattern="[a-z0-9-]+" value="<?= e($room['slug']) ?>" placeholder="wetterstein">
                         </div>
                         <div class="col-md-4">
-                            <label class="form-label">0720=85 (RU) *</label>
+                            <label class="form-label">Название (RU) *</label>
                             <input type="text" name="name_ru" class="form-control" required value="<?= e($room['name_ru']) ?>">
                         </div>
-                        <div class="col-md-4">
-                            <label class="form-label">0720=85 (EN)</label>
-                            <input type="text" name="name_en" class="form-control" value="<?= e($room['name_en'] ?? '') ?>">
+                        <div class="col-md-2">
+                            <label class="form-label">Название (EN)</label>
+                            <input type="text" name="name_en" class="form-control" value="<?= e((string)($room['name_en'] ?? '')) ?>">
                         </div>
-                        <div class="col-12">
-                            <label class="form-label">@0B:>5 >?8A0=85 (0=>=A)</label>
-                            <input type="text" name="short_desc_ru" class="form-control" value="<?= e($room['short_desc_ru'] ?? '') ?>">
+                        <div class="col-md-2">
+                            <label class="form-label">Название (DE)</label>
+                            <input type="text" name="name_de" class="form-control" value="<?= e((string)($room['name_de'] ?? '')) ?>">
                         </div>
-                        <div class="col-12">
-                            <label class="form-label">>;=>5 >?8A0=85</label>
-                            <textarea name="full_desc_ru" class="form-control" rows="4"><?= e($room['full_desc_ru'] ?? '') ?></textarea>
-                        </div>
-
-                        <div class="col-12"><hr><h2 class="h6 text-muted">$>B></h2></div>
-
                         <div class="col-md-6">
-                            <label class="form-label">;02=>5 D>B> (0=>=A)</label>
-                            <input type="hidden" name="main_image" value="<?= e($room['main_image'] ?? '') ?>">
+                            <label class="form-label">Краткое описание (RU) — для карточек</label>
+                            <input type="text" name="short_desc_ru" class="form-control" value="<?= e((string)($room['short_desc_ru'] ?? '')) ?>">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Краткое описание (EN)</label>
+                            <input type="text" name="short_desc_en" class="form-control" value="<?= e((string)($room['short_desc_en'] ?? '')) ?>">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Полное описание (RU)</label>
+                            <textarea name="full_desc_ru" class="form-control" rows="4"><?= e((string)($room['full_desc_ru'] ?? '')) ?></textarea>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Полное описание (EN)</label>
+                            <textarea name="full_desc_en" class="form-control" rows="4"><?= e((string)($room['full_desc_en'] ?? '')) ?></textarea>
+                        </div>
+                    </div>
+
+                    <p class="section-title">Фото</p>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-5">
+                            <label class="form-label">Главное фото (обложка карточки)</label>
+                            <input type="hidden" name="main_image" value="<?= e((string)($room['main_image'] ?? '')) ?>">
                             <?php if (!empty($room['main_image'])): ?>
                             <div class="mb-2"><img src="<?= e(mediaUrl($room['main_image'])) ?>" class="main-preview" alt=""></div>
+                            <div class="form-check mb-2">
+                                <input class="form-check-input" type="checkbox" name="remove_main_image" id="rm_main" value="1">
+                                <label class="form-check-label" for="rm_main">Удалить главное фото</label>
+                            </div>
                             <?php endif; ?>
-                            <input type="file" name="main_image_file" class="form-control" accept="image/*">
+                            <input type="file" name="main_image_file" class="form-control" accept="image/jpeg,image/png,image/webp">
+                            <div class="form-text">Загрузка нового фото заменит текущее после сохранения.</div>
                         </div>
-
-                        <div class="col-md-6">
-                            <label class="form-label">0;5@5O</label>
-                            <input type="hidden" name="gallery_json" id="gallery_json" value="<?= e(json_encode($gallery)) ?>">
+                        <div class="col-md-7">
+                            <label class="form-label">Галерея (все фото апартамента)</label>
+                            <input type="hidden" name="gallery_json" id="gallery_json" value="<?= e(json_encode($gallery, JSON_UNESCAPED_UNICODE)) ?>">
                             <div class="d-flex flex-wrap gap-2 mb-2" id="gallery_list">
+                                <?php if (!$gallery): ?>
+                                <span class="text-muted small" id="gallery_empty">Пока нет фото — добавьте ниже.</span>
+                                <?php endif; ?>
                                 <?php foreach ($gallery as $g): ?>
                                 <div class="gal-item" data-file="<?= e($g) ?>">
-                                    <img src="<?= e(mediaUrl($g)) ?>" alt="">
-                                    <button type="button" class="rm" title="#40;8BL">&times;</button>
+                                    <img src="<?= e(mediaUrl($g)) ?>" alt="" loading="lazy">
+                                    <button type="button" class="rm" title="Убрать из галереи">&times;</button>
                                 </div>
                                 <?php endforeach; ?>
                             </div>
-                            <input type="file" name="gallery_files[]" class="form-control" accept="image/*" multiple>
-                            <div class="form-text">5A:>;L:> D09;>2. @5AB8:  C40;8BL, 70B5< !>E@0=8BL.</div>
+                            <input type="file" name="gallery_files[]" class="form-control" accept="image/jpeg,image/png,image/webp" multiple>
+                            <div class="form-text">Чтобы удалить фото: нажмите × на миниатюре, затем «Сохранить». Новые файлы добавятся к оставшимся.</div>
                         </div>
+                    </div>
 
-                        <div class="col-md-2"><label class="form-label">;>I04L <²</label><input type="number" step="0.1" name="area" class="form-control" value="<?= e($room['area']) ?>"></div>
-                        <div class="col-md-2"><label class="form-label">!?0;L=8</label><input type="number" name="bedrooms" class="form-control" value="<?= (int)$room['bedrooms'] ?>"></div>
-                        <div class="col-md-2"><label class="form-label">!0=C7;K</label><input type="number" name="bathrooms" class="form-control" value="<?= (int)($room['bathrooms'] ?? 1) ?>"></div>
-                        <div class="col-md-2"><label class="form-label">>AB59</label><input type="number" name="max_guests" class="form-control" value="<?= (int)$room['max_guests'] ?>"></div>
-                        <div class="col-md-2"><label class="form-label">-B06</label><input type="number" name="floor" class="form-control" value="<?= (int)($room['floor'] ?? 0) ?>"></div>
-                        <div class="col-md-2"><label class="form-label">&5=0 >B ¬</label><input type="number" name="price_from" class="form-control" value="<?= e($room['price_from']) ?>"></div>
-                        <div class="col-md-3"><label class="form-label">>@O4>:</label><input type="number" name="sort_order" class="form-control" value="<?= (int)$room['sort_order'] ?>"></div>
-
+                    <p class="section-title">Параметры и цена</p>
+                    <div class="row g-3 mb-4">
+                        <div class="col-6 col-md-2"><label class="form-label">Площадь, м²</label><input type="number" step="0.1" min="0" name="area" class="form-control" value="<?= e((string)$room['area']) ?>"></div>
+                        <div class="col-6 col-md-2"><label class="form-label">Спальни</label><input type="number" min="0" max="10" name="bedrooms" class="form-control" value="<?= (int)$room['bedrooms'] ?>"></div>
+                        <div class="col-6 col-md-2"><label class="form-label">Санузлы</label><input type="number" min="0" max="10" name="bathrooms" class="form-control" value="<?= (int)($room['bathrooms'] ?? 1) ?>"></div>
+                        <div class="col-6 col-md-2"><label class="form-label">Гостей</label><input type="number" min="1" max="20" name="max_guests" class="form-control" value="<?= (int)$room['max_guests'] ?>"></div>
+                        <div class="col-6 col-md-2"><label class="form-label">Этаж</label><input type="number" name="floor" class="form-control" value="<?= (int)($room['floor'] ?? 0) ?>"></div>
+                        <div class="col-6 col-md-2"><label class="form-label">Цена от, €</label><input type="number" step="1" min="0" name="price_from" class="form-control" value="<?= e((string)$room['price_from']) ?>"></div>
+                        <div class="col-md-3"><label class="form-label">Порядок (меньше — раньше)</label><input type="number" name="sort_order" class="form-control" value="<?= (int)$room['sort_order'] ?>"></div>
                         <div class="col-12">
-                            <label class="form-label d-block">#4>1AB20</label>
+                            <label class="form-label d-block">Удобства</label>
                             <div class="d-flex flex-wrap gap-3">
                                 <?php foreach ($allAmenities as $key => $label): ?>
                                 <div class="form-check">
-                                    <input class="form-check-input" type="checkbox" name="amenities[]" value="<?= $key ?>" id="am_<?= $key ?>" <?= in_array($key, $currentAmenities) ? 'checked' : '' ?>>
-                                    <label class="form-check-label" for="am_<?= $key ?>"><?= e($label) ?></label>
+                                    <input class="form-check-input" type="checkbox" name="amenities[]" value="<?= e($key) ?>" id="am_<?= e($key) ?>" <?= in_array($key, $currentAmenities, true) ? 'checked' : '' ?>>
+                                    <label class="form-check-label" for="am_<?= e($key) ?>"><?= e($label) ?></label>
                                 </div>
                                 <?php endforeach; ?>
                             </div>
                         </div>
                         <div class="col-12">
-                            <div class="form-check form-check-inline"><input class="form-check-input" type="checkbox" name="has_sauna" id="has_sauna" <?= !empty($room['has_sauna']) ? 'checked' : '' ?>><label class="form-check-label" for="has_sauna">!0C=0</label></div>
-                            <div class="form-check form-check-inline"><input class="form-check-input" type="checkbox" name="has_balcony" id="has_balcony" <?= !empty($room['has_balcony']) ? 'checked' : '' ?>><label class="form-check-label" for="has_balcony">0;:>=</label></div>
-                            <div class="form-check form-check-inline"><input class="form-check-input" type="checkbox" name="is_active" id="is_active" <?= !empty($room['is_active']) ? 'checked' : '' ?>><label class="form-check-label" for="is_active">:B825=</label></div>
-                            <div class="form-check form-check-inline"><input class="form-check-input" type="checkbox" name="is_featured" id="is_featured" <?= !empty($room['is_featured']) ? 'checked' : '' ?>><label class="form-check-label" for="is_featured">0 3;02=>9</label></div>
+                            <div class="form-check form-check-inline"><input class="form-check-input" type="checkbox" name="has_sauna" id="has_sauna" <?= !empty($room['has_sauna']) ? 'checked' : '' ?>><label class="form-check-label" for="has_sauna">Сауна (бейдж)</label></div>
+                            <div class="form-check form-check-inline"><input class="form-check-input" type="checkbox" name="has_balcony" id="has_balcony" <?= !empty($room['has_balcony']) ? 'checked' : '' ?>><label class="form-check-label" for="has_balcony">Балкон</label></div>
+                            <div class="form-check form-check-inline"><input class="form-check-input" type="checkbox" name="is_active" id="is_active" <?= !empty($room['is_active']) ? 'checked' : '' ?>><label class="form-check-label" for="is_active">Показывать на сайте</label></div>
+                            <div class="form-check form-check-inline"><input class="form-check-input" type="checkbox" name="is_featured" id="is_featured" <?= !empty($room['is_featured']) ? 'checked' : '' ?>><label class="form-check-label" for="is_featured">На главной (избранный)</label></div>
                         </div>
-                        <div class="col-12 mt-3">
-                            <button type="submit" class="btn btn-dark px-4">!>E@0=8BL</button>
-                            <a href="rooms.php" class="btn btn-outline-secondary ms-2">B<5=0</a>
-                        </div>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-dark px-4"><i class="bi bi-check-lg me-1"></i> Сохранить</button>
+                        <a href="rooms.php" class="btn btn-outline-secondary">Отмена</a>
                     </div>
                 </div>
             </form>
@@ -242,14 +317,21 @@ $allAmenities = [
     </div>
 </div>
 <script>
-(function(){
-    const list = document.getElementById('gallery_list');
-    const input = document.getElementById('gallery_json');
+(function () {
+    var list = document.getElementById('gallery_list');
+    var input = document.getElementById('gallery_json');
     function sync() {
-        input.value = JSON.stringify([...list.querySelectorAll('.gal-item')].map(el => el.dataset.file));
+        var files = [];
+        list.querySelectorAll('.gal-item').forEach(function (el) { files.push(el.getAttribute('data-file')); });
+        input.value = JSON.stringify(files);
+        var empty = document.getElementById('gallery_empty');
+        if (empty) empty.style.display = files.length ? 'none' : '';
     }
-    list.addEventListener('click', function(e) {
-        if (e.target.classList.contains('rm')) { e.target.closest('.gal-item').remove(); sync(); }
+    list.addEventListener('click', function (e) {
+        if (e.target.classList.contains('rm')) {
+            e.target.closest('.gal-item').remove();
+            sync();
+        }
     });
 })();
 </script>

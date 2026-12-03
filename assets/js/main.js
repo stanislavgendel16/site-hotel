@@ -27,4 +27,14 @@ document.addEventListener('DOMContentLoaded', function () {
         el.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
         observer.observe(el);
     });
+
+    // Sticky mobile booking button (v2.1): show after scrolling past the hero.
+    var stickyBook = document.getElementById('sticky-book');
+    if (stickyBook) {
+        var toggleSticky = function () {
+            stickyBook.classList.toggle('is-visible', window.scrollY > 560);
+        };
+        window.addEventListener('scroll', toggleSticky, { passive: true });
+        toggleSticky();
+    }
 });
