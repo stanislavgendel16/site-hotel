@@ -16,7 +16,7 @@ function renderPageLayout($raw) {
         if ($image && (strpos($image, 'assets/uploads/') !== 0 || strpos($image, '..') !== false)) $image = '';
         $button = e($block['button'] ?? '');
         $url = $block['url'] ?? '';
-        if ($url && !preg_match('~^(https?://|/|#|mailto:)~i', $url)) $url = '';
+        if ($url && (!preg_match('~^(https?://|/(?!/)|#|mailto:)~i', $url) || preg_match('~^//~', $url))) $url = '';
         $background = in_array($block['background'] ?? 'light', ['light','sand','dark','white'], true) ? $block['background'] : 'light';
         $width = in_array($block['width'] ?? 'container', ['narrow','container','wide'], true) ? $block['width'] : 'container';
         $align = in_array($block['align'] ?? 'left', ['left','center','right'], true) ? $block['align'] : 'left';
