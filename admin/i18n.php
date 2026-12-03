@@ -92,6 +92,10 @@ function adminT(string $key): string {
         'favicon_updated'=>['ru'=>'Иконка сайта обновлена.','en'=>'Website icon updated.','de'=>'Website-Symbol aktualisiert.'],
         'choose_file'=>['ru'=>'Выберите файл для загрузки.','en'=>'Choose a file to upload.','de'=>'Datei zum Hochladen auswählen.'],
         'invalid_icon'=>['ru'=>'Разрешены только корректные PNG или ICO размером до 2 МБ.','en'=>'Only valid PNG or ICO files up to 2 MB are allowed.','de'=>'Nur gültige PNG- oder ICO-Dateien bis 2 MB sind zulässig.'],
+        'form_expired'=>['ru'=>'Форма устарела. Обновите страницу.','en'=>'The form expired. Reload the page.','de'=>'Das Formular ist abgelaufen. Bitte laden Sie die Seite neu.'],
+        'upload_dir_error'=>['ru'=>'Не удалось создать папку загрузок.','en'=>'Could not create the uploads directory.','de'=>'Upload-Verzeichnis konnte nicht erstellt werden.'],
+        'upload_failed'=>['ru'=>'Не удалось сохранить файл.','en'=>'Could not save the file.','de'=>'Datei konnte nicht gespeichert werden.'],
+
 
 
     ];
