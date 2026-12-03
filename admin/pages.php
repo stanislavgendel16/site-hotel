@@ -1,5 +1,6 @@
 <?php
 require_once dirname(__DIR__) . '/includes/config.php';
+require_once __DIR__ . '/i18n.php';
 if (empty($_SESSION['admin_logged_in'])) { header('Location: login.php'); exit; }
 
 if (empty($_SESSION['csrf_pages'])) $_SESSION['csrf_pages'] = bin2hex(random_bytes(32));
@@ -84,7 +85,7 @@ $pages = $pdo->query('SELECT id,slug,title_ru,content_ru,is_active,updated_at FR
 <style>
 body{background:#f4f1ea;color:#28251f}.sidebar{min-height:100vh;background:#1a1612;color:#fff}.sidebar a{display:block;color:#ddd;text-decoration:none;padding:.65rem 1rem;border-radius:5px}.sidebar a:hover,.sidebar a.active{background:#383128;color:#fff}.content{padding:2rem}.editor-block{background:#fff;border:1px solid #e5dfd4;border-radius:10px;padding:1rem;margin-bottom:1rem}.block-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:.8rem}.preview{background:#fff;border:1px solid #ddd;border-radius:10px;min-height:180px;padding:1.5rem}.preview img{max-width:100%;max-height:180px;object-fit:cover}
 @media(max-width:767px){.sidebar{min-height:auto}.content{padding:1rem}}
-</style></head><body><div class="container-fluid"><div class="row"><aside class="col-md-3 col-lg-2 sidebar p-3"><div class="fw-bold p-2 mb-3">TOPTIME Desk</div>
+</style></head><body><div class="container-fluid"><div class="row"><div class="col-12 px-4 pt-3"><?=adminLangSwitcher()?></div></div><div class="row"><aside class="col-md-3 col-lg-2 sidebar p-3"><div class="fw-bold p-2 mb-3">TOPTIME Desk</div>
 <a href="index.php">Дашборд</a><a href="rooms.php">Апартаменты</a><a href="posts.php">Путеводитель</a><a class="active" href="pages.php">Страницы · редактор</a><a href="settings.php">Настройки</a><a href="version.php">Версия</a><a href="logout.php">Выход</a></aside>
 <main class="col-md-9 col-lg-10 content"><div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4"><div><h1 class="h3 mb-1">Страницы сайта</h1><p class="text-muted mb-0">Собирайте страницы из готовых визуальных блоков</p></div><a class="btn btn-dark" href="pages.php"><i class="bi bi-plus-lg me-1"></i>Новая страница</a></div>
 <?php if($error):?><div class="alert alert-danger"><?=e($error)?></div><?php endif;?><?php if($message):?><div class="alert alert-success"><?=e($message)?></div><?php endif;?>
