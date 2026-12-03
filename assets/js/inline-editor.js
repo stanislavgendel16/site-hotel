@@ -69,7 +69,7 @@
         return parts.join('>');
     }
 
-    const sectionElements = Array.from(main.querySelectorAll('section'));
+    const sectionElements = Array.from(main.children).filter(el => el.tagName === 'SECTION');
     sectionElements.forEach((section, index) => {
         const key = 'section-style-' + (index + 1);
         section.dataset.inlineSectionKey = key;
@@ -153,11 +153,13 @@
     async function moveSelectedSection(direction) {
         const section = selectedSection();
         if (!section) return;
-        const sibling = direction < 0 ? section.previousElementSibling : section.nextElementSibling;
-        if (!sibling || sibling.tagName !== 'SECTION') return;
+        const siblings = Array.from(section.parentElement.children).filter(item => item.tagName === 'SECTION');
+        const index = siblings.indexOf(section);
+        const sibling = siblings[index + direction];
+        if (!sibling) return;
         if (direction < 0) section.parentNode.insertBefore(section, sibling);
         else section.parentNode.insertBefore(sibling, section);
-        const order = Array.from(main.querySelectorAll('section')).map(item => item.dataset.inlineSectionKey);
+        const order = Array.from(main.children).filter(item => item.tagName === 'SECTION').map(item => item.dataset.inlineSectionKey);
         try {
             await save({ key: 'section-order', type: 'section_order', value: JSON.stringify(order) });
             sectionSelect.value = section.dataset.inlineSectionKey;
