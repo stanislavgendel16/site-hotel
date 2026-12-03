@@ -72,13 +72,12 @@ try {
                     <div class="text-muted small mb-1">Установленная версия</div>
                     <div class="display-5 fw-semibold"><?= e(APP_VERSION) ?></div>
                     <div class="small text-muted mt-2">
-                        <?php if ($dbAvailable): ?>
-                            Версия приложения берётся из файлов сайта.
-                            <?php if ($databaseVersion): ?>
-                                <div class="mt-2">Версия, записанная в БД: <strong><?= e($databaseVersion) ?></strong><?php if ($installedAt): ?> · обновлено <?= e($installedAt) ?><?php endif; ?></div>
-                            <?php else: ?>
-                                <div class="mt-2">Метаданные версии в БД пока не зарегистрированы. Это не мешает работе сайта.</div>
-                            <?php endif; ?>
+                        Версия приложения определяется файлами сайта.
+                        <?php if ($databaseVersion): ?>
+                            <div class="mt-2">Версия, записанная в БД: <strong><?= e($databaseVersion) ?></strong><?php if ($installedAt): ?> · обновлено <?= e($installedAt) ?><?php endif; ?></div>
+                        <?php else: ?>
+                            <div class="mt-2">Метаданные версии в БД пока не зарегистрированы. Это не мешает работе сайта.</div>
+                        <?php endif; ?>
                     </div>
                 </div>
             </section>
