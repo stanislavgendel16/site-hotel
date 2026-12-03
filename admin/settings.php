@@ -1,5 +1,6 @@
 <?php
 require_once dirname(__DIR__) . '/includes/config.php';
+require_once dirname(__DIR__) . '/includes/version.php';
 
 if (empty($_SESSION['admin_logged_in'])) {
     header('Location: login.php');
@@ -55,6 +56,7 @@ function s($key, $default = '') {
                 <a href="posts.php"><i class="bi bi-journal-text me-2"></i>Путеводитель</a>
                 <a href="blocks.php"><i class="bi bi-layout-text-window me-2"></i>Блоки страниц</a>
                 <a href="settings.php" class="active"><i class="bi bi-gear me-2"></i>Настройки</a>
+                <a href="version.php"><i class="bi bi-clock-history me-2"></i>Версия и обновления</a>
                 <a href="media.php"><i class="bi bi-images me-2"></i>Медиа</a>
                 <hr class="border-secondary">
                 <a href="<?= url() ?>" target="_blank"><i class="bi bi-box-arrow-up-right me-2"></i>Сайт</a>
