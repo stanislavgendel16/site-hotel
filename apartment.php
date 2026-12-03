@@ -45,6 +45,7 @@ if ($mainImage && !in_array($mainImage, $gallery, true)) {
 }
 
 $currentPage = 'apartments';
+$inlinePageKey = 'apartment-' . $room['slug'];
 $pageTitle = e(t(['ru'=>$room['name_ru'],'en'=>$room['name_en'] ?? $room['name_ru']])) . ' · TOPTIME';
 $pageDescription = $room['short_desc_ru'] ?? '';
 $useLightbox = true;
