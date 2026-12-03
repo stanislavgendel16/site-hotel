@@ -159,7 +159,7 @@ $homepageSlug = (string)getSetting('homepage_slug', 'home');
                             <button class="btn btn-sm btn-outline-secondary" type="submit"><?= $published?'Снять с публикации':'Опубликовать' ?></button>
                         </form>
                         <?php endif; ?>
-                        <a class="btn btn-sm btn-outline-secondary" href="<?= e(url($page['file'])) ?>" target="_blank" rel="noopener">Открыть</a>
+                        <a class="btn btn-sm btn-outline-secondary" href="<?= e(url($page['file'])) ?>" target="_blank" rel="noopener">Открыть и редактировать на сайте</a>
                     </div>
                 </div>
                 <?php endforeach; ?>
