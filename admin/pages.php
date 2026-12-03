@@ -37,7 +37,8 @@ try {
             if (!$exists) {
                 $check = $pdo->prepare('SELECT id FROM pages WHERE slug = ? LIMIT 1');
                 $check->execute([$slug]);
-                $exists = (bool)$check->fetchColumn();
+                $custom = $check->fetch(PDO::FETCH_ASSOC);
+                $exists = $custom && (int)$custom['is_active'] === 1;
             }
             if (!$exists) throw new RuntimeException('Страница не найдена.');
             $stmt = $pdo->prepare('INSERT INTO settings (setting_key, setting_value) VALUES (?, ?) ON DUPLICATE KEY UPDATE setting_value=VALUES(setting_value)');
@@ -49,13 +50,23 @@ try {
             $key = 'page_published_' . $slug;
             $current = getSetting($key, '1') === '1' ? '1' : '0';
             $next = $current === '1' ? '0' : '1';
+            if ($next === '0' && getSetting('homepage_slug', 'home') === $slug) {
+                $pdo->prepare("INSERT INTO settings (setting_key,setting_value) VALUES ('homepage_slug','home') ON DUPLICATE KEY UPDATE setting_value='home'")->execute();
+            }
             $stmt = $pdo->prepare('INSERT INTO settings (setting_key, setting_value) VALUES (?, ?) ON DUPLICATE KEY UPDATE setting_value=VALUES(setting_value)');
             $stmt->execute([$key, $next]);
             $message = $next === '1' ? 'Страница опубликована.' : 'Страница снята с публикации.';
         } elseif ($action === 'toggle_custom') {
             $id = (int)($_POST['id'] ?? 0);
-            $stmt = $pdo->prepare('UPDATE pages SET is_active = IF(is_active=1,0,1) WHERE id = ?');
+            $stmt = $pdo->prepare('SELECT slug,is_active FROM pages WHERE id = ?');
             $stmt->execute([$id]);
+            $customPage = $stmt->fetch(PDO::FETCH_ASSOC);
+            if (!$customPage) throw new RuntimeException('Страница не найдена.');
+            $nextActive = (int)$customPage['is_active'] === 1 ? 0 : 1;
+            $pdo->prepare('UPDATE pages SET is_active = ? WHERE id = ?')->execute([$nextActive, $id]);
+            if ($nextActive === 0 && getSetting('homepage_slug', 'home') === $customPage['slug']) {
+                $pdo->prepare("INSERT INTO settings (setting_key,setting_value) VALUES ('homepage_slug','home') ON DUPLICATE KEY UPDATE setting_value='home'")->execute();
+            }
             $message = 'Статус страницы обновлён.';
         } elseif ($action === 'delete_custom') {
             $id = (int)($_POST['id'] ?? 0);
@@ -161,7 +172,7 @@ $homepageSlug = (string)getSetting('homepage_slug', 'home');
                     <div class="d-flex align-items-center flex-wrap gap-2">
                         <span class="badge <?= $published?'text-bg-success':'text-bg-secondary' ?>"><?= $published?'Опубликована':'Черновик' ?></span>
                         <form method="post" class="d-inline"><input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>"><input type="hidden" name="action" value="set_home"><input type="hidden" name="slug" value="<?= e($slug) ?>"><button class="btn btn-sm btn-outline-dark" type="submit">Назначить главной</button></form>
-                        <a class="btn btn-sm btn-outline-dark" href="page-edit.php?id=<?= (int)$page['id'] ?>">Редактировать</a>
+                        <a class="btn btn-sm btn-outline-dark" href="<?= e(url('page.php?slug=' . rawurlencode($slug))) ?>" target="_blank" rel="noopener">Открыть и редактировать на сайте</a>
                         <form method="post" class="d-inline"><input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>"><input type="hidden" name="action" value="toggle_custom"><input type="hidden" name="id" value="<?= (int)$page['id'] ?>"><button class="btn btn-sm btn-outline-secondary" type="submit"><?= $published?'Снять с публикации':'Опубликовать' ?></button></form>
                         <form method="post" class="d-inline" onsubmit="return confirm('Удалить страницу без возможности восстановления?')"><input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>"><input type="hidden" name="action" value="delete_custom"><input type="hidden" name="id" value="<?= (int)$page['id'] ?>"><button class="btn btn-sm btn-outline-danger" type="submit">Удалить</button></form>
                     </div>
