@@ -19,7 +19,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             exit;
         } else {
             // Fallback for demo without DB
-            if ($username === 'admin' && $password === 'password') {
+            if (DEBUG && $username === 'admin' && $password === 'password') { // только разработка
                 $_SESSION['admin_logged_in'] = true;
                 $_SESSION['admin_user'] = 'admin';
                 header('Location: index.php');
@@ -29,7 +29,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     } catch (Exception $e) {
         // Demo mode without DB
-        if ($username === 'admin' && $password === 'password') {
+        if (DEBUG && $username === 'admin' && $password === 'password') { // только разработка
             $_SESSION['admin_logged_in'] = true;
             $_SESSION['admin_user'] = 'admin';
             header('Location: index.php');
@@ -49,6 +49,7 @@ if (!empty($_SESSION['admin_logged_in'])) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="../assets/img/favicon-admin.svg">
     <title>Вход · TOPTIME Desk</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <style>

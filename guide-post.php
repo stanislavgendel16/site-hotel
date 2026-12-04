@@ -1,5 +1,7 @@
 <?php
 require_once __DIR__ . '/includes/config.php';
+require_once __DIR__ . '/includes/page_status.php';
+requirePublishedPage('guide');
 
 $slug = trim($_GET['slug'] ?? '');
 if ($slug === '') {
@@ -50,8 +52,13 @@ if (!$post) {
 }
 
 $currentPage = 'guide';
-$pageTitle = e($post['title_ru']) . ' · TOPTIME';
-$pageDescription = $post['excerpt_ru'] ?? '';
+$inlinePageKey = 'guide-post-' . $slug;
+$guideLang = currentLang();
+$postTitle = ($guideLang === 'en' && !empty($post['title_en'])) ? $post['title_en'] : $post['title_ru'];
+$postExcerpt = ($guideLang === 'en' && !empty($post['excerpt_en'])) ? $post['excerpt_en'] : ($post['excerpt_ru'] ?? '');
+$postContent = ($guideLang === 'en' && !empty($post['content_en'])) ? $post['content_en'] : ($post['content_ru'] ?? '');
+$pageTitle = e($postTitle) . ' · TOPTIME';
+$pageDescription = $postExcerpt;
 
 require_once __DIR__ . '/includes/header.php';
 ?>
@@ -69,16 +76,31 @@ require_once __DIR__ . '/includes/header.php';
         <div class="row justify-content-center">
             <div class="col-lg-8">
                 <p class="text-oak text-uppercase small tracking-widest mb-2">
-                    <?= e($post['category'] ?? 'guide') ?>
+                    <?= e(guideCategoryLabel($post['category'] ?? 'guide')) ?>
                 </p>
                 <h1 class="section-title mb-3"><?= e($post['title_ru']) ?></h1>
                 <?php if (!empty($post['excerpt_ru'])): ?>
                 <p class="lead text-muted mb-4"><?= e($post['excerpt_ru']) ?></p>
                 <?php endif; ?>
 
+                <?php
+                $postFallbackImg = [
+                    'skiing-nearby' => 'ski.jpg',
+                    'hiking-paths' => 'hike.jpg',
+                    'via-claudia-augusta' => 'cycle.jpg',
+                    'seefeld-nearby' => 'seefeld.jpg',
+                ];
+                $postHero = '';
+                if (!empty($post['main_image'])) $postHero = mediaUrl($post['main_image']);
+                elseif (isset($postFallbackImg[$post['slug'] ?? ''])) $postHero = url('assets/img/guide/' . $postFallbackImg[$post['slug']]);
+                ?>
+                <?php if ($postHero): ?>
+                <img src="<?= e($postHero) ?>" alt="<?= e($postTitle) ?>" class="rounded w-100 mb-5" style="aspect-ratio:16/9;object-fit:cover;min-height:280px">
+                <?php else: ?>
                 <div class="img-placeholder rounded mb-5" style="aspect-ratio:16/9;min-height:280px">
-                    <span>фото маршрута</span>
+                    <span><?= e($postTitle) ?></span>
                 </div>
+                <?php endif; ?>
 
                 <div class="content-body">
                     <?php
@@ -90,7 +112,7 @@ require_once __DIR__ . '/includes/header.php';
 
                 <div class="mt-5 pt-4 border-top">
                     <a href="<?= url('guide.php') ?>" class="btn btn-outline-dark">
-                        ← <?= t(['ru'=>'Все статьи','en'=>'All articles','de'=>'Alle Artikel']) ?>
+                        <?= icon('arrow-left', 'me-1') ?><?= t(['ru'=>'Все статьи','en'=>'All articles','de'=>'Alle Artikel']) ?>
                     </a>
                 </div>
             </div>

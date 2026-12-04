@@ -1,5 +1,7 @@
 <?php
 require_once __DIR__ . '/includes/config.php';
+require_once __DIR__ . '/includes/page_status.php';
+requirePublishedPage('stay');
 $currentPage = 'stay';
 $pageTitle = t(['ru'=>'Ваш заезд','en'=>'Your stay','de'=>'Ihre Anreise']) . ' · TOPTIME';
 $pageDescription = t([
@@ -27,6 +29,82 @@ require_once __DIR__ . '/includes/header.php';
                         'de' => 'Wir arbeiten ohne Empfang. Alles läuft online und per Telefon. Unten finden Sie den kurzen Guide, den jeder Gast nach der Buchungsbestätigung erhält.'
                     ]) ?>
                 </p>
+
+                <div class="stay-check" id="stay-check">
+                    <div id="scStart">
+                        <p class="stay-check-eyebrow"><?= t(['ru'=>'Старт','en'=>'Start','de'=>'Start']) ?></p>
+                        <button type="button" class="btn btn-outline-dark w-100" id="scImport">
+                            <?= icon('key', 'me-1') ?><?= t(['ru'=>'Импорт из кода','en'=>'Import from code','de'=>'Aus Code importieren']) ?>
+                        </button>
+                        <h3><?= t(['ru'=>'Быстрая проверка','en'=>'Quick check','de'=>'Schnellprüfung']) ?></h3>
+                        <p class="text-muted mb-0">
+                            <?= t([
+                                'ru' => 'Код — в письме и SMS после бронирования. Введите его, чтобы увидеть свой апартамент, услуги и даты заезда.',
+                                'en' => 'The code is in the email and SMS after booking. Enter it to see your apartment, services and stay dates.',
+                                'de' => 'Der Code steht in der E-Mail und SMS nach der Buchung. Geben Sie ihn ein, um Apartment, Leistungen und Daten zu sehen.'
+                            ]) ?>
+                        </p>
+                        <form class="sc-form" id="scForm" novalidate>
+                            <input type="text" class="form-control" id="scCode" name="code" autocomplete="off"
+                                placeholder="<?= e(t(['ru'=>'Код из письма, например TOPTIME2026','en'=>'Code from the email, e.g. TOPTIME2026','de'=>'Code aus der E-Mail, z. B. TOPTIME2026'])) ?>"
+                                aria-label="<?= e(t(['ru'=>'Код бронирования','en'=>'Booking code','de'=>'Buchungscode'])) ?>">
+                            <button type="submit" class="btn btn-dark text-nowrap">
+                                <?= t(['ru'=>'Проверить','en'=>'Check','de'=>'Prüfen']) ?>
+                            </button>
+                        </form>
+                        <p class="sc-demo small text-muted mb-2">
+                            <?= t([
+                                'ru' => 'Нет кода под рукой? Попробуйте демо-код:',
+                                'en' => 'No code at hand? Try the demo code:',
+                                'de' => 'Kein Code zur Hand? Probieren Sie den Demo-Code:'
+                            ]) ?>
+                            <button type="button" class="sc-demo-code" id="scDemo" title="<?= e(t(['ru'=>'Вставить и проверить','en'=>'Fill in and check','de'=>'Einsetzen und prüfen'])) ?>">TOPTIME2026</button>
+                        </p>
+                        <p class="sc-error d-none" id="scError" role="alert"></p>
+                        <p class="small text-muted mb-0">
+                            <?= t([
+                                'ru' => 'Работает офлайн: код сверяется на устройстве, интернет нужен только для бронирования.',
+                                'en' => 'Works offline: the code is checked on your device, internet is only needed for booking.',
+                                'de' => 'Funktioniert offline: Der Code wird auf dem Gerät geprüft, Internet ist nur zum Buchen nötig.'
+                            ]) ?>
+                        </p>
+                    </div>
+                    <div id="scResult" class="d-none">
+                        <p class="sc-ok"><?= icon('check', 'me-1') ?><?= t(['ru'=>'Код принят','en'=>'Code accepted','de'=>'Code akzeptiert']) ?></p>
+                        <div class="sc-grid">
+                            <div class="sc-cell">
+                                <?= icon('bed') ?>
+                                <span class="sc-cell-label"><?= t(['ru'=>'Апартамент','en'=>'Apartment','de'=>'Apartment']) ?></span>
+                                <span class="sc-cell-value" id="scApt">—</span>
+                            </div>
+                            <div class="sc-cell">
+                                <?= icon('shield') ?>
+                                <span class="sc-cell-label"><?= t(['ru'=>'Услуги','en'=>'Services','de'=>'Leistungen']) ?></span>
+                                <span class="sc-cell-value" id="scServices">—</span>
+                            </div>
+                            <div class="sc-cell">
+                                <?= icon('calendar') ?>
+                                <span class="sc-cell-label"><?= t(['ru'=>'Заезд','en'=>'Check-in','de'=>'Check-in']) ?></span>
+                                <span class="sc-cell-value" id="scIn">—</span>
+                            </div>
+                            <div class="sc-cell">
+                                <?= icon('calendar') ?>
+                                <span class="sc-cell-label"><?= t(['ru'=>'Выезд','en'=>'Check-out','de'=>'Check-out']) ?></span>
+                                <span class="sc-cell-value" id="scOut">—</span>
+                            </div>
+                        </div>
+                        <p class="small text-muted">
+                            <?= t([
+                                'ru' => 'Демо-режим: после подключения Smoobu здесь появятся данные вашей брони.',
+                                'en' => 'Demo mode: your booking data will appear here once Smoobu is connected.',
+                                'de' => 'Demo-Modus: Nach der Smoobu-Anbindung erscheinen hier Ihre Buchungsdaten.'
+                            ]) ?>
+                        </p>
+                        <button type="button" class="btn btn-sm btn-outline-dark" id="scAgain">
+                            <?= t(['ru'=>'Проверить другой код','en'=>'Check another code','de'=>'Anderen Code prüfen']) ?>
+                        </button>
+                    </div>
+                </div>
 
                 <div class="d-flex flex-column gap-4">
                     <div class="d-flex gap-3">
@@ -127,4 +205,5 @@ require_once __DIR__ . '/includes/header.php';
     </div>
 </section>
 
+<script src="<?= url('assets/js/stay-check.js') ?>" defer></script>
 <?php require_once __DIR__ . '/includes/footer.php'; ?>
