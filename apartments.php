@@ -19,17 +19,17 @@ try {
     $baseAm = ['kitchen', 'wifi', 'dishwasher', 'coffee', 'tv'];
     $balcAm = ['kitchen', 'wifi', 'dishwasher', 'coffee', 'tv', 'balcony'];
     $rooms = [
-        ['slug'=>'alm','name_ru'=>'Alm','name_en'=>'Alm','short_desc_ru'=>'Уютный апартамент с видом на горы','area'=>45,'bedrooms'=>1,'bathrooms'=>1,'beds'=>3,'max_guests'=>3,'price_from'=>120,'has_sauna'=>0,'amenities'=>$balcAm],
-        ['slug'=>'gipfel','name_ru'=>'Gipfel','name_en'=>'Gipfel','short_desc_ru'=>'Просторный апартамент на верхнем этаже','area'=>55,'bedrooms'=>1,'bathrooms'=>1,'beds'=>4,'max_guests'=>4,'price_from'=>140,'has_sauna'=>0,'amenities'=>$balcAm],
-        ['slug'=>'karwendel','name_ru'=>'Karwendel','name_en'=>'Karwendel','short_desc_ru'=>'Светлый апартамент с большой гостиной','area'=>52,'bedrooms'=>1,'bathrooms'=>1,'beds'=>3,'max_guests'=>4,'price_from'=>135,'has_sauna'=>0,'amenities'=>$baseAm],
-        ['slug'=>'kiefer','name_ru'=>'Kiefer','name_en'=>'Kiefer','short_desc_ru'=>'Компактный и функциональный','area'=>42,'bedrooms'=>1,'bathrooms'=>1,'beds'=>2,'max_guests'=>3,'price_from'=>110,'has_sauna'=>0,'amenities'=>$baseAm],
-        ['slug'=>'laerche','name_ru'=>'Lärche','name_en'=>'Lärche','short_desc_ru'=>'Тёплый деревянный интерьер','area'=>48,'bedrooms'=>1,'bathrooms'=>1,'beds'=>3,'max_guests'=>3,'price_from'=>125,'has_sauna'=>0,'amenities'=>$balcAm],
-        ['slug'=>'rosshuette','name_ru'=>'Rosshütte','name_en'=>'Rosshütte','short_desc_ru'=>'С видом на долину','area'=>50,'bedrooms'=>1,'bathrooms'=>1,'beds'=>4,'max_guests'=>4,'price_from'=>130,'has_sauna'=>0,'amenities'=>$balcAm],
-        ['slug'=>'wetterstein','name_ru'=>'Wetterstein','name_en'=>'Wetterstein','short_desc_ru'=>'Премиум с сауной','area'=>75,'bedrooms'=>2,'bathrooms'=>3,'beds'=>6,'max_guests'=>6,'price_from'=>220,'has_sauna'=>1,'amenities'=>['kitchen','wifi','dishwasher','coffee','tv','sauna','balcony']],
-        ['slug'=>'wildsee','name_ru'=>'Wildsee','name_en'=>'Wildsee','short_desc_ru'=>'Семейный апартамент','area'=>58,'bedrooms'=>2,'bathrooms'=>1,'beds'=>5,'max_guests'=>5,'price_from'=>155,'has_sauna'=>0,'amenities'=>$baseAm],
-        ['slug'=>'zirbe','name_ru'=>'Zirbe','name_en'=>'Zirbe','short_desc_ru'=>'Аромат цедры, спокойствие','area'=>46,'bedrooms'=>1,'bathrooms'=>1,'beds'=>2,'max_guests'=>3,'price_from'=>118,'has_sauna'=>0,'amenities'=>$baseAm],
-        ['slug'=>'deluxe','name_ru'=>'Deluxe Suite','name_en'=>'Deluxe Suite','short_desc_ru'=>'Люкс: 2 спальни, 3 санузла, сауна','area'=>85,'bedrooms'=>2,'bathrooms'=>3,'beds'=>6,'max_guests'=>6,'price_from'=>280,'has_sauna'=>1,'amenities'=>['kitchen','wifi','dishwasher','coffee','tv','sauna','balcony','washer']],
-        ['slug'=>'alpenrose','name_ru'=>'Alpenrose','name_en'=>'Alpenrose','short_desc_ru'=>'С видом на цветущие луга и горы','area'=>54,'bedrooms'=>2,'bathrooms'=>1,'beds'=>4,'max_guests'=>4,'price_from'=>145,'has_sauna'=>0,'amenities'=>$balcAm],
+        ['slug'=>'alm','floor'=>1,'name_ru'=>'Alm','name_en'=>'Alm','short_desc_ru'=>'Уютный апартамент с видом на горы','area'=>45,'bedrooms'=>1,'bathrooms'=>1,'beds'=>3,'max_guests'=>3,'price_from'=>120,'has_sauna'=>0,'amenities'=>$balcAm],
+        ['slug'=>'gipfel','floor'=>3,'name_ru'=>'Gipfel','name_en'=>'Gipfel','short_desc_ru'=>'Просторный апартамент на верхнем этаже','area'=>55,'bedrooms'=>1,'bathrooms'=>1,'beds'=>4,'max_guests'=>4,'price_from'=>140,'has_sauna'=>0,'amenities'=>$balcAm],
+        ['slug'=>'karwendel','floor'=>2,'name_ru'=>'Karwendel','name_en'=>'Karwendel','short_desc_ru'=>'Светлый апартамент с большой гостиной','area'=>52,'bedrooms'=>1,'bathrooms'=>1,'beds'=>3,'max_guests'=>4,'price_from'=>135,'has_sauna'=>0,'amenities'=>$baseAm],
+        ['slug'=>'kiefer','floor'=>1,'name_ru'=>'Kiefer','name_en'=>'Kiefer','short_desc_ru'=>'Компактный и функциональный','area'=>42,'bedrooms'=>1,'bathrooms'=>1,'beds'=>2,'max_guests'=>3,'price_from'=>110,'has_sauna'=>0,'amenities'=>$baseAm],
+        ['slug'=>'laerche','floor'=>2,'name_ru'=>'Lärche','name_en'=>'Lärche','short_desc_ru'=>'Тёплый деревянный интерьер','area'=>48,'bedrooms'=>1,'bathrooms'=>1,'beds'=>3,'max_guests'=>3,'price_from'=>125,'has_sauna'=>0,'amenities'=>$balcAm],
+        ['slug'=>'rosshuette','floor'=>3,'name_ru'=>'Rosshütte','name_en'=>'Rosshütte','short_desc_ru'=>'С видом на долину','area'=>50,'bedrooms'=>1,'bathrooms'=>1,'beds'=>4,'max_guests'=>4,'price_from'=>130,'has_sauna'=>0,'amenities'=>$balcAm],
+        ['slug'=>'wetterstein','floor'=>3,'name_ru'=>'Wetterstein','name_en'=>'Wetterstein','short_desc_ru'=>'Премиум с сауной','area'=>75,'bedrooms'=>2,'bathrooms'=>3,'beds'=>6,'max_guests'=>6,'price_from'=>220,'has_sauna'=>1,'amenities'=>['kitchen','wifi','dishwasher','coffee','tv','sauna','balcony']],
+        ['slug'=>'wildsee','floor'=>2,'name_ru'=>'Wildsee','name_en'=>'Wildsee','short_desc_ru'=>'Семейный апартамент','area'=>58,'bedrooms'=>2,'bathrooms'=>1,'beds'=>5,'max_guests'=>5,'price_from'=>155,'has_sauna'=>0,'amenities'=>$baseAm],
+        ['slug'=>'zirbe','floor'=>1,'name_ru'=>'Zirbe','name_en'=>'Zirbe','short_desc_ru'=>'Аромат цедры, спокойствие','area'=>46,'bedrooms'=>1,'bathrooms'=>1,'beds'=>2,'max_guests'=>3,'price_from'=>118,'has_sauna'=>0,'amenities'=>$baseAm],
+        ['slug'=>'deluxe','floor'=>3,'name_ru'=>'Deluxe Suite','name_en'=>'Deluxe Suite','short_desc_ru'=>'Люкс: 2 спальни, 3 санузла, сауна','area'=>85,'bedrooms'=>2,'bathrooms'=>3,'beds'=>6,'max_guests'=>6,'price_from'=>280,'has_sauna'=>1,'amenities'=>['kitchen','wifi','dishwasher','coffee','tv','sauna','balcony','washer']],
+        ['slug'=>'alpenrose','floor'=>2,'name_ru'=>'Alpenrose','name_en'=>'Alpenrose','short_desc_ru'=>'С видом на цветущие луга и горы','area'=>54,'bedrooms'=>2,'bathrooms'=>1,'beds'=>4,'max_guests'=>4,'price_from'=>145,'has_sauna'=>0,'amenities'=>$balcAm],
     ];
 }
 
@@ -77,6 +77,17 @@ require_once __DIR__ . '/includes/header.php';
                     <option value="300">€300</option>
                 </select>
             </div>
+            <div class="flt-field flt-floors">
+                <span class="flt-label" id="flt-floor-label"><?= t(['ru'=>'Этаж','en'=>'Floor','de'=>'Etage']) ?></span>
+                <div class="flt-floors-row" role="group" aria-labelledby="flt-floor-label" title="<?= e(t(['ru'=>'Не выбрано — все этажи','en'=>'Nothing selected — all floors','de'=>'Nichts gewählt — alle Etagen'])) ?>">
+                    <?php for ($f = 1; $f <= 3; $f++): ?>
+                    <div class="form-check form-check-inline">
+                        <input class="form-check-input flt-floor" type="checkbox" id="flt-floor-<?= $f ?>" value="<?= $f ?>">
+                        <label class="form-check-label" for="flt-floor-<?= $f ?>"><?= $f ?></label>
+                    </div>
+                    <?php endfor; ?>
+                </div>
+            </div>
             <div class="flt-checks">
                 <div class="form-check">
                     <input class="form-check-input" type="checkbox" id="flt-sauna" value="1">
@@ -120,7 +131,8 @@ require_once __DIR__ . '/includes/header.php';
                  data-bedrooms="<?= (int)$room['bedrooms'] ?>"
                  data-price="<?= (int)$room['price_from'] ?>"
                  data-sauna="<?= $hasSauna ? 1 : 0 ?>"
-                 data-balcony="<?= $hasBalcony ? 1 : 0 ?>">
+                 data-balcony="<?= $hasBalcony ? 1 : 0 ?>"
+                 data-floor="<?= (int)($room['floor'] ?? 0) ?>">
                 <a href="<?= url('apartment.php?slug=' . urlencode($room['slug'])) ?>" class="text-decoration-none text-dark">
                     <div class="room-card">
                         <div class="room-card-img position-relative">

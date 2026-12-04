@@ -76,16 +76,31 @@ require_once __DIR__ . '/includes/header.php';
         <div class="row justify-content-center">
             <div class="col-lg-8">
                 <p class="text-oak text-uppercase small tracking-widest mb-2">
-                    <?= e($post['category'] ?? 'guide') ?>
+                    <?= e(guideCategoryLabel($post['category'] ?? 'guide')) ?>
                 </p>
                 <h1 class="section-title mb-3"><?= e($post['title_ru']) ?></h1>
                 <?php if (!empty($post['excerpt_ru'])): ?>
                 <p class="lead text-muted mb-4"><?= e($post['excerpt_ru']) ?></p>
                 <?php endif; ?>
 
+                <?php
+                $postFallbackImg = [
+                    'skiing-nearby' => 'ski.jpg',
+                    'hiking-paths' => 'hike.jpg',
+                    'via-claudia-augusta' => 'cycle.jpg',
+                    'seefeld-nearby' => 'seefeld.jpg',
+                ];
+                $postHero = '';
+                if (!empty($post['main_image'])) $postHero = mediaUrl($post['main_image']);
+                elseif (isset($postFallbackImg[$post['slug'] ?? ''])) $postHero = url('assets/img/guide/' . $postFallbackImg[$post['slug']]);
+                ?>
+                <?php if ($postHero): ?>
+                <img src="<?= e($postHero) ?>" alt="<?= e($postTitle) ?>" class="rounded w-100 mb-5" style="aspect-ratio:16/9;object-fit:cover;min-height:280px">
+                <?php else: ?>
                 <div class="img-placeholder rounded mb-5" style="aspect-ratio:16/9;min-height:280px">
-                    <span>фото маршрута</span>
+                    <span><?= e($postTitle) ?></span>
                 </div>
+                <?php endif; ?>
 
                 <div class="content-body">
                     <?php

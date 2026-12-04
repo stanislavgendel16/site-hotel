@@ -5,9 +5,9 @@
         <div class="row g-4">
             <div class="col-lg-4">
                 <div class="d-flex align-items-center gap-2 mb-3">
-                    <svg class="logo-mark" viewBox="0 0 64 32" width="48" height="24" aria-hidden="true">
-                        <path fill="currentColor" d="M2 28 L12 14 L16 19 L22 8 L27 16 L33 6 L39 15 L46 10 L54 18 L62 28 Z"/>
-                    </svg>
+                    <span class="brand-roundel" aria-hidden="true">
+                        <svg viewBox="0 0 64 40" width="34" height="22"><path fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" d="M4 32 L16 16 L22 23 L30 10 L37 20 L45 12 L52 22 L60 32"/></svg>
+                    </span>
                     <div>
                         <div class="brand-name text-white">TOPTIME</div>
                         <div class="brand-sub text-white-50">Holiday Apartments</div>
@@ -45,7 +45,7 @@
                 <ul class="list-unstyled footer-links">
                     <li><a href="<?= url('impressum.php') ?>">Impressum</a></li>
                     <li><a href="<?= url('privacy.php') ?>"><?= t(['ru'=>'Конфиденциальность','en'=>'Privacy','de'=>'Datenschutz']) ?></a></li>
-                    <li><a href="<?= url('rules.php') ?>"><?= t(['ru'=>'Правила дома','en'=>'House rules','de'=>'Hausordnung']) ?></a></li>
+                    <li><a href="<?= url('rules.php') ?>"><?= t(['ru'=>'Правила проживания','en'=>'House rules','de'=>'Hausordnung']) ?></a></li>
                 </ul>
             </div>
             

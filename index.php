@@ -581,7 +581,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 <div class="room-slider-wrap">
                     <div class="room-slider" id="guideSlider" data-no-inline-edit title="Посты правятся в Админка → Путеводитель">
                         <div class="room-slide guide-slide">
-                            <a href="<?= url('guide.php') ?>" class="guide-card" data-inline-image="guide-via-claudia">
+                            <a href="<?= url('guide-post.php?slug=via-claudia-augusta') ?>" class="guide-card" data-inline-image="guide-via-claudia">
                                 <img src="<?= e(url('assets/img/guide/cycle.jpg')) ?>" alt="Via Claudia Augusta" loading="lazy" draggable="false">
                                 <div class="guide-card-content">
                                     <h5 class="mb-1">Via Claudia Augusta</h5>
@@ -590,7 +590,7 @@ document.addEventListener('DOMContentLoaded', function () {
                             </a>
                         </div>
                         <div class="room-slide guide-slide">
-                            <a href="<?= url('guide.php') ?>" class="guide-card" data-inline-image="guide-ski">
+                            <a href="<?= url('guide-post.php?slug=skiing-nearby') ?>" class="guide-card" data-inline-image="guide-ski">
                                 <img src="<?= e(url('assets/img/guide/ski.jpg')) ?>" alt="<?= e(t(['ru'=>'Лыжи рядом','en'=>'Skiing nearby','de'=>'Ski in der Nähe'])) ?>" loading="lazy" draggable="false">
                                 <div class="guide-card-content">
                                     <h5 class="mb-1"><?= t(['ru'=>'Лыжи рядом','en'=>'Skiing nearby','de'=>'Ski in der Nähe']) ?></h5>
@@ -599,7 +599,7 @@ document.addEventListener('DOMContentLoaded', function () {
                             </a>
                         </div>
                         <div class="room-slide guide-slide">
-                            <a href="<?= url('guide.php') ?>" class="guide-card" data-inline-image="guide-trails">
+                            <a href="<?= url('guide-post.php?slug=hiking-paths') ?>" class="guide-card" data-inline-image="guide-trails">
                                 <img src="<?= e(url('assets/img/guide/hike.jpg')) ?>" alt="<?= e(t(['ru'=>'Тропы над Зеефельдом','en'=>'Trails above Seefeld','de'=>'Wege über Seefeld'])) ?>" loading="lazy" draggable="false">
                                 <div class="guide-card-content">
                                     <h5 class="mb-1"><?= t(['ru'=>'Тропы над Зеефельдом','en'=>'Trails above Seefeld','de'=>'Wege über Seefeld']) ?></h5>
@@ -608,7 +608,7 @@ document.addEventListener('DOMContentLoaded', function () {
                             </a>
                         </div>
                         <div class="room-slide guide-slide">
-                            <a href="<?= url('guide.php') ?>" class="guide-card" data-inline-image="guide-seefeld">
+                            <a href="<?= url('guide-post.php?slug=seefeld-nearby') ?>" class="guide-card" data-inline-image="guide-seefeld">
                                 <img src="<?= e(url('assets/img/guide/seefeld.jpg')) ?>" alt="<?= e(t(['ru'=>'Зеефельд рядом','en'=>'Seefeld nearby','de'=>'Seefeld in der Nähe'])) ?>" loading="lazy" draggable="false">
                                 <div class="guide-card-content">
                                     <h5 class="mb-1"><?= t(['ru'=>'Зеефельд рядом','en'=>'Seefeld nearby','de'=>'Seefeld in der Nähe']) ?></h5>

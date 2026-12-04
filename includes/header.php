@@ -101,6 +101,11 @@ $heroHeader = ($currentPage === 'home');
                         </a>
                     </li>
                     <?php endif; ?>
+                    <li class="nav-item">
+                        <a class="nav-link <?= $currentPage === 'impressum' ? 'active' : '' ?>" href="<?= url('impressum.php') ?>">
+                            Impressum
+                        </a>
+                    </li>
                     <li class="nav-item header-langs">
                         <a href="?lang=en" class="lang-link <?= $lang === 'en' ? 'active' : '' ?>">EN</a>
                         <a href="?lang=de" class="lang-link <?= $lang === 'de' ? 'active' : '' ?>">DE</a>

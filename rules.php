@@ -1,7 +1,7 @@
 <?php
 require_once __DIR__ . '/includes/config.php';
 $currentPage = 'rules';
-$pageTitle = t(['ru'=>'Правила дома','en'=>'House rules','de'=>'Hausordnung']) . ' · ' . getSetting('site_name', 'TOPTIME');
+$pageTitle = t(['ru'=>'Правила проживания','en'=>'House rules','de'=>'Hausordnung']) . ' · ' . getSetting('site_name', 'TOPTIME');
 $pageDescription = 'Hausordnung / House rules TOPTIME Holiday Apartments.';
 require_once __DIR__ . '/includes/header.php';
 ?>
@@ -12,10 +12,10 @@ require_once __DIR__ . '/includes/header.php';
                 <nav aria-label="breadcrumb" class="mb-4">
                     <ol class="breadcrumb">
                         <li class="breadcrumb-item"><a href="<?= e(url()) ?>"><?= e(t(['ru'=>'Главная','en'=>'Home','de'=>'Startseite'])) ?></a></li>
-                        <li class="breadcrumb-item active" aria-current="page"><?= e(t(['ru'=>'Правила дома','en'=>'House rules','de'=>'Hausordnung'])) ?></li>
+                        <li class="breadcrumb-item active" aria-current="page"><?= e(t(['ru'=>'Правила проживания','en'=>'House rules','de'=>'Hausordnung'])) ?></li>
                     </ol>
                 </nav>
-                <h1 class="section-title mb-4"><?= e(t(['ru'=>'Правила дома','en'=>'House rules','de'=>'Hausordnung'])) ?></h1>
+                <h1 class="section-title mb-4"><?= e(t(['ru'=>'Правила проживания','en'=>'House rules','de'=>'Hausordnung'])) ?></h1>
                 <div class="content-page">
                     <p class="text-muted small">Шаблон — адаптируйте под ваш объект. Текст можно править прямо на странице через визуальный редактор.</p>
                     <h2 class="h5 mt-4"><?= e(t(['ru'=>'Заезд и выезд','en'=>'Check-in & check-out','de'=>'Check-in & Check-out'])) ?></h2>

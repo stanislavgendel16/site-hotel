@@ -8,6 +8,7 @@ document.addEventListener('DOMContentLoaded', function () {
     var price = document.getElementById('flt-price');
     var sauna = document.getElementById('flt-sauna');
     var balcony = document.getElementById('flt-balcony');
+    var floors = Array.prototype.slice.call(bar.querySelectorAll('.flt-floor'));
     var reset = document.getElementById('flt-reset');
     var count = document.getElementById('flt-count');
     var empty = document.getElementById('flt-empty');
@@ -27,6 +28,7 @@ document.addEventListener('DOMContentLoaded', function () {
         var maxPrice = price ? +price.value : 0;
         var needSauna = !!(sauna && sauna.checked);
         var needBalcony = !!(balcony && balcony.checked);
+        var wantFloors = floors.filter(function (c) { return c.checked; }).map(function (c) { return c.value; });
         var shown = 0;
         cards.forEach(function (card) {
             var ok = true;
@@ -35,6 +37,7 @@ document.addEventListener('DOMContentLoaded', function () {
             if (maxPrice && (+card.getAttribute('data-price') || 0) > maxPrice) ok = false;
             if (needSauna && card.getAttribute('data-sauna') !== '1') ok = false;
             if (needBalcony && card.getAttribute('data-balcony') !== '1') ok = false;
+            if (wantFloors.length && wantFloors.indexOf(card.getAttribute('data-floor') || '0') === -1) ok = false;
             card.classList.toggle('d-none', !ok);
             if (ok) shown++;
         });
@@ -49,6 +52,7 @@ document.addEventListener('DOMContentLoaded', function () {
         if (price) price.value = '0';
         if (sauna) sauna.checked = false;
         if (balcony) balcony.checked = false;
+        floors.forEach(function (c) { c.checked = false; });
         apply();
     });
     apply();

@@ -199,3 +199,12 @@ if (session_status() === PHP_SESSION_NONE) {
 // Media helpers
 require_once __DIR__ . '/media.php';
 require_once __DIR__ . '/room_photos.php';
+
+// Guide category label: raw 'guide' value becomes a translatable "online guide".
+function guideCategoryLabel(?string $cat): string {
+    $c = trim((string)$cat);
+    if ($c === '' || mb_strtolower($c) === 'guide') {
+        return t(['ru'=>'Онлайн-гид','en'=>'Online guide','de'=>'Online-Guide']);
+    }
+    return $c;
+}
