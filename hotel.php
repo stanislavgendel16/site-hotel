@@ -92,11 +92,40 @@ require_once __DIR__ . '/includes/header.php';
     </div>
 </section>
 
+<?php if (getSetting('hotel_lobby_published', '1') === '1'): ?>
+<!-- Games hall (planned, toggle in Admin → Settings) -->
+<section class="section">
+    <div class="container">
+        <div class="row g-5 align-items-center">
+            <div class="col-lg-6">
+                <figure class="lobby-photo" data-inline-image="hotel-lobby">
+                    <img src="<?= e(url('assets/img/hotel/lobby-games.jpg')) ?>" alt="<?= e(t(['ru'=>'Проект игрового зала','en'=>'Games hall project','de'=>'Spielsaal-Projekt'])) ?>" loading="lazy">
+                </figure>
+            </div>
+            <div class="col-lg-6">
+                <p class="house-kicker" data-inline-key="lobby-kicker"><?= t(['ru'=>'Игровая','en'=>'Games room','de'=>'Spielraum']) ?></p>
+                <h2 class="lobby-title" data-inline-key="lobby-title"><?= t(['ru'=>'Зал на 150–170 м². Пока на бумаге.','en'=>'A 150–170 m² hall. On paper for now.','de'=>'Ein Saal mit 150–170 m². Vorerst auf dem Papier.']) ?></h2>
+                <p class="section-subtitle mb-4" data-inline-key="lobby-text">
+                    <?= t([
+                        'ru' => 'От настольных игр до экрана. Тот же зал можно накрыть для компании, учёбы или дня рождения.',
+                        'en' => 'From board games to the big screen. The same hall can be set for a company evening, a workshop or a birthday.',
+                        'de' => 'Von Brettspielen bis zur Leinwand. Derselbe Saal lässt sich für Firmenabende, Workshops oder Geburtstage eindecken.'
+                    ]) ?>
+                </p>
+                <a href="<?= url('contacts.php') ?>" class="lobby-link" data-inline-key="lobby-link">
+                    <?= t(['ru'=>'Спросить про зал','en'=>'Ask about the hall','de'=>'Nach dem Saal fragen']) ?>
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+<?php endif; ?>
+
 <!-- Floor plans -->
 <section class="section bg-sand" id="floors">
     <div class="container">
         <p class="house-kicker" data-inline-key="floors-kicker"><?= t(['ru'=>'Планы этажей','en'=>'Floor plans','de'=>'Etagenpläne']) ?></p>
-        <h2 class="section-title" data-inline-key="floors-title"><?= t(['ru'=>'Три этажа — один дом','en'=>'Three floors — one house','de'=>'Drei Etagen — ein Haus']) ?></h2>
+        <h2 class="section-title" data-inline-key="floors-title"><?= t(['ru'=>'Три этажа гостиницы','en'=>'Three hotel floors','de'=>'Drei Hoteletagen']) ?></h2>
         <p class="section-subtitle mb-4" data-inline-key="floors-sub">
             <?= t([
                 'ru' => 'В карточке каждого апартамента указан его этаж. Откройте схему, чтобы понять, где что находится.',
@@ -140,7 +169,7 @@ require_once __DIR__ . '/includes/header.php';
             </p>
             <div class="seasons-list" data-seasons-acc>
                 <div class="seasons-item">
-                    <button type="button" class="seasons-row" aria-expanded="true">
+                    <button type="button" class="seasons-row" aria-expanded="false">
                         <span class="seasons-num" aria-hidden="true">01</span>
                         <span><?= t(['ru'=>'Снежные походы','en'=>'Snow hikes','de'=>'Schneewanderungen']) ?></span>
                         <?= icon('chev-down', 'ms-auto') ?>
@@ -152,7 +181,7 @@ require_once __DIR__ . '/includes/header.php';
                 <div class="seasons-item">
                     <button type="button" class="seasons-row" aria-expanded="false">
                         <span class="seasons-num" aria-hidden="true">02</span>
-                        <span><?= t(['ru'=>'Трейл','en'=>'Trail','de'=>'Trail']) ?></span>
+                        <span><?= t(['ru'=>'Трейл Раннинг','en'=>'Trail Running','de'=>'Trailrunning']) ?></span>
                         <?= icon('chev-down', 'ms-auto') ?>
                     </button>
                     <div class="seasons-desc">

@@ -61,6 +61,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 }
                 $stmt->execute(['favicon_path', 'assets/uploads/' . $filename]);
                 $message = adminT('favicon_updated');
+            } elseif ($action === 'save_lobby') {
+                $stmt->execute(['hotel_lobby_published', isset($_POST['hotel_lobby_published']) ? '1' : '0']);
+                $message = 'Блок игрового зала обновлён';
             } elseif ($action === 'save_home_slider') {
                 $ids = array_values(array_filter(array_map('intval', (array)($_POST['home_slider_rooms'] ?? []))));
                 $stmt->execute(['home_slider_rooms', json_encode($ids)]);
@@ -174,6 +177,20 @@ function s($key, $default = '') {
                     <p class="text-muted">Нет связи с БД — список недоступен.</p>
                     <?php endif; ?>
                     <button type="submit" class="btn btn-dark">Сохранить слайдер</button>
+                </div>
+            </form>
+
+            <form method="post" class="card border-0 shadow-sm mb-4">
+                <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
+                <input type="hidden" name="action" value="save_lobby">
+                <div class="card-body">
+                    <h2 class="h5 mb-1">Игровой зал на странице «Отель»</h2>
+                    <p class="text-muted small mb-3">Зал на 150–170 м² пока существует только в проекте. Пока галка стоит — блок виден на сайте; снимите, чтобы скрыть до открытия живого зала.</p>
+                    <div class="form-check mb-3">
+                        <input class="form-check-input" type="checkbox" name="hotel_lobby_published" value="1" id="lobbyPub" <?= getSetting('hotel_lobby_published', '1') === '1' ? 'checked' : '' ?>>
+                        <label class="form-check-label" for="lobbyPub">Показывать блок игрового зала</label>
+                    </div>
+                    <button type="submit" class="btn btn-dark">Сохранить</button>
                 </div>
             </form>
 
