@@ -129,7 +129,7 @@ try {
         </form>
         <p class="text-muted small mt-3 mb-0">
             Будут созданы таблицы: users, settings, rooms, pages, posts, reviews, media<br>
-            и добавлены 10 апартаментов + 3 статьи путеводителя + админ admin / password
+            и добавлены 11 апартаментов + 3 статьи путеводителя + админ admin / password
         </p>
         <?php else: ?>
         <a href="/admin/" class="btn btn-success w-100">Перейти в админку</a>

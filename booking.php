@@ -1,5 +1,7 @@
 <?php
 require_once __DIR__ . '/includes/config.php';
+require_once __DIR__ . '/includes/page_status.php';
+requirePublishedPage('booking');
 
 $currentPage = 'booking';
 $pageTitle = t(['ru'=>'Бронирование','en'=>'Booking','de'=>'Buchung']) . ' · TOPTIME';
@@ -10,6 +12,24 @@ $pageDescription = t([
 ]);
 
 $smoobuCode = getSetting('smoobu_embed_code', '');
+
+// Prefill from homepage widget (inn/out/adults/children) with validation.
+function bookingDateParam($v): string {
+    $v = is_string($v) ? trim($v) : '';
+    if (!preg_match('/^\\d{4}-\\d{2}-\\d{2}$/', $v)) return '';
+    [$y, $m, $d] = array_map('intval', explode('-', $v));
+    return checkdate($m, $d, $y) ? $v : '';
+}
+$prefillInn = bookingDateParam($_GET['inn'] ?? $_GET['checkin'] ?? '');
+$prefillOut = bookingDateParam($_GET['out'] ?? $_GET['checkout'] ?? '');
+if ($prefillInn !== '' && $prefillOut !== '' && $prefillOut <= $prefillInn) $prefillOut = '';
+$prefillAdults = min(8, max(1, (int)($_GET['adults'] ?? $_GET['guests'] ?? 2)));
+$prefillChildren = min(4, max(0, (int)($_GET['children'] ?? 0)));
+$prefillApartment = preg_replace('/[^a-z0-9_-]/i', '', (string)($_GET['apartment'] ?? ''));
+$bookingRooms = [];
+try {
+    $bookingRooms = getDB()->query('SELECT * FROM rooms WHERE is_active = 1 ORDER BY sort_order, id')->fetchAll(PDO::FETCH_ASSOC) ?: [];
+} catch (Exception $e) { $bookingRooms = []; }
 
 require_once __DIR__ . '/includes/header.php';
 ?>
@@ -39,7 +59,7 @@ require_once __DIR__ . '/includes/header.php';
                     <div class="booking-card">
                         <div class="alert alert-light border mb-4">
                             <div class="d-flex align-items-start gap-3">
-                                <i class="bi bi-info-circle fs-4 text-oak"></i>
+                                <span class="text-oak" style="font-size:1.5rem"><?= icon('info') ?></span>
                                 <div>
                                     <strong><?= t(['ru'=>'Модуль бронирования Smoobu','en'=>'Smoobu Booking Module','de'=>'Smoobu Buchungsmodul']) ?></strong>
                                     <p class="mb-0 small text-muted">
@@ -53,31 +73,54 @@ require_once __DIR__ . '/includes/header.php';
                             </div>
                         </div>
 
+                        <?php if ($prefillInn && $prefillOut): ?>
+                        <div class="alert alert-success">
+                            <?= icon('calendar', 'me-1') ?>
+                            <?= t(['ru'=>'Вы выбрали:','en'=>'You selected:','de'=>'Sie haben gewählt:']) ?>
+                            <strong><?= e($prefillInn) ?> → <?= e($prefillOut) ?></strong>
+                            · <?= $prefillAdults ?> <?= e(adultWord($prefillAdults)) ?><?php if ($prefillChildren > 0): ?> · <?= $prefillChildren ?> <?= e(childWord($prefillChildren)) ?><?php endif; ?>
+                        </div>
+                        <?php endif; ?>
                         <form id="booking-stub" class="row g-3">
                             <div class="col-md-6">
                                 <label class="form-label"><?= t(['ru'=>'Заезд','en'=>'Check-in','de'=>'Anreise']) ?></label>
-                                <input type="date" class="form-control" name="checkin" required>
+                                <input type="date" class="form-control" name="checkin" required value="<?= e($prefillInn) ?>">
                             </div>
                             <div class="col-md-6">
                                 <label class="form-label"><?= t(['ru'=>'Выезд','en'=>'Check-out','de'=>'Abreise']) ?></label>
-                                <input type="date" class="form-control" name="checkout" required>
+                                <input type="date" class="form-control" name="checkout" required value="<?= e($prefillOut) ?>">
                             </div>
-                            <div class="col-md-6">
-                                <label class="form-label"><?= t(['ru'=>'Гости','en'=>'Guests','de'=>'Gäste']) ?></label>
-                                <select class="form-select" name="guests">
-                                    <?php for ($i = 1; $i <= 6; $i++): ?>
-                                    <option value="<?= $i ?>"><?= $i ?> <?= t(['ru'=>'гостей','en'=>'guests','de'=>'Gäste']) ?></option>
+                            <div class="col-md-4">
+                                <label class="form-label"><?= t(['ru'=>'Взрослые','en'=>'Adults','de'=>'Erwachsene']) ?></label>
+                                <select class="form-select" name="adults">
+                                    <?php for ($i = 1; $i <= 8; $i++): ?>
+                                    <option value="<?= $i ?>" <?= $i === $prefillAdults ? 'selected' : '' ?>><?= $i ?> <?= e(adultWord($i)) ?></option>
                                     <?php endfor; ?>
                                 </select>
                             </div>
-                            <div class="col-md-6">
+                            <div class="col-md-4">
+                                <label class="form-label"><?= t(['ru'=>'Дети','en'=>'Children','de'=>'Kinder']) ?></label>
+                                <select class="form-select" name="children">
+                                    <option value="0" <?= $prefillChildren === 0 ? 'selected' : '' ?>><?= e(noChildrenLabel()) ?></option>
+                                    <?php for ($i = 1; $i <= 4; $i++): ?>
+                                    <option value="<?= $i ?>" <?= $i === $prefillChildren ? 'selected' : '' ?>><?= $i ?> <?= e(childWord($i)) ?></option>
+                                    <?php endfor; ?>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
                                 <label class="form-label"><?= t(['ru'=>'Апартамент','en'=>'Apartment','de'=>'Apartment']) ?></label>
                                 <select class="form-select" name="apartment">
                                     <option value=""><?= t(['ru'=>'Любой доступный','en'=>'Any available','de'=>'Beliebig verfügbar']) ?></option>
-                                    <option value="alm">Alm</option>
-                                    <option value="gipfel">Gipfel</option>
-                                    <option value="wetterstein">Wetterstein (Sauna)</option>
-                                    <option value="deluxe">Deluxe Suite</option>
+                                    <?php if ($bookingRooms): ?>
+                                        <?php foreach ($bookingRooms as $br): ?>
+                                        <option value="<?= e($br['slug']) ?>" <?= $br['slug'] === $prefillApartment ? 'selected' : '' ?>><?= e(t(['ru' => $br['name_ru'], 'en' => $br['name_en'] ?? $br['name_ru']])) ?></option>
+                                        <?php endforeach; ?>
+                                    <?php else: ?>
+                                        <option value="alm" <?= $prefillApartment === 'alm' ? 'selected' : '' ?>>Alm</option>
+                                        <option value="gipfel" <?= $prefillApartment === 'gipfel' ? 'selected' : '' ?>>Gipfel</option>
+                                        <option value="wetterstein" <?= $prefillApartment === 'wetterstein' ? 'selected' : '' ?>>Wetterstein (Sauna)</option>
+                                        <option value="deluxe" <?= $prefillApartment === 'deluxe' ? 'selected' : '' ?>>Deluxe Suite</option>
+                                    <?php endif; ?>
                                 </select>
                             </div>
                             <div class="col-12">
@@ -94,7 +137,7 @@ require_once __DIR__ . '/includes/header.php';
                             </div>
                             <div class="col-12 mt-4">
                                 <button type="submit" class="btn btn-hero w-100 py-3">
-                                    <i class="bi bi-calendar-check me-2"></i>
+                                    <?= icon('calendar', 'me-2') ?>
                                     <?= t(['ru'=>'Проверить доступность','en'=>'Check availability','de'=>'Verfügbarkeit prüfen']) ?>
                                 </button>
                             </div>
@@ -117,17 +160,17 @@ require_once __DIR__ . '/includes/header.php';
 
                 <div class="row g-4 mt-5 text-center">
                     <div class="col-md-4">
-                        <i class="bi bi-shield-check fs-3 text-oak"></i>
+                        <span class="trust-icon text-oak"><?= icon('shield') ?></span>
                         <h6 class="mt-2"><?= t(['ru'=>'Безопасная оплата','en'=>'Secure payment','de'=>'Sichere Zahlung']) ?></h6>
                         <p class="small text-muted mb-0"><?= t(['ru'=>'Через Smoobu + Stripe / PayPal','en'=>'Via Smoobu + Stripe / PayPal','de'=>'Über Smoobu + Stripe / PayPal']) ?></p>
                     </div>
                     <div class="col-md-4">
-                        <i class="bi bi-phone fs-3 text-oak"></i>
+                        <span class="trust-icon text-oak"><?= icon('phone') ?></span>
                         <h6 class="mt-2"><?= t(['ru'=>'Мобильный ключ','en'=>'Mobile key','de'=>'Mobiler Schlüssel']) ?></h6>
                         <p class="small text-muted mb-0"><?= t(['ru'=>'Инструкции на телефон','en'=>'Instructions to your phone','de'=>'Anweisungen aufs Handy']) ?></p>
                     </div>
                     <div class="col-md-4">
-                        <i class="bi bi-chat-dots fs-3 text-oak"></i>
+                        <span class="trust-icon text-oak"><?= icon('chat') ?></span>
                         <h6 class="mt-2"><?= t(['ru'=>'Поддержка 24/7','en'=>'Support 24/7','de'=>'Support 24/7']) ?></h6>
                         <p class="small text-muted mb-0"><?= t(['ru'=>'Сообщения и помощь онлайн','en'=>'Messages and online help','de'=>'Nachrichten und Online-Hilfe']) ?></p>
                     </div>

@@ -19,7 +19,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             exit;
         } else {
             // Fallback for demo without DB
-            if ($username === 'admin' && $password === 'password') {
+            if (DEBUG && $username === 'admin' && $password === 'password') { // только разработка
                 $_SESSION['admin_logged_in'] = true;
                 $_SESSION['admin_user'] = 'admin';
                 header('Location: index.php');
@@ -29,7 +29,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     } catch (Exception $e) {
         // Demo mode without DB
-        if ($username === 'admin' && $password === 'password') {
+        if (DEBUG && $username === 'admin' && $password === 'password') { // только разработка
             $_SESSION['admin_logged_in'] = true;
             $_SESSION['admin_user'] = 'admin';
             header('Location: index.php');
