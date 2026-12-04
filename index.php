@@ -7,6 +7,7 @@ require_once __DIR__ . '/includes/hero_slider.php';
 $homepageSlug = (string)getSetting('homepage_slug', 'home');
 $homepageRoutes = [
     'apartments' => 'apartments.php',
+    'hotel' => 'hotel.php',
     'guide' => 'guide.php',
     'services' => 'services.php',
     'stay' => 'stay.php',
@@ -259,6 +260,9 @@ require_once __DIR__ . '/includes/header.php';
                                 <span><?= icon('area') ?> <?= (int)$room['area'] ?> м²</span>
                                 <span><?= icon('bed') ?> <?= $bedCount ?> <?= e(bedWord($bedCount)) ?></span>
                                 <span><?= icon('users') ?> <?= (int)$room['max_guests'] ?> <?= e(guestWord((int)$room['max_guests'])) ?></span>
+                                <?php if ((int)($room['floor'] ?? 0) > 0): ?>
+                                <span><?= icon('layers') ?> <?= e(floorLabel((int)$room['floor'])) ?></span>
+                                <?php endif; ?>
                             </div>
                             <div class="d-flex justify-content-between align-items-center">
                                 <div class="room-price">
@@ -513,8 +517,8 @@ document.addEventListener('DOMContentLoaded', function () {
 <section class="section bg-sand" id="the-house">
     <div class="container">
         <div class="mb-5">
-            <p class="house-kicker" data-inline-key="house-kicker"><?= t(['ru'=>'Дом','en'=>'The house','de'=>'Das Haus']) ?></p>
-            <h2 class="section-title" data-inline-key="house-title"><?= t(['ru'=>'Продуманная база в Альпах','en'=>'A thoughtful alpine base','de'=>'Eine durchdachte Basis in den Alpen']) ?></h2>
+            <p class="house-kicker" data-inline-key="house-kicker"><?= t(['ru'=>'Отель','en'=>'The hotel','de'=>'Das Hotel']) ?></p>
+            <h2 class="section-title" data-inline-key="house-title"><?= t(['ru'=>'Инновационный отель в Альпах','en'=>'An innovative hotel in the Alps','de'=>'Ein innovatives Hotel in den Alpen']) ?></h2>
             <p class="section-subtitle mb-0" data-inline-key="house-sub">
                 <?= t([
                     'ru' => 'Светлые апартаменты с полной кухней и гостиной, тёплое дерево в отделке — и общая игровая комната для вечеров после дня в горах.',
@@ -544,6 +548,12 @@ document.addEventListener('DOMContentLoaded', function () {
                 <img src="<?= e(url('assets/img/hotel/games.jpg')) ?>" alt="<?= t(['ru'=>'Игровая комната','en'=>'Games room','de'=>'Spielzimmer']) ?>" loading="lazy">
                 <figcaption data-inline-key="house-cap-5"><?= t(['ru'=>'Игровая комната','en'=>'Games room','de'=>'Spielzimmer']) ?></figcaption>
             </figure>
+        </div>
+        <div class="mt-4">
+            <a href="<?= url('hotel.php') ?>" class="btn btn-outline-dark" data-inline-key="house-more">
+                <?= t(['ru'=>'Подробнее об отеле','en'=>'More about the hotel','de'=>'Mehr über das Hotel']) ?>
+                <?= icon('arrow-right', 'ms-1') ?>
+            </a>
         </div>
     </div>
 </section>

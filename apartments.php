@@ -146,6 +146,9 @@ require_once __DIR__ . '/includes/header.php';
                                 <span><?= icon('bed') ?> <?= $beds ?></span>
                                 <span><?= icon('bath') ?> <?= (int)($room['bathrooms'] ?? 1) ?></span>
                                 <span><?= icon('users') ?> <?= (int)$room['max_guests'] ?></span>
+                                <?php if ((int)($room['floor'] ?? 0) > 0): ?>
+                                <span><?= icon('layers') ?> <?= e(floorLabel((int)$room['floor'])) ?></span>
+                                <?php endif; ?>
                             </div>
                             <?php if ($feats): ?>
                             <p class="room-features"><?= e(implode(' · ', $feats)) ?></p>

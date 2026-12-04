@@ -18,6 +18,7 @@ $systemContentSlugs = ['home_hero', 'about'];
 $builtInPages = [
     'home' => ['title' => 'Главная', 'file' => 'index.php'],
     'apartments' => ['title' => 'Апартаменты', 'file' => 'apartments.php'],
+    'hotel' => ['title' => 'Отель', 'file' => 'hotel.php'],
     'guide' => ['title' => 'Путеводитель', 'file' => 'guide.php'],
     'services' => ['title' => 'Услуги', 'file' => 'services.php'],
     'stay' => ['title' => 'Заезд', 'file' => 'stay.php'],

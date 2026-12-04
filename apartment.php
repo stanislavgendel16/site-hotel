@@ -44,6 +44,30 @@ if ($mainImage && !in_array($mainImage, $gallery, true)) {
     array_unshift($gallery, $mainImage);
 }
 
+// Similar apartments: manual admin selection first, automatic fallback
+// (same floor, then closest area and price).
+$similarRooms = [];
+try {
+    $manualIds = [];
+    if (!empty($room['similar_room_ids'])) {
+        $decodedSim = is_string($room['similar_room_ids']) ? json_decode($room['similar_room_ids'], true) : $room['similar_room_ids'];
+        if (is_array($decodedSim)) $manualIds = array_values(array_filter(array_map('intval', $decodedSim)));
+    }
+    if ($manualIds) {
+        $ph = implode(',', array_fill(0, count($manualIds), '?'));
+        $stSim = getDB()->prepare("SELECT * FROM rooms WHERE is_active = 1 AND id IN ($ph) AND id != ? ORDER BY FIELD(id, $ph)");
+        $stSim->execute(array_merge($manualIds, [(int)$room['id']], $manualIds));
+        $similarRooms = array_slice($stSim->fetchAll(), 0, 4);
+    }
+    if (!$similarRooms) {
+        $stSim = getDB()->prepare('SELECT * FROM rooms WHERE is_active = 1 AND id != ? ORDER BY (floor = ?) DESC, ABS(area - ?), ABS(price_from - ?) LIMIT 4');
+        $stSim->execute([(int)$room['id'], (int)($room['floor'] ?? 0), (float)$room['area'], (float)$room['price_from']]);
+        $similarRooms = $stSim->fetchAll();
+    }
+} catch (Exception $e) {
+    $similarRooms = [];
+}
+
 $currentPage = 'apartments';
 $inlinePageKey = 'apartment-' . $room['slug'];
 $pageTitle = e(t(['ru'=>$room['name_ru'],'en'=>$room['name_en'] ?? $room['name_ru']])) . ' · TOPTIME';
@@ -109,6 +133,10 @@ require_once __DIR__ . '/includes/header.php';
                     <li><?= icon('bed') ?> <?= (int)$room['bedrooms'] ?> <?= e(bedroomWord((int)$room['bedrooms'])) ?> · <?= $bedCount ?> <?= e(bedWord($bedCount)) ?></li>
                     <li><?= icon('bath') ?> <?= (int)($room['bathrooms'] ?? 1) ?> <?= e(bathroomWord((int)($room['bathrooms'] ?? 1))) ?></li>
                     <li><?= icon('users') ?> <?= (int)$room['max_guests'] ?> <?= e(guestWord((int)$room['max_guests'])) ?></li>
+                    <?php $floorNum = (int)($room['floor'] ?? 0); ?>
+                    <?php if ($floorNum >= 1 && $floorNum <= 3): ?>
+                    <li><?= icon('layers') ?> <a href="<?= url('hotel.php?floor=' . $floorNum . '#floors') ?>"><?= e(floorLabel($floorNum)) ?> · <?= e(t(['ru'=>'схема','en'=>'plan','de'=>'Plan'])) ?></a></li>
+                    <?php endif; ?>
                     <?php if (!empty($room['has_sauna'])): ?>
                     <li><span class="badge bg-dark">Sauna</span></li>
                     <?php endif; ?>
@@ -146,6 +174,46 @@ require_once __DIR__ . '/includes/header.php';
                 <div class="text-muted" data-no-inline-edit>
                     <?= nl2br(e($room['full_desc_ru'])) ?>
                 </div>
+            </div>
+        </div>
+        <?php endif; ?>
+
+        <?php if ($similarRooms): ?>
+        <div class="mt-5" data-no-inline-edit>
+            <div class="d-flex justify-content-between align-items-end mb-4">
+                <h2 class="h4 mb-0"><?= t(['ru'=>'Похожие апартаменты','en'=>'Similar apartments','de'=>'Ähnliche Apartments']) ?></h2>
+                <a href="<?= url('apartments.php') ?>" class="text-nowrap ms-3"><?= t(['ru'=>'Все апартаменты','en'=>'All apartments','de'=>'Alle Apartments']) ?> <?= icon('arrow-right', 'ms-1') ?></a>
+            </div>
+            <div class="row g-4">
+                <?php foreach ($similarRooms as $sr): ?>
+                <div class="col-md-6 col-lg-3">
+                    <a href="<?= url('apartment.php?slug=' . urlencode($sr['slug'])) ?>" class="text-decoration-none text-dark">
+                        <div class="room-card">
+                            <div class="room-card-img img-placeholder">
+                                <?php $srImg = roomMainImageUrl($sr); ?>
+                                <?php if ($srImg): ?>
+                                <img src="<?= e($srImg) ?>" alt="<?= e($sr['name_ru']) ?>" class="w-100 h-100" style="object-fit:cover" loading="lazy">
+                                <?php else: ?>
+                                <span><?= e(t(['ru'=>$sr['name_ru'],'en'=>$sr['name_en'] ?? $sr['name_ru']])) ?></span>
+                                <?php endif; ?>
+                            </div>
+                            <div class="room-card-body">
+                                <h3 class="room-card-title fs-5"><?= e(t(['ru'=>$sr['name_ru'],'en'=>$sr['name_en'] ?? $sr['name_ru']])) ?></h3>
+                                <?php $srBeds = (int)($sr['beds'] ?? $sr['max_guests']); ?>
+                                <div class="room-meta small mb-3">
+                                    <span><?= icon('area') ?> <?= (int)$sr['area'] ?> м²</span>
+                                    <span><?= icon('bed') ?> <?= $srBeds ?></span>
+                                    <span><?= icon('users') ?> <?= (int)$sr['max_guests'] ?></span>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div class="room-price">от €<?= number_format((float)$sr['price_from'], 0) ?></div>
+                                    <span class="btn btn-outline-dark btn-sm"><?= t(['ru'=>'Подробнее','en'=>'Details','de'=>'Details']) ?> <?= icon('arrow-right', 'ms-1') ?></span>
+                                </div>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+                <?php endforeach; ?>
             </div>
         </div>
         <?php endif; ?>

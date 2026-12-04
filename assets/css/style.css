@@ -1385,3 +1385,38 @@ a.guide-card{display:block;text-decoration:none}
 .room-card,.guide-card,.house-item,.steps-photo,.steps-panel,.apt-main{border-radius:12px}
 .apt-thumb{border-radius:8px}
 /* ---- end v2.5.5 ---- */
+
+/* ============ v2.6: hotel page, floors, seasons, map, floor markers ============ */
+.floor-tabs{display:flex;gap:.6rem;margin-bottom:1.25rem;flex-wrap:wrap}
+.floor-tabs button{border:1px solid var(--color-line);background:#fff;color:var(--color-ink);border-radius:20px;padding:.5rem 1.3rem;font-size:.88rem;letter-spacing:.04em;cursor:pointer;transition:all .2s}
+.floor-tabs button:hover{border-color:var(--color-oak);color:var(--color-oak)}
+.floor-tabs button.active{background:var(--color-ink);border-color:var(--color-ink);color:#fff}
+.floor-view{background:#fff;border:1px solid var(--color-line);border-radius:12px;overflow:hidden}
+.floor-view img{display:block;width:100%;height:auto;cursor:zoom-in}
+.floor-foot{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;margin-top:.9rem}
+.floor-hint{color:var(--color-muted);font-size:.88rem}
+.floor-pdf{color:var(--color-ink);font-size:.88rem;text-decoration:none;border-bottom:1px solid var(--color-ink);padding-bottom:.15rem}
+.floor-pdf:hover{color:var(--color-oak);border-color:var(--color-oak)}
+.seasons-section{background:var(--color-forest);color:#f4efe6;overflow:hidden}
+.seasons-photo{position:relative;min-height:420px}
+.seasons-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.seasons-cap{position:absolute;left:1.5rem;bottom:1.25rem;color:#fff;font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;text-shadow:0 1px 8px rgba(0,0,0,.6)}
+.seasons-body{padding:clamp(2.5rem,5vw,4.5rem)}
+.seasons-eyebrow{display:flex;align-items:center;gap:.6rem;letter-spacing:.18em;text-transform:uppercase;font-size:.75rem;color:var(--color-oak-light);margin:0 0 1.5rem}
+.seasons-eyebrow::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--color-oak-light)}
+.seasons-title{font-family:var(--font-display);font-weight:500;font-size:clamp(2.2rem,4.5vw,3.4rem);line-height:1.08;margin:0 0 1.25rem;color:#fff}
+.seasons-title em{font-style:italic;color:var(--color-oak-light)}
+.seasons-text{color:rgba(244,239,230,.75);line-height:1.65;max-width:30rem;margin:0 0 2rem}
+.seasons-list{border-top:1px solid rgba(244,239,230,.2);margin-bottom:2rem}
+.seasons-row{display:flex;align-items:center;gap:1rem;padding:1rem .25rem;border-bottom:1px solid rgba(244,239,230,.2);color:#f4efe6;text-decoration:none;transition:padding-left .25s,color .25s}
+.seasons-row:hover{color:#fff;padding-left:.6rem}
+.seasons-num{font-size:.8rem;color:rgba(244,239,230,.5)}
+.seasons-row .icon{color:var(--color-oak-light)}
+.seasons-link{display:inline-flex;align-items:center;gap:.5rem;color:#fff;text-transform:uppercase;letter-spacing:.14em;font-size:.82rem;text-decoration:none;border-bottom:1px solid #fff;padding-bottom:.4rem}
+.seasons-link:hover{color:var(--color-oak-light);border-color:var(--color-oak-light)}
+@media (max-width:991px){.seasons-photo{min-height:300px}}
+.map-frame{border:1px solid var(--color-line);border-radius:12px;overflow:hidden;height:100%;min-height:380px;background:var(--color-sand)}
+.map-frame iframe{display:block;width:100%;height:100%;min-height:380px;border:0;filter:grayscale(.35) sepia(.22)}
+.room-meta a{color:inherit}
+.room-meta a:hover{color:var(--color-oak)}
+/* ---- end v2.6 ---- */

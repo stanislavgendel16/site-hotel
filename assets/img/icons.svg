@@ -1,5 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
   <!-- TOPTIME strict monochrome line icons · 24×24 · stroke inherits currentColor -->
+  <symbol id="i-layers" viewBox="0 0 24 24">
+    <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+    <path d="M2 17l10 5 10-5"/>
+    <path d="M2 12l10 5 10-5"/>
+  </symbol>
   <symbol id="i-pin" viewBox="0 0 24 24">
     <path d="M12 21s-7-5.6-7-11a7 7 0 1 1 14 0c0 5.4-7 11-7 11z"/>
     <circle cx="12" cy="10" r="2.6"/>

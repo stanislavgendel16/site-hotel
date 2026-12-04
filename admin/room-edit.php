@@ -17,7 +17,7 @@ $room = [
     'short_desc_ru' => '', 'short_desc_en' => '', 'full_desc_ru' => '', 'full_desc_en' => '',
     'area' => 45, 'bedrooms' => 1, 'bathrooms' => 1, 'beds' => 2, 'max_guests' => 2, 'floor' => 0,
     'has_sauna' => 0, 'has_balcony' => 0, 'price_from' => 100, 'sort_order' => 0,
-    'is_active' => 1, 'is_featured' => 0, 'amenities' => '[]', 'main_image' => '', 'gallery' => '[]'
+    'is_active' => 1, 'is_featured' => 0, 'amenities' => '[]', 'main_image' => '', 'gallery' => '[]', 'similar_room_ids' => ''
 ];
 $message = '';
 $error = '';
@@ -69,6 +69,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $amenityList = $_POST['amenities'] ?? [];
         if (!is_array($amenityList)) $amenityList = [];
         $data['amenities'] = json_encode(array_values($amenityList), JSON_UNESCAPED_UNICODE);
+        $simIds = $_POST['similar_ids'] ?? [];
+        if (!is_array($simIds)) $simIds = [];
+        $simIds = array_values(array_unique(array_filter(array_map('intval', $simIds), function ($v) use ($id) { return $v > 0 && $v !== $id; })));
+        $data['similar_room_ids'] = $simIds ? json_encode(array_slice($simIds, 0, 4)) : '';
 
         // Remove main photo if requested.
         if (isset($_POST['remove_main_image'])) {
@@ -114,27 +118,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 if ($id > 0) {
                     $sql = 'UPDATE rooms SET slug=?, name_ru=?, name_en=?, name_de=?, short_desc_ru=?, short_desc_en=?, full_desc_ru=?, full_desc_en=?,
                             area=?, bedrooms=?, bathrooms=?, beds=?, max_guests=?, floor=?, has_sauna=?, has_balcony=?,
-                            amenities=?, price_from=?, sort_order=?, is_active=?, is_featured=?, main_image=?, gallery=? WHERE id=?';
+                            amenities=?, price_from=?, sort_order=?, is_active=?, is_featured=?, main_image=?, gallery=?, similar_room_ids=? WHERE id=?';
                     $stmt = $pdo->prepare($sql);
                     $stmt->execute([
                         $data['slug'], $data['name_ru'], $data['name_en'], $data['name_de'],
                         $data['short_desc_ru'], $data['short_desc_en'], $data['full_desc_ru'], $data['full_desc_en'],
                         $data['area'], $data['bedrooms'], $data['bathrooms'], $data['beds'], $data['max_guests'], $data['floor'],
                         $data['has_sauna'], $data['has_balcony'], $data['amenities'], $data['price_from'],
-                        $data['sort_order'], $data['is_active'], $data['is_featured'], $data['main_image'], $data['gallery'], $id
+                        $data['sort_order'], $data['is_active'], $data['is_featured'], $data['main_image'], $data['gallery'], $data['similar_room_ids'], $id
                     ]);
                     $message = 'Апартамент сохранён';
                 } else {
                     $sql = 'INSERT INTO rooms (slug, name_ru, name_en, name_de, short_desc_ru, short_desc_en, full_desc_ru, full_desc_en, area, bedrooms, bathrooms, beds,
-                            max_guests, floor, has_sauna, has_balcony, amenities, price_from, sort_order, is_active, is_featured, main_image, gallery)
-                            VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)';
+                            max_guests, floor, has_sauna, has_balcony, amenities, price_from, sort_order, is_active, is_featured, main_image, gallery, similar_room_ids)
+                            VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)';
                     $stmt = $pdo->prepare($sql);
                     $stmt->execute([
                         $data['slug'], $data['name_ru'], $data['name_en'], $data['name_de'],
                         $data['short_desc_ru'], $data['short_desc_en'], $data['full_desc_ru'], $data['full_desc_en'],
                         $data['area'], $data['bedrooms'], $data['bathrooms'], $data['beds'], $data['max_guests'], $data['floor'],
                         $data['has_sauna'], $data['has_balcony'], $data['amenities'], $data['price_from'],
-                        $data['sort_order'], $data['is_active'], $data['is_featured'], $data['main_image'], $data['gallery']
+                        $data['sort_order'], $data['is_active'], $data['is_featured'], $data['main_image'], $data['gallery'], $data['similar_room_ids']
                     ]);
                     $id = (int)$pdo->lastInsertId();
                     $message = 'Апартамент создан. Можно добавить фото в галерею.';
@@ -153,6 +157,13 @@ if (!empty($room['amenities'])) {
     $currentAmenities = is_array($decoded) ? $decoded : [];
 }
 $gallery = getGallery((string)($room['gallery'] ?? '[]'));
+$allRooms = [];
+try { $allRooms = getDB()->query('SELECT id, name_ru, slug FROM rooms ORDER BY sort_order, name_ru')->fetchAll(); } catch (Exception $e) {}
+$currentSimilar = [];
+if (!empty($room['similar_room_ids'])) {
+    $dSim = is_string($room['similar_room_ids']) ? json_decode($room['similar_room_ids'], true) : $room['similar_room_ids'];
+    if (is_array($dSim)) $currentSimilar = array_map('intval', $dSim);
+}
 $allAmenities = [
     'kitchen' => 'Кухня',
     'wifi' => 'Wi-Fi',
@@ -311,6 +322,19 @@ $pageH1 = $id > 0 ? 'Редактировать апартамент' : 'Нов�
                             <div class="form-check form-check-inline"><input class="form-check-input" type="checkbox" name="has_balcony" id="has_balcony" <?= !empty($room['has_balcony']) ? 'checked' : '' ?>><label class="form-check-label" for="has_balcony">Балкон</label></div>
                             <div class="form-check form-check-inline"><input class="form-check-input" type="checkbox" name="is_active" id="is_active" <?= !empty($room['is_active']) ? 'checked' : '' ?>><label class="form-check-label" for="is_active">Показывать на сайте</label></div>
                             <div class="form-check form-check-inline"><input class="form-check-input" type="checkbox" name="is_featured" id="is_featured" <?= !empty($room['is_featured']) ? 'checked' : '' ?>><label class="form-check-label" for="is_featured">На главной (избранный)</label></div>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label d-block">Похожие апартаменты (вручную)</label>
+                            <p class="text-muted small mb-2">Отметьте до 4 — они покажутся внизу страницы номера. Если ничего не отмечено, похожие подберутся автоматически: тот же этаж, близкие площадь и цена.</p>
+                            <div class="d-flex flex-wrap gap-3">
+                                <?php foreach ($allRooms as $ar): ?>
+                                <?php if ((int)$ar['id'] === (int)$id) continue; ?>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="similar_ids[]" value="<?= (int)$ar['id'] ?>" id="sim_<?= (int)$ar['id'] ?>" <?= in_array((int)$ar['id'], $currentSimilar, true) ? 'checked' : '' ?>>
+                                    <label class="form-check-label" for="sim_<?= (int)$ar['id'] ?>"><?= e($ar['name_ru']) ?></label>
+                                </div>
+                                <?php endforeach; ?>
+                            </div>
                         </div>
                     </div>
 

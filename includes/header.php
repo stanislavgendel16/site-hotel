@@ -66,18 +66,13 @@ $heroHeader = ($currentPage === 'home');
                         </a>
                     </li>
                     <?php endif; ?>
-                    <?php if (pageIsPublished('guide')): ?>
+                    <?php if (pageIsPublished('hotel')): ?>
                     <li class="nav-item">
-                        <a class="nav-link <?= $currentPage === 'guide' ? 'active' : '' ?>" href="<?= url('guide.php') ?>">
-                            <?= t(['ru'=>'Путеводитель','en'=>'Guide','de'=>'Reiseführer']) ?>
+                        <a class="nav-link <?= $currentPage === 'hotel' ? 'active' : '' ?>" href="<?= url('hotel.php') ?>">
+                            <?= t(['ru'=>'Отель','en'=>'Hotel','de'=>'Hotel']) ?>
                         </a>
                     </li>
                     <?php endif; ?>
-                    <li class="nav-item">
-                        <a class="nav-link" href="<?= url('/#the-house') ?>">
-                            <?= t(['ru'=>'Дом','en'=>'The house','de'=>'Das Haus']) ?>
-                        </a>
-                    </li>
                     <?php if (pageIsPublished('services')): ?>
                     <li class="nav-item">
                         <a class="nav-link <?= $currentPage === 'services' ? 'active' : '' ?>" href="<?= url('services.php') ?>">
@@ -89,6 +84,13 @@ $heroHeader = ($currentPage === 'home');
                     <li class="nav-item">
                         <a class="nav-link <?= $currentPage === 'stay' ? 'active' : '' ?>" href="<?= url('stay.php') ?>">
                             <?= t(['ru'=>'Заезд','en'=>'Your stay','de'=>'Anreise']) ?>
+                        </a>
+                    </li>
+                    <?php endif; ?>
+                    <?php if (pageIsPublished('guide')): ?>
+                    <li class="nav-item">
+                        <a class="nav-link <?= $currentPage === 'guide' ? 'active' : '' ?>" href="<?= url('guide.php') ?>">
+                            <?= t(['ru'=>'Путеводитель','en'=>'Guide','de'=>'Reiseführer']) ?>
                         </a>
                     </li>
                     <?php endif; ?>

@@ -1,0 +1,210 @@
+<?php
+require_once __DIR__ . '/includes/config.php';
+require_once __DIR__ . '/includes/page_status.php';
+requirePublishedPage('hotel');
+$currentPage = 'hotel';
+$pageTitle = t(['ru'=>'Отель','en'=>'The hotel','de'=>'Das Hotel']) . ' · TOPTIME';
+$pageDescription = t([
+    'ru' => 'TOPTIME — инновационный отель в Альпах: самозаселение 24/7, 11 апартаментов, планы этажей.',
+    'en' => 'TOPTIME — an innovative hotel in the Alps: 24/7 self check-in, 11 apartments, floor plans.',
+    'de' => 'TOPTIME — ein innovatives Hotel in den Alpen: Self-Check-in 24/7, 11 Apartments, Etagenpläne.'
+]);
+$useLightbox = true;
+$activeFloor = (int)($_GET['floor'] ?? 1);
+if ($activeFloor < 1 || $activeFloor > 3) $activeFloor = 1;
+$floorLabels = [
+    1 => t(['ru'=>'1 этаж','en'=>'Floor 1','de'=>'1. Etage']),
+    2 => t(['ru'=>'2 этаж','en'=>'Floor 2','de'=>'2. Etage']),
+    3 => t(['ru'=>'3 этаж','en'=>'Floor 3','de'=>'3. Etage']),
+];
+require_once __DIR__ . '/includes/header.php';
+?>
+
+<!-- Hotel concept -->
+<section class="section">
+    <div class="container">
+        <p class="house-kicker" data-inline-key="hotel-kicker"><?= t(['ru'=>'Отель','en'=>'The hotel','de'=>'Das Hotel']) ?></p>
+        <h1 class="section-title" data-inline-key="hotel-title"><?= t(['ru'=>'Инновационный отель в Альпах','en'=>'An innovative hotel in the Alps','de'=>'Ein innovatives Hotel in den Alpen']) ?></h1>
+        <div class="row g-4 mb-5">
+            <div class="col-lg-6">
+                <p class="section-subtitle mb-0" data-inline-key="hotel-lead">
+                    <?= t([
+                        'ru' => 'TOPTIME — это дом в Райте у Зеефельда, где всё устроено без стоек и звонков: бронируете онлайн, получаете ключи на телефон и живёте как дома — с кухней, гостиной и тишиной альпийской деревни за окном.',
+                        'en' => 'TOPTIME is a house in Reith bei Seefeld with no desks and no phone calls: book online, get your keys on your phone and live like at home — with a kitchen, a living room and the quiet of an alpine village outside the window.',
+                        'de' => 'TOPTIME ist ein Haus in Reith bei Seefeld ohne Schalter und Anrufe: online buchen, Schlüssel aufs Telefon bekommen und wohnen wie zu Hause — mit Küche, Wohnzimmer und der Stille eines Alpendorfs vor dem Fenster.'
+                    ]) ?>
+                </p>
+            </div>
+            <div class="col-lg-6">
+                <p class="section-subtitle mb-0" data-inline-key="hotel-lead-2">
+                    <?= t([
+                        'ru' => 'Одиннадцать апартаментов на трёх этажах — от уютных для двоих до люкса с сауной. Общая игровая комната, стиральная машина и всё, о чём обычно приходится просить, уже внутри.',
+                        'en' => 'Eleven apartments across three floors — from cosy ones for two to a suite with sauna. A shared games room, a washing machine and everything you would normally have to ask for are already included.',
+                        'de' => 'Elf Apartments auf drei Etagen — vom gemütlichen Apartment für zwei bis zur Suite mit Sauna. Gemeinsamer Spielraum, Waschmaschine und alles, worum man sonst bitten muss, ist schon dabei.'
+                    ]) ?>
+                </p>
+            </div>
+        </div>
+        <div class="key-grid mb-5">
+            <div class="key-cell key-adv">
+                <div class="key-adv-icon"><?= icon('key') ?></div>
+                <h3 class="key-adv-title" data-inline-key="hotel-f1-title"><?= t(['ru'=>'Самозаселение 24/7','en'=>'Self check-in 24/7','de'=>'Self-Check-in 24/7']) ?></h3>
+                <p class="key-adv-text" data-inline-key="hotel-f1-text"><?= t(['ru'=>'Ключи и инструкции приходят на телефон — приезжайте хоть ночью.','en'=>'Keys and instructions arrive on your phone — arrive any time, even at night.','de'=>'Schlüssel und Anleitungen kommen aufs Telefon — anreisen, wann immer, auch nachts.']) ?></p>
+            </div>
+            <div class="key-cell key-adv">
+                <div class="key-adv-icon"><?= icon('coffee') ?></div>
+                <h3 class="key-adv-title" data-inline-key="hotel-f2-title"><?= t(['ru'=>'Как дома','en'=>'Like home','de'=>'Wie zu Hause']) ?></h3>
+                <p class="key-adv-text" data-inline-key="hotel-f2-text"><?= t(['ru'=>'Полная кухня, кофемашина, посудомойка и стиральная машина.','en'=>'Full kitchen, coffee machine, dishwasher and washing machine.','de'=>'Volle Küche, Kaffeemaschine, Geschirrspüler und Waschmaschine.']) ?></p>
+            </div>
+            <div class="key-cell key-adv">
+                <div class="key-adv-icon"><?= icon('mountain') ?></div>
+                <h3 class="key-adv-title" data-inline-key="hotel-f3-title"><?= t(['ru'=>'Горы рядом','en'=>'Mountains nearby','de'=>'Berge in der Nähe']) ?></h3>
+                <p class="key-adv-text" data-inline-key="hotel-f3-text"><?= t(['ru'=>'Трассы Зеефельда, тропы и Via Claudia Augusta — от порога.','en'=>'Seefeld slopes, trails and Via Claudia Augusta — from the doorstep.','de'=>'Seefelder Pisten, Wege und Via Claudia Augusta — ab der Haustür.']) ?></p>
+            </div>
+            <div class="key-cell key-adv">
+                <div class="key-adv-icon"><?= icon('wifi') ?></div>
+                <h3 class="key-adv-title" data-inline-key="hotel-f4-title"><?= t(['ru'=>'Всё продумано','en'=>'Thought through','de'=>'Durchdacht']) ?></h3>
+                <p class="key-adv-text" data-inline-key="hotel-f4-text"><?= t(['ru'=>'Быстрый Wi-Fi, игровая комната и мелочи, о которых позаботились заранее.','en'=>'Fast Wi-Fi, a games room and details taken care of in advance.','de'=>'Schnelles WLAN, Spielraum und Details, an die im Voraus gedacht wurde.']) ?></p>
+            </div>
+        </div>
+        <div class="house-grid">
+            <figure class="house-item house-main" data-inline-image="hotel-exterior">
+                <img src="<?= e(url('assets/img/hotel/exterior.jpg')) ?>" alt="<?= t(['ru'=>'Дом в Райте у Зеефельда','en'=>'The house in Reith','de'=>'Das Haus in Reith']) ?>" loading="lazy">
+                <figcaption data-inline-key="hotel-cap-1"><?= t(['ru'=>'Дом в Райте у Зеефельда','en'=>'The house in Reith','de'=>'Das Haus in Reith']) ?></figcaption>
+            </figure>
+            <figure class="house-item" data-inline-image="hotel-living">
+                <img src="<?= e(url('assets/img/hotel/living.jpg')) ?>" alt="<?= t(['ru'=>'Гостиная','en'=>'Living room','de'=>'Wohnzimmer']) ?>" loading="lazy">
+                <figcaption data-inline-key="hotel-cap-2"><?= t(['ru'=>'Гостиная','en'=>'Living room','de'=>'Wohnzimmer']) ?></figcaption>
+            </figure>
+            <figure class="house-item" data-inline-image="hotel-kitchen">
+                <img src="<?= e(url('assets/img/hotel/kitchen.jpg')) ?>" alt="<?= t(['ru'=>'Кухня в каждом апартаменте','en'=>'Kitchen in every apartment','de'=>'Küche in jedem Apartment']) ?>" loading="lazy">
+                <figcaption data-inline-key="hotel-cap-3"><?= t(['ru'=>'Кухня в каждом апартаменте','en'=>'Kitchen in every apartment','de'=>'Küche in jedem Apartment']) ?></figcaption>
+            </figure>
+            <figure class="house-item" data-inline-image="hotel-stair">
+                <img src="<?= e(url('assets/img/hotel/stair.jpg')) ?>" alt="<?= t(['ru'=>'Лестница','en'=>'Staircase','de'=>'Treppe']) ?>" loading="lazy">
+                <figcaption data-inline-key="hotel-cap-4"><?= t(['ru'=>'Лестница','en'=>'Staircase','de'=>'Treppe']) ?></figcaption>
+            </figure>
+            <figure class="house-item" data-inline-image="hotel-games">
+                <img src="<?= e(url('assets/img/hotel/games.jpg')) ?>" alt="<?= t(['ru'=>'Игровая комната','en'=>'Games room','de'=>'Spielzimmer']) ?>" loading="lazy">
+                <figcaption data-inline-key="hotel-cap-5"><?= t(['ru'=>'Игровая комната','en'=>'Games room','de'=>'Spielzimmer']) ?></figcaption>
+            </figure>
+        </div>
+    </div>
+</section>
+
+<!-- Floor plans -->
+<section class="section bg-sand" id="floors">
+    <div class="container">
+        <p class="house-kicker" data-inline-key="floors-kicker"><?= t(['ru'=>'Планы этажей','en'=>'Floor plans','de'=>'Etagenpläne']) ?></p>
+        <h2 class="section-title" data-inline-key="floors-title"><?= t(['ru'=>'Три этажа — один дом','en'=>'Three floors — one house','de'=>'Drei Etagen — ein Haus']) ?></h2>
+        <p class="section-subtitle mb-4" data-inline-key="floors-sub">
+            <?= t([
+                'ru' => 'В карточке каждого апартамента указан его этаж. Откройте схему, чтобы понять, где что находится.',
+                'en' => 'Every apartment card shows its floor. Open the plan to see where everything is.',
+                'de' => 'Jede Apartment-Karte zeigt die Etage. Öffnen Sie den Plan, um zu sehen, wo sich alles befindet.'
+            ]) ?>
+        </p>
+        <div class="floor-tabs" role="tablist" data-no-inline-edit>
+            <?php foreach ([1, 2, 3] as $f): ?>
+            <button type="button" role="tab" data-floor="<?= $f ?>" class="<?= $f === $activeFloor ? 'active' : '' ?>" aria-selected="<?= $f === $activeFloor ? 'true' : 'false' ?>"><?= e($floorLabels[$f]) ?></button>
+            <?php endforeach; ?>
+        </div>
+        <div class="floor-view" data-no-inline-edit>
+            <a href="<?= e(url('assets/img/hotel/floors/floor-' . $activeFloor . '.png')) ?>" class="glightbox" data-gallery="floors" data-floor-link aria-label="<?= e(t(['ru'=>'Увеличить схему','en'=>'Enlarge the plan','de'=>'Plan vergrößern'])) ?>">
+                <img src="<?= e(url('assets/img/hotel/floors/floor-' . $activeFloor . '.png')) ?>" alt="<?= e($floorLabels[$activeFloor]) ?>" data-floor-img>
+            </a>
+        </div>
+        <div class="floor-foot" data-no-inline-edit>
+            <span class="floor-hint"><?= icon('info', 'me-1') ?><?= t(['ru'=>'Нажмите на схему, чтобы увеличить','en'=>'Click the plan to enlarge','de'=>'Für Details auf den Plan klicken']) ?></span>
+            <a data-floor-pdf href="<?= e(url('assets/img/hotel/floors/floor-' . $activeFloor . '.pdf')) ?>" download class="floor-pdf"><?= icon('arrow-down', 'me-1') ?><?= t(['ru'=>'Скачать схему (PDF)','en'=>'Download plan (PDF)','de'=>'Plan laden (PDF)']) ?></a>
+        </div>
+    </div>
+</section>
+
+<!-- Seasons: nature around -->
+<section class="seasons-section" data-no-inline-edit>
+    <div class="row g-0">
+        <div class="col-lg-6 seasons-photo">
+            <img src="<?= e(url('assets/img/guide/hike.jpg')) ?>" alt="<?= e(t(['ru'=>'Тропа над Зеефельдом','en'=>'Trail above Seefeld','de'=>'Weg über Seefeld'])) ?>" loading="lazy">
+            <span class="seasons-cap"><?= t(['ru'=>'Плато Зеефельд · 1 200 м','en'=>'The Seefeld Plateau · 1,200 m','de'=>'Das Seefelder Plateau · 1.200 m']) ?></span>
+        </div>
+        <div class="col-lg-6 seasons-body">
+            <p class="seasons-eyebrow" data-inline-key="seasons-eyebrow"><?= t(['ru'=>'База на каждый сезон','en'=>'A base for every season','de'=>'Basis für jede Saison']) ?></p>
+            <h2 class="seasons-title" data-inline-key="seasons-title"><?= t(['ru'=>'Снаружи — <em>весь смысл.</em>','en'=>'Out there <em>is the whole point.</em>','de'=>'Draußen liegt <em>der ganze Sinn.</em>']) ?></h2>
+            <p class="seasons-text" data-inline-key="seasons-text">
+                <?= t([
+                    'ru' => 'Шестьсот километров трасс зимой. Высокие тропы, веломаршруты и старая римская дорога, когда сходит снег. Райт — тихий Тироль в лёгкой доступности.',
+                    'en' => 'Six hundred kilometres of ski trails in winter. High paths, cycling routes and the old Roman road when the snow melts. Reith puts a quieter Tirol within easy reach.',
+                    'de' => 'Sechshundert Kilometer Pisten im Winter. Höhenwege, Radrouten und die alte Römerstraße, wenn der Schnee schmilzt. Reith bringt das ruhige Tirol in leichte Reichweite.'
+                ]) ?>
+            </p>
+            <div class="seasons-list">
+                <a href="<?= url('guide.php') ?>" class="seasons-row">
+                    <span class="seasons-num" aria-hidden="true">01</span>
+                    <span><?= t(['ru'=>'Снежные дни','en'=>'Snow days','de'=>'Schneetage']) ?></span>
+                    <?= icon('arrow-ur', 'ms-auto') ?>
+                </a>
+                <a href="<?= url('guide.php') ?>" class="seasons-row">
+                    <span class="seasons-num" aria-hidden="true">02</span>
+                    <span><?= t(['ru'=>'Дни троп','en'=>'Trail days','de'=>'Wandertage']) ?></span>
+                    <?= icon('arrow-ur', 'ms-auto') ?>
+                </a>
+                <a href="<?= url('guide.php') ?>" class="seasons-row">
+                    <span class="seasons-num" aria-hidden="true">03</span>
+                    <span><?= t(['ru'=>'Неторопливые дни','en'=>'Slow days','de'=>'Ruhige Tage']) ?></span>
+                    <?= icon('arrow-ur', 'ms-auto') ?>
+                </a>
+            </div>
+            <a href="<?= url('guide.php') ?>" class="seasons-link" data-inline-key="seasons-link">
+                <?= t(['ru'=>'Открыть путеводитель','en'=>'Explore the guide','de'=>'Reiseführer öffnen']) ?>
+                <?= icon('arrow-right', 'ms-1') ?>
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- CTA -->
+<section class="section">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8 text-center">
+                <h2 class="section-title mb-4" data-inline-key="hotel-cta-title">
+                    <?= t(['ru'=>'Увидимся в Райте.','en'=>'See you in Reith.','de'=>'Bis bald in Reith.']) ?>
+                </h2>
+                <a href="<?= url('apartments.php') ?>" class="btn btn-hero btn-lg px-5" data-inline-key="hotel-cta-button">
+                    <?= t(['ru'=>'Выбрать апартамент','en'=>'Choose your apartment','de'=>'Apartment wählen']) ?>
+                    <?= icon('arrow-right', 'ms-1') ?>
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<script>
+/* floor plan switcher */
+document.addEventListener('DOMContentLoaded', function () {
+    var tabs = document.querySelector('.floor-tabs');
+    var img = document.querySelector('[data-floor-img]');
+    var link = document.querySelector('[data-floor-link]');
+    var pdf = document.querySelector('[data-floor-pdf]');
+    if (!tabs || !img || !link) return;
+    var plans = <?= json_encode([1 => url('assets/img/hotel/floors/floor-1.png'), 2 => url('assets/img/hotel/floors/floor-2.png'), 3 => url('assets/img/hotel/floors/floor-3.png')]) ?>;
+    var pdfs = <?= json_encode([1 => url('assets/img/hotel/floors/floor-1.pdf'), 2 => url('assets/img/hotel/floors/floor-2.pdf'), 3 => url('assets/img/hotel/floors/floor-3.pdf')]) ?>;
+    tabs.addEventListener('click', function (ev) {
+        var btn = ev.target.closest('[data-floor]');
+        if (!btn || !plans[btn.getAttribute('data-floor')]) return;
+        var f = btn.getAttribute('data-floor');
+        tabs.querySelectorAll('[data-floor]').forEach(function (b) {
+            var on = b === btn;
+            b.classList.toggle('active', on);
+            b.setAttribute('aria-selected', on ? 'true' : 'false');
+        });
+        img.setAttribute('src', plans[f]);
+        img.setAttribute('alt', btn.textContent.trim());
+        link.setAttribute('href', plans[f]);
+        if (pdf && pdfs[f]) pdf.setAttribute('href', pdfs[f]);
+    });
+});
+</script>
+
+<?php require_once __DIR__ . '/includes/footer.php'; ?>

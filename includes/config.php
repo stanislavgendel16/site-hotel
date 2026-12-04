@@ -175,6 +175,13 @@ function bedWord(int $n): string {
     return 'кроватей';
 }
 
+function floorLabel(int $n): string {
+    $lang = function_exists('currentLang') ? currentLang() : 'ru';
+    if ($lang === 'en') return 'Floor ' . $n;
+    if ($lang === 'de') return $n . '. Etage';
+    return $n . ' этаж';
+}
+
 function guestWord(int $n): string {
     $lang = currentLang();
     if ($lang === 'de') return $n === 1 ? 'Gast' : 'Gäste';

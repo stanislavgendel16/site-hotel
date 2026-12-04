@@ -47,11 +47,8 @@ require_once __DIR__ . '/includes/header.php';
                 </div>
             </div>
             <div class="col-lg-6">
-                <div class="bg-sand rounded p-4 h-100 d-flex align-items-center justify-content-center" style="min-height:320px">
-                    <div class="text-center text-muted">
-                        <span class="d-block mb-3" style="font-size:3rem"><?= icon('map') ?></span>
-                        <p class="mb-0">Google Maps / OpenStreetMap<br><small>можно вставить iframe карты</small></p>
-                    </div>
+                <div class="map-frame">
+                    <iframe title="<?= e(t(['ru'=>'TOPTIME на карте','en'=>'TOPTIME on the map','de'=>'TOPTIME auf der Karte'])) ?>" src="https://maps.google.com/maps?q=Leithener%20Dorfstra%C3%9Fe%209%2C%206103%20Reith%20bei%20Seefeld%2C%20Austria&t=&z=15&ie=UTF8&iwloc=&output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
                 </div>
             </div>
         </div>
