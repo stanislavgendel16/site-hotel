@@ -190,24 +190,25 @@ require_once __DIR__ . '/includes/header.php';
             </div>
             <div class="col-lg-7">
                 <div class="key-grid">
-                    <div class="key-cell">
-                        <p class="key-cell-label"><?= t(['ru'=>'Самозаселение','en'=>'Self check-in','de'=>'Self-Check-in']) ?></p>
-                        <p class="key-cell-big">24 / 7</p>
-                        <p class="key-cell-small" data-inline-key="key-cell-1"><?= t(['ru'=>'Приезжайте и уезжайте, когда удобно','en'=>'Come and go on your own time','de'=>'Kommen und gehen Sie, wann es Ihnen passt']) ?></p>
+                    <div class="key-cell key-adv">
+                        <div class="key-adv-icon"><?= icon('key') ?></div>
+                        <h3 class="key-adv-title" data-inline-key="adv-1-title"><?= t(['ru'=>'Самозаселение 24/7','en'=>'Self check-in 24/7','de'=>'Self-Check-in 24/7']) ?></h3>
+                        <p class="key-adv-text" data-inline-key="adv-1-text"><?= t(['ru'=>'Никаких стоек и очередей. Ключи, инструкции и поддержка — через телефон.','en'=>'No desks, no queues. Keys, instructions and support via phone.','de'=>'Keine Schalter, keine Schlangen. Schlüssel, Anleitungen und Support per Telefon.']) ?></p>
                     </div>
-                    <div class="key-cell">
-                        <p class="key-cell-label"><?= t(['ru'=>'Наш адрес','en'=>'Our address','de'=>'Unsere Adresse']) ?></p>
-                        <p class="key-cell-text"><?= e($keyAddress) ?></p>
-                        <a class="key-cell-link" href="https://www.google.com/maps/search/?api=1&query=<?= urlencode($keyAddress) ?>" target="_blank" rel="noopener"><?= t(['ru'=>'Открыть в картах','en'=>'Open in maps','de'=>'In Maps öffnen']) ?> <?= icon('arrow-ur') ?></a>
+                    <div class="key-cell key-adv">
+                        <div class="key-adv-icon"><?= icon('coffee') ?></div>
+                        <h3 class="key-adv-title" data-inline-key="adv-2-title"><?= t(['ru'=>'Как дома','en'=>'Like home','de'=>'Wie zu Hause']) ?></h3>
+                        <p class="key-adv-text" data-inline-key="adv-2-text"><?= t(['ru'=>'Полная кухня, посуда, кофемашина, холодильник. Всё для комфортной жизни.','en'=>'Full kitchen, dishes, coffee machine, fridge. Everything for comfortable living.','de'=>'Volle Küche, Geschirr, Kaffeemaschine, Kühlschrank. Alles für angenehmes Wohnen.']) ?></p>
                     </div>
-                    <div class="key-cell">
-                        <p class="key-cell-label"><?= t(['ru'=>'Вопрос?','en'=>'A question?','de'=>'Eine Frage?']) ?></p>
-                        <?php if ($keyEmail): ?>
-                        <p class="key-cell-text"><a href="mailto:<?= e($keyEmail) ?>"><?= e($keyEmail) ?></a></p>
-                        <?php endif; ?>
-                        <?php if ($keyPhone): ?>
-                        <p class="key-cell-small"><a href="tel:<?= e((string)preg_replace('/[^+0-9]/', '', $keyPhone)) ?>"><?= e($keyPhone) ?></a></p>
-                        <?php endif; ?>
+                    <div class="key-cell key-adv">
+                        <div class="key-adv-icon"><?= icon('mountain') ?></div>
+                        <h3 class="key-adv-title" data-inline-key="adv-3-title"><?= t(['ru'=>'Горы рядом','en'=>'Mountains nearby','de'=>'Berge in der Nähe']) ?></h3>
+                        <p class="key-adv-text" data-inline-key="adv-3-text"><?= t(['ru'=>'Трассы Зеефельда и Via Claudia Augusta — близко. Тихо, но рядом со всем.','en'=>'Seefeld slopes and Via Claudia Augusta close by. Quiet, yet close to everything.','de'=>'Seefelder Pisten und Via Claudia Augusta ganz nah. Ruhig, aber nah an allem.']) ?></p>
+                    </div>
+                    <div class="key-cell key-adv">
+                        <div class="key-adv-icon"><?= icon('wifi') ?></div>
+                        <h3 class="key-adv-title" data-inline-key="adv-4-title"><?= t(['ru'=>'Всё продумано','en'=>'Thought through','de'=>'Durchdacht']) ?></h3>
+                        <p class="key-adv-text" data-inline-key="adv-4-text"><?= t(['ru'=>'Быстрый Wi-Fi, стиральная машина и мелочи, о которых уже позаботились.','en'=>'Fast Wi-Fi, washing machine and details already taken care of.','de'=>'Schnelles WLAN, Waschmaschine und Details, an die schon gedacht wurde.']) ?></p>
                     </div>
                 </div>
             </div>
@@ -273,6 +274,11 @@ require_once __DIR__ . '/includes/header.php';
             </div>
             <button type="button" class="room-slider-arrow prev" data-target="homeRoomSlider" data-dir="-1" aria-label="<?= e(t(['ru'=>'Назад','en'=>'Previous','de'=>'Zurück'])) ?>"><?= icon('arrow-left') ?></button>
             <button type="button" class="room-slider-arrow next" data-target="homeRoomSlider" data-dir="1" aria-label="<?= e(t(['ru'=>'Далее','en'=>'Next','de'=>'Weiter'])) ?>"><?= icon('arrow-right') ?></button>
+            <div class="room-slider-dots" role="tablist" aria-label="<?= e(t(['ru'=>'Слайды апартаментов','en'=>'Apartment slides','de'=>'Apartment-Folien'])) ?>">
+                <?php foreach ($featuredRooms as $i => $room): ?>
+                <button type="button" data-slide="<?= $i ?>" class="<?= $i === 0 ? 'active' : '' ?>" role="tab" aria-label="<?= e(t(['ru'=>'Слайд','en'=>'Slide','de'=>'Folie'])) ?> <?= $i + 1 ?>"></button>
+                <?php endforeach; ?>
+            </div>
         </div>
     </div>
 </section>
@@ -297,8 +303,34 @@ require_once __DIR__ . '/includes/header.php';
             wrap.classList.toggle('can-left', slider.scrollLeft > 8);
             wrap.classList.toggle('can-right', slider.scrollLeft < slider.scrollWidth - slider.clientWidth - 8);
         }
-        slider.addEventListener('scroll', updateFades, {passive: true});
+        var ticking = false;
+        slider.addEventListener('scroll', function () {
+            if (ticking) return;
+            ticking = true;
+            requestAnimationFrame(function () { updateFades(); updateDots(); ticking = false; });
+        }, {passive: true});
         updateFades();
+        // Dot indicators (buttons rendered by PHP)
+        var dotsWrap = wrap ? wrap.querySelector('.room-slider-dots') : null;
+        var slides = Array.prototype.slice.call(slider.querySelectorAll('.room-slide'));
+        var dots = dotsWrap ? Array.prototype.slice.call(dotsWrap.querySelectorAll('button')) : [];
+        if (dotsWrap && slider.scrollWidth <= slider.clientWidth + 8) dotsWrap.style.display = 'none';
+        dots.forEach(function (dt, i) {
+            dt.addEventListener('click', function () {
+                if (!slides[i]) return;
+                slider.scrollTo({left: slides[i].offsetLeft - slider.offsetLeft, behavior: 'smooth'});
+            });
+        });
+        function updateDots() {
+            if (!dots.length) return;
+            var base = slider.offsetLeft, cur = slider.scrollLeft, best = 0, bestD = 1e9;
+            slides.forEach(function (sl, i) {
+                var d = Math.abs((sl.offsetLeft - base) - cur);
+                if (d < bestD) { bestD = d; best = i; }
+            });
+            dots.forEach(function (dt, i) { dt.classList.toggle('active', i === best); });
+        }
+        updateDots();
         // Drag to scroll with held mouse button (touch uses native swipe);
         // link clicks after a real drag are suppressed.
         var down = false, startX = 0, startScroll = 0, dragged = false;
@@ -338,61 +370,102 @@ require_once __DIR__ . '/includes/header.php';
 </script>
 
 <!-- Check-in steps -->
-<section class="section steps-section steps-dark">
+<section class="section steps-section">
     <div class="container">
-        <div class="row g-4 g-lg-5">
-            <div class="col-lg-5">
-                <p class="steps-eyebrow" data-inline-key="steps-eyebrow"><?= t(['ru'=>'Как проходит заезд','en'=>'How check-in works','de'=>'So läuft die Anreise']) ?></p>
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+            <p class="steps-eyebrow" data-inline-key="steps-eyebrow"><?= t(['ru'=>'Как проходит заезд','en'=>'How check-in works','de'=>'So läuft die Anreise']) ?></p>
+            <p class="steps-note" data-inline-key="steps-note"><?= t(['ru'=>'От брони до ключей','en'=>'From booking to keys','de'=>'Von der Buchung zum Schlüssel']) ?></p>
+        </div>
+        <div class="row g-4 align-items-end mb-5">
+            <div class="col-lg-7">
                 <h2 class="steps-title" data-inline-key="steps-title"><?= t(['ru'=>'Четыре шага,<br>и вы внутри.','en'=>"Four steps,<br>and you're in.",'de'=>'Vier Schritte,<br>und Sie sind drin.']) ?></h2>
-                <a href="<?= url('stay.php') ?>" class="btn btn-light steps-btn" data-inline-key="steps-btn"><?= t(['ru'=>'Как устроен заезд','en'=>'More about your stay','de'=>'Mehr über Ihre Anreise']) ?> <?= icon('arrow-right', 'ms-1') ?></a>
+            </div>
+            <div class="col-lg-5">
+                <p class="steps-intro" data-inline-key="steps-intro"><?= t(['ru'=>'Без звонков, очередей и «подождите администратора». Всё честно расписано заранее — сюрпризов не будет.','en'=>'No calls, queues or “please wait for the manager”. Everything is laid out honestly in advance — no surprises.','de'=>'Keine Anrufe, keine Schlangen, kein „warten Sie bitte“. Alles ist vorab ehrlich erklärt — keine Überraschungen.']) ?></p>
+            </div>
+        </div>
+        <div class="row g-4">
+            <div class="col-lg-5">
+                <div class="steps-photo">
+                    <img src="<?= e(url('assets/img/hotel/common/hall-3.jpg')) ?>" alt="<?= e(t(['ru'=>'Стойка TOPTIME','en'=>'TOPTIME reception','de'=>'TOPTIME-Rezeption'])) ?>" loading="lazy">
+                    <span class="steps-photo-cap">TOPTIME · Reith bei Seefeld</span>
+                    <span class="steps-photo-cap right">24 / 7</span>
+                </div>
             </div>
             <div class="col-lg-7">
-                <ol class="steps-list">
-                    <li>
-                        <span class="steps-num" aria-hidden="true">01</span>
-                        <div>
+                <div class="steps-panel">
+                    <div class="steps-grid">
+                        <div class="step-card">
+                            <span class="steps-num" aria-hidden="true">01</span>
                             <h3 data-inline-key="step-1-title"><?= t(['ru'=>'Даты','en'=>'Dates','de'=>'Termine']) ?></h3>
                             <p data-inline-key="step-1-text"><?= t(['ru'=>'Выбираете квартиру и ночи. Умный модуль на сайте считает цену. Живые брони пойдут в Smoobu, туда же — с Booking.com.','en'=>'Pick your apartment and nights. The smart module on the site calculates the price. Live bookings go to Smoobu — same as from Booking.com.','de'=>'Wählen Sie Apartment und Nächte. Das smarte Modul auf der Seite berechnet den Preis. Live-Buchungen gehen nach Smoobu — genauso wie von Booking.com.']) ?></p>
                         </div>
-                    </li>
-                    <li>
-                        <span class="steps-num" aria-hidden="true">02</span>
-                        <div>
+                        <div class="step-card">
+                            <span class="steps-num" aria-hidden="true">02</span>
                             <h3 data-inline-key="step-2-title"><?= t(['ru'=>'Оплата','en'=>'Payment','de'=>'Zahlung']) ?></h3>
                             <p data-inline-key="step-2-text"><?= t(['ru'=>'Подтверждение и счёт приходят из программы. Этот сайт пока не списывает деньги.','en'=>"Confirmation and invoice arrive from the software. This site doesn't charge your card yet.",'de'=>'Bestätigung und Rechnung kommen aus dem Programm. Diese Seite bucht noch kein Geld ab.']) ?></p>
                         </div>
-                    </li>
-                    <li>
-                        <span class="steps-num" aria-hidden="true">03</span>
-                        <div>
+                        <div class="step-card">
+                            <span class="steps-num" aria-hidden="true">03</span>
                             <h3 data-inline-key="step-3-title"><?= t(['ru'=>'Код','en'=>'Code','de'=>'Code']) ?></h3>
                             <p data-inline-key="step-3-text"><?= t(['ru'=>'До приезда приходит инструкция: двор, дверь, квартира, мусор, тишина. Заезд и выезд круглосуточно.','en'=>'Before arrival you get instructions: yard, door, apartment, trash, quiet hours. Check-in and check-out around the clock.','de'=>'Vor der Anreise kommt die Anleitung: Hof, Tür, Apartment, Müll, Ruhezeiten. An- und Abreise rund um die Uhr.']) ?></p>
                         </div>
-                    </li>
-                    <li>
-                        <span class="steps-num" aria-hidden="true">04</span>
-                        <div>
+                        <div class="step-card">
+                            <span class="steps-num" aria-hidden="true">04</span>
                             <h3 data-inline-key="step-4-title"><?= t(['ru'=>'Отзыв','en'=>'Review','de'=>'Bewertung']) ?></h3>
                             <p data-inline-key="step-4-text"><?= t(['ru'=>'После выезда программа просит пару строк. Сюда попадают только те, что мы сами решим опубликовать.','en'=>'After check-out the software asks for a couple of lines. Only what we choose to publish lands here.','de'=>'Nach der Abreise bittet das Programm um ein paar Zeilen. Hier landet nur, was wir veröffentlichen.']) ?></p>
                         </div>
-                    </li>
-                </ol>
+                    </div>
+                    <div class="steps-foot">
+                        <p class="steps-foot-note" data-inline-key="steps-foot-note"><?= t(['ru'=>'Заезд и выезд — круглосуточно, без звонков.','en'=>'Check-in and check-out around the clock, no calls needed.','de'=>'An- und Abreise rund um die Uhr, ganz ohne Anrufe.']) ?></p>
+                        <a href="<?= url('stay.php') ?>" class="steps-link" data-inline-key="steps-btn"><?= t(['ru'=>'Как устроен заезд','en'=>'How check-in works','de'=>'So funktioniert die Anreise']) ?> <?= icon('arrow-right') ?></a>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
 </section>
 
-<!-- Statement -->
+<!-- Statement + contacts -->
 <section class="section statement-section">
     <div class="container">
-        <p class="statement-eyebrow" data-inline-key="st-eyebrow"><?= t(['ru'=>'Более человечное гостеприимство','en'=>'A more human kind of hospitality','de'=>'Menschlichere Gastfreundschaft']) ?></p>
-        <div class="row g-4 align-items-center">
-            <div class="col-lg-9">
-                <h2 class="statement-title" data-inline-key="st-title"><?= t(['ru'=>'Меньше заселения.<br><em>Больше гор.</em>','en'=>'Less check-in.<br><em>More check out there.</em>','de'=>'Weniger Check-in.<br><em>Mehr Draußen.</em>']) ?></h2>
-                <p class="statement-text" data-inline-key="st-text"><?= t(['ru'=>'Создано для независимости и домашнего уюта. Приезжайте, когда удобно, готовьте что-нибудь вкусное — а дальше пусть решают горы.','en'=>'Designed for independence, made for feeling at home. Arrive on your own time, cook something good and let the mountains decide what comes next.','de'=>'Für Unabhängigkeit gemacht, für Zuhause-Gefühl. Kommen Sie, wann Sie wollen, kochen Sie etwas Gutes — den Rest entscheiden die Berge.']) ?></p>
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+            <p class="statement-eyebrow" data-inline-key="st-eyebrow"><?= t(['ru'=>'Более человечное гостеприимство','en'=>'A more human kind of hospitality','de'=>'Menschlichere Gastfreundschaft']) ?></p>
+            <p class="statement-note" data-inline-key="st-note"><?= t(['ru'=>'Райт-бай-Зеефельд · Тироль','en'=>'Reith bei Seefeld · Tyrol','de'=>'Reith bei Seefeld · Tirol']) ?></p>
+        </div>
+        <h2 class="statement-title" data-inline-key="st-title"><?= t(['ru'=>'Меньше заселения.<br><em>Больше гор.</em>','en'=>'Less check-in.<br><em>More check out there.</em>','de'=>'Weniger Check-in.<br><em>Mehr Draußen.</em>']) ?></h2>
+        <p class="statement-text" data-inline-key="st-text"><?= t(['ru'=>'Создано для независимости и домашнего уюта. Приезжайте, когда удобно, готовьте что-нибудь вкусное — а дальше пусть решают горы.','en'=>'Designed for independence, made for feeling at home. Arrive on your own time, cook something good and let the mountains decide what comes next.','de'=>'Für Unabhängigkeit gemacht, für Zuhause-Gefühl. Kommen Sie, wann Sie wollen, kochen Sie etwas Gutes — den Rest entscheiden die Berge.']) ?></p>
+        <div class="contact-grid">
+            <div class="key-cell">
+                <p class="key-cell-label"><?= t(['ru'=>'Наш адрес','en'=>'Our address','de'=>'Unsere Adresse']) ?></p>
+                <p class="key-cell-text"><?= e((string)($keyAddress ?? '')) ?></p>
+                <a class="key-cell-link" href="https://www.google.com/maps/search/?api=1&query=<?= urlencode((string)($keyAddress ?? '')) ?>" target="_blank" rel="noopener"><?= t(['ru'=>'Открыть в картах','en'=>'Open in maps','de'=>'In Maps öffnen']) ?> <?= icon('arrow-ur') ?></a>
             </div>
-            <div class="col-lg-3 text-lg-end">
-                <div class="statement-badge"><?= icon('mountain') ?><span data-inline-key="st-badge"><?= t(['ru'=>'Райт · Тироль','en'=>'Reith · Tyrol','de'=>'Reith · Tirol']) ?></span></div>
+            <div class="key-cell">
+                <p class="key-cell-label"><?= t(['ru'=>'Почта','en'=>'Email','de'=>'E-Mail']) ?></p>
+                <?php if (!empty($keyEmail)): ?>
+                <p class="key-cell-text"><a href="mailto:<?= e($keyEmail) ?>"><?= e($keyEmail) ?></a></p>
+                <?php else: ?>
+                <p class="key-cell-text text-muted">—</p>
+                <?php endif; ?>
+            </div>
+            <div class="key-cell">
+                <p class="key-cell-label"><?= t(['ru'=>'Телефон','en'=>'Phone','de'=>'Telefon']) ?></p>
+                <?php if (!empty($keyPhone)): ?>
+                <p class="key-cell-text"><a href="tel:<?= e((string)preg_replace('/[^+0-9]/', '', $keyPhone)) ?>"><?= e($keyPhone) ?></a></p>
+                <?php else: ?>
+                <p class="key-cell-text text-muted">—</p>
+                <?php endif; ?>
+            </div>
+            <div class="key-cell">
+                <p class="key-cell-label"><?= t(['ru'=>'Мессенджеры','en'=>'Messengers','de'=>'Messenger']) ?></p>
+                <?php $waDigits = (string)preg_replace('/[^0-9]/', '', (string)($keyPhone ?? '')); ?>
+                <?php if ($waDigits !== ''): ?>
+                <p class="key-cell-text"><a href="https://wa.me/<?= e($waDigits) ?>" target="_blank" rel="noopener">WhatsApp</a></p>
+                <a class="key-cell-link" href="https://wa.me/<?= e($waDigits) ?>?text=<?= urlencode(t(['ru'=>'Здравствуйте! Вопрос про бронирование.','en'=>'Hello! A question about booking.','de'=>'Hallo! Eine Frage zur Buchung.'])) ?>" target="_blank" rel="noopener"><?= t(['ru'=>'Написать нам','en'=>'Message us','de'=>'Uns schreiben']) ?> <?= icon('arrow-ur') ?></a>
+                <?php else: ?>
+                <p class="key-cell-text text-muted">—</p>
+                <?php endif; ?>
             </div>
         </div>
     </div>
