@@ -4,16 +4,25 @@
  * Для Beget: измените данные подключения к БД
  */
 
-// Режим отладки (на продакшене поставьте false)
-define('DEBUG', true);
+// Локальные переопределения для продакшена (БД, DEBUG).
+// Создайте на сервере includes/config.local.php по шаблону config.local.example.php.
+// Этот файл НЕ хранится в git и НЕ перезаписывается при деплое.
+$__toptimeLocal = __DIR__ . '/config.local.php';
+if (is_readable($__toptimeLocal)) {
+    require $__toptimeLocal;
+}
+unset($__toptimeLocal);
+
+// Значения ниже — только для разработки; config.local.php имеет приоритет.
+if (!defined('DEBUG')) define('DEBUG', true); // на продакшене: false (в config.local.php)
 
 // Подключение к базе данных Beget
-// В панели Beget: MySQL → создать БД → взять данные
-define('DB_HOST', 'localhost');
-define('DB_NAME', 'yourlogin_toptime');      // замените yourlogin на ваш логин Beget
-define('DB_USER', 'yourlogin_toptime');
-define('DB_PASS', 'your_password_here');
-define('DB_CHARSET', 'utf8mb4');
+// Реальные данные — только в config.local.php на сервере, никогда в git!
+if (!defined('DB_HOST')) define('DB_HOST', 'localhost');
+if (!defined('DB_NAME')) define('DB_NAME', 'yourlogin_toptime'); // замените yourlogin на ваш логин Beget
+if (!defined('DB_USER')) define('DB_USER', 'yourlogin_toptime');
+if (!defined('DB_PASS')) define('DB_PASS', 'your_password_here');
+if (!defined('DB_CHARSET')) define('DB_CHARSET', 'utf8mb4');
 
 // Пути
 define('BASE_PATH', dirname(__DIR__));
@@ -110,6 +119,71 @@ function url(string $path = ''): string {
     return BASE_URL . '/' . ltrim($path, '/');
 }
 
+// Строгая одноцветная иконка из SVG-спрайта (наследует currentColor).
+// Пример использования в шаблонах: icon("pin"), icon("arrow-right", "ms-1")
+function icon(string $name, string $class = ''): string {
+    $name = preg_replace('/[^a-z-]/', '', $name);
+    $cls = trim('icon ' . $class);
+    return '<svg class="' . e($cls) . '" aria-hidden="true"><use href="' . e(url('assets/img/icons.svg#i-' . $name)) . '"></use></svg>';
+}
+
+// Plural labels for booking forms (homepage widget + booking page share them).
+function adultWord(int $n): string {
+    $lang = currentLang();
+    if ($lang === 'de') return $n === 1 ? 'Erwachsener' : 'Erwachsene';
+    if ($lang === 'en') return $n === 1 ? 'adult' : 'adults';
+    return $n === 1 ? 'взрослый' : 'взрослых';
+}
+
+function childWord(int $n): string {
+    $lang = currentLang();
+    if ($lang === 'de') return $n === 1 ? 'Kind' : 'Kinder';
+    if ($lang === 'en') return $n === 1 ? 'child' : 'children';
+    if ($n === 1) return 'ребёнок';
+    if ($n >= 2 && $n <= 4) return 'ребёнка';
+    return 'детей';
+}
+
+function noChildrenLabel(): string {
+    return t(['ru' => 'Без детей', 'en' => 'No children', 'de' => 'Keine Kinder']);
+}
+
+function bedroomWord(int $n): string {
+    $lang = currentLang();
+    if ($lang === 'de') return 'Schlafzimmer';
+    if ($lang === 'en') return $n === 1 ? 'bedroom' : 'bedrooms';
+    if ($n % 10 === 1 && $n % 100 !== 11) return 'спальня';
+    if ($n % 10 >= 2 && $n % 10 <= 4 && ($n % 100 < 12 || $n % 100 > 14)) return 'спальни';
+    return 'спален';
+}
+
+function bathroomWord(int $n): string {
+    $lang = currentLang();
+    if ($lang === 'de') return $n === 1 ? 'Bad' : 'Bäder';
+    if ($lang === 'en') return $n === 1 ? 'bathroom' : 'bathrooms';
+    if ($n % 10 === 1 && $n % 100 !== 11) return 'санузел';
+    if ($n % 10 >= 2 && $n % 10 <= 4 && ($n % 100 < 12 || $n % 100 > 14)) return 'санузла';
+    return 'санузлов';
+}
+
+function bedWord(int $n): string {
+    $lang = currentLang();
+    if ($lang === 'de') return $n === 1 ? 'Bett' : 'Betten';
+    if ($lang === 'en') return $n === 1 ? 'bed' : 'beds';
+    if ($n % 10 === 1 && $n % 100 !== 11) return 'кровать';
+    if ($n % 10 >= 2 && $n % 10 <= 4 && ($n % 100 < 12 || $n % 100 > 14)) return 'кровати';
+    return 'кроватей';
+}
+
+function guestWord(int $n): string {
+    $lang = currentLang();
+    if ($lang === 'de') return $n === 1 ? 'Gast' : 'Gäste';
+    if ($lang === 'en') return $n === 1 ? 'guest' : 'guests';
+    if ($n % 10 === 1 && $n % 100 !== 11) return 'гость';
+    if ($n % 10 >= 2 && $n % 10 <= 4 && ($n % 100 < 12 || $n % 100 > 14)) return 'гостя';
+    return 'гостей';
+}
+
 // Старт сессии
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
@@ -117,3 +191,4 @@ if (session_status() === PHP_SESSION_NONE) {
 
 // Media helpers
 require_once __DIR__ . '/media.php';
+require_once __DIR__ . '/room_photos.php';

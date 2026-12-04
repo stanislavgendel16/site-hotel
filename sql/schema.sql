@@ -39,6 +39,7 @@ CREATE TABLE IF NOT EXISTS `rooms` (
   `area` decimal(5,1) DEFAULT NULL COMMENT 'м²',
   `bedrooms` tinyint unsigned DEFAULT 1,
   `bathrooms` tinyint unsigned DEFAULT 1,
+  `beds` tinyint unsigned DEFAULT NULL COMMENT 'спальных мест',
   `max_guests` tinyint unsigned DEFAULT 2,
   `floor` tinyint DEFAULT NULL,
   `has_sauna` tinyint(1) DEFAULT 0,
@@ -143,17 +144,18 @@ INSERT INTO `pages` (`slug`, `title_ru`, `title_en`, `content_ru`, `content_en`)
 '<p>Бесконтактный отель нового поколения. Нет ресепшена — всё через интернет и мобильный телефон. Бронирование, оплата, получение ключей, сопровождение и выезд — полностью онлайн.</p>',
 '<p>A new generation contactless hotel. No reception — everything via internet and mobile. Booking, payment, key collection, support and checkout — fully online.</p>');
 
-INSERT INTO `rooms` (`slug`, `name_ru`, `name_en`, `short_desc_ru`, `area`, `bedrooms`, `bathrooms`, `max_guests`, `floor`, `has_sauna`, `amenities`, `price_from`, `sort_order`, `is_active`, `is_featured`) VALUES
-('alm', 'Alm', 'Alm', 'Уютный апартамент с видом на горы', 45.0, 1, 1, 3, 1, 0, '["kitchen","wifi","dishwasher","coffee","tv","balcony"]', 120.00, 1, 1, 1),
-('gipfel', 'Gipfel', 'Gipfel', 'Просторный апартамент на верхнем этаже', 55.0, 1, 1, 4, 2, 0, '["kitchen","wifi","dishwasher","coffee","tv","balcony"]', 140.00, 2, 1, 1),
-('karwendel', 'Karwendel', 'Karwendel', 'Светлый апартамент с большой гостиной', 52.0, 1, 1, 4, 1, 0, '["kitchen","wifi","dishwasher","coffee","tv"]', 135.00, 3, 1, 0),
-('kiefer', 'Kiefer', 'Kiefer', 'Компактный и функциональный', 42.0, 1, 1, 3, 0, 0, '["kitchen","wifi","dishwasher","coffee","tv"]', 110.00, 4, 1, 0),
-('laerche', 'Lärche', 'Lärche', 'Тёплый деревянный интерьер', 48.0, 1, 1, 3, 1, 0, '["kitchen","wifi","dishwasher","coffee","tv","balcony"]', 125.00, 5, 1, 0),
-('rosshuette', 'Rosshütte', 'Rosshütte', 'С видом на долину', 50.0, 1, 1, 4, 2, 0, '["kitchen","wifi","dishwasher","coffee","tv","balcony"]', 130.00, 6, 1, 0),
-('wetterstein', 'Wetterstein', 'Wetterstein', 'Премиум с сауной', 75.0, 2, 3, 6, 2, 1, '["kitchen","wifi","dishwasher","coffee","tv","sauna","balcony"]', 220.00, 7, 1, 1),
-('wildsee', 'Wildsee', 'Wildsee', 'Семейный апартамент', 58.0, 2, 1, 5, 1, 0, '["kitchen","wifi","dishwasher","coffee","tv"]', 155.00, 8, 1, 0),
-('zirbe', 'Zirbe', 'Zirbe', 'Аромат цедры, спокойствие', 46.0, 1, 1, 3, 0, 0, '["kitchen","wifi","dishwasher","coffee","tv"]', 118.00, 9, 1, 0),
-('deluxe', 'Deluxe Suite', 'Deluxe Suite', 'Люкс: 2 спальни, 3 санузла, сауна', 85.0, 2, 3, 6, 2, 1, '["kitchen","wifi","dishwasher","coffee","tv","sauna","balcony","washer"]', 280.00, 10, 1, 1);
+INSERT INTO `rooms` (`slug`, `name_ru`, `name_en`, `short_desc_ru`, `area`, `bedrooms`, `bathrooms`, `beds`, `max_guests`, `floor`, `has_sauna`, `amenities`, `price_from`, `sort_order`, `is_active`, `is_featured`) VALUES
+('alm', 'Alm', 'Alm', 'Уютный апартамент с видом на горы', 45.0, 1, 1, 3, 3, 1, 0, '["kitchen","wifi","dishwasher","coffee","tv","balcony"]', 120.00, 1, 1, 1),
+('gipfel', 'Gipfel', 'Gipfel', 'Просторный апартамент на верхнем этаже', 55.0, 1, 1, 4, 4, 2, 0, '["kitchen","wifi","dishwasher","coffee","tv","balcony"]', 140.00, 2, 1, 1),
+('karwendel', 'Karwendel', 'Karwendel', 'Светлый апартамент с большой гостиной', 52.0, 1, 1, 3, 4, 1, 0, '["kitchen","wifi","dishwasher","coffee","tv"]', 135.00, 3, 1, 0),
+('kiefer', 'Kiefer', 'Kiefer', 'Компактный и функциональный', 42.0, 1, 1, 2, 3, 0, 0, '["kitchen","wifi","dishwasher","coffee","tv"]', 110.00, 4, 1, 0),
+('laerche', 'Lärche', 'Lärche', 'Тёплый деревянный интерьер', 48.0, 1, 1, 3, 3, 1, 0, '["kitchen","wifi","dishwasher","coffee","tv","balcony"]', 125.00, 5, 1, 0),
+('rosshuette', 'Rosshütte', 'Rosshütte', 'С видом на долину', 50.0, 1, 1, 4, 4, 2, 0, '["kitchen","wifi","dishwasher","coffee","tv","balcony"]', 130.00, 6, 1, 0),
+('wetterstein', 'Wetterstein', 'Wetterstein', 'Премиум с сауной', 75.0, 2, 3, 6, 6, 2, 1, '["kitchen","wifi","dishwasher","coffee","tv","sauna","balcony"]', 220.00, 7, 1, 1),
+('wildsee', 'Wildsee', 'Wildsee', 'Семейный апартамент', 58.0, 2, 1, 5, 5, 1, 0, '["kitchen","wifi","dishwasher","coffee","tv"]', 155.00, 8, 1, 0),
+('zirbe', 'Zirbe', 'Zirbe', 'Аромат цедры, спокойствие', 46.0, 1, 1, 2, 3, 0, 0, '["kitchen","wifi","dishwasher","coffee","tv"]', 118.00, 9, 1, 0),
+('deluxe', 'Deluxe Suite', 'Deluxe Suite', 'Люкс: 2 спальни, 3 санузла, сауна', 85.0, 2, 3, 6, 6, 2, 1, '["kitchen","wifi","dishwasher","coffee","tv","sauna","balcony","washer"]', 280.00, 10, 1, 1),
+('alpenrose', 'Alpenrose', 'Alpenrose', 'С видом на цветущие луга и горы', 54.0, 2, 1, 4, 4, 1, 0, '["kitchen","wifi","dishwasher","coffee","tv","balcony"]', 145.00, 11, 1, 0);
 
 INSERT INTO `posts` (`slug`, `title_ru`, `title_en`, `excerpt_ru`, `content_ru`, `category`, `is_published`, `published_at`) VALUES
 ('via-claudia-augusta', 'Via Claudia Augusta — римская дорога под окном', 'Via Claudia Augusta', 

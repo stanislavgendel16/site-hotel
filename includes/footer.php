@@ -25,10 +25,18 @@
             <div class="col-6 col-lg-2">
                 <h6 class="footer-title"><?= t(['ru'=>'Навигация','en'=>'Navigate','de'=>'Navigation']) ?></h6>
                 <ul class="list-unstyled footer-links">
+                    <?php if (pageIsPublished('apartments')): ?>
                     <li><a href="<?= url('apartments.php') ?>"><?= t(['ru'=>'Апартаменты','en'=>'Apartments','de'=>'Apartments']) ?></a></li>
+                    <?php endif; ?>
+                    <?php if (pageIsPublished('guide')): ?>
                     <li><a href="<?= url('guide.php') ?>"><?= t(['ru'=>'Путеводитель','en'=>'Guide','de'=>'Reiseführer']) ?></a></li>
+                    <?php endif; ?>
+                    <?php if (pageIsPublished('services')): ?>
                     <li><a href="<?= url('services.php') ?>"><?= t(['ru'=>'Услуги','en'=>'Services','de'=>'Service']) ?></a></li>
+                    <?php endif; ?>
+                    <?php if (pageIsPublished('booking')): ?>
                     <li><a href="<?= url('booking.php') ?>"><?= t(['ru'=>'Бронирование','en'=>'Booking','de'=>'Buchung']) ?></a></li>
+                    <?php endif; ?>
                 </ul>
             </div>
             
@@ -67,6 +75,13 @@
     </div>
 </footer>
 
+<?php if (($currentPage ?? '') !== 'booking'): ?>
+<a href="<?= url('booking.php') ?>" class="sticky-book" id="sticky-book">
+    <?= icon('calendar', 'me-1') ?>
+    <?= t(['ru'=>'Забронировать','en'=>'Book now','de'=>'Jetzt buchen']) ?>
+</a>
+<?php endif; ?>
+
 <!-- Bootstrap JS -->
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script src="<?= url('assets/js/main.js') ?>"></script>
@@ -80,5 +95,6 @@ document.addEventListener('DOMContentLoaded', function () {
 });
 </script>
 <?php endif; ?>
+<?php require __DIR__ . '/inline_editor.php'; ?>
 </body>
 </html>

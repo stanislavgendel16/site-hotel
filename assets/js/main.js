@@ -27,4 +27,24 @@ document.addEventListener('DOMContentLoaded', function () {
         el.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
         observer.observe(el);
     });
+
+    // Transparent hero header (v2.2): solid background after scrolling.
+    var heroNav = document.querySelector('.navbar-hero');
+    if (heroNav) {
+        var toggleHeroNav = function () {
+            heroNav.classList.toggle('is-scrolled', window.scrollY > 30);
+        };
+        window.addEventListener('scroll', toggleHeroNav, { passive: true });
+        toggleHeroNav();
+    }
+
+    // Sticky mobile booking button (v2.1): show after scrolling past the hero.
+    var stickyBook = document.getElementById('sticky-book');
+    if (stickyBook) {
+        var toggleSticky = function () {
+            stickyBook.classList.toggle('is-visible', window.scrollY > 560);
+        };
+        window.addEventListener('scroll', toggleSticky, { passive: true });
+        toggleSticky();
+    }
 });

@@ -1,0 +1,11 @@
+# Продакшен-настройки сервера: никогда не коммитить (там пароли)
+includes/config.local.php
+
+# Загруженные пользователями файлы (в git только защита папки)
+assets/uploads/*
+!assets/uploads/.htaccess
+
+# Системный мусор
+.DS_Store
+Thumbs.db
+desktop.ini
