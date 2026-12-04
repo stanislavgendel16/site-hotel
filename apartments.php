@@ -51,39 +51,54 @@ require_once __DIR__ . '/includes/header.php';
 
         <form class="flt-bar mb-4" id="room-filters" onsubmit="return false">
             <div class="flt-field">
-                <label for="flt-guests"><?= t(['ru'=>'Гости','en'=>'Guests','de'=>'Gäste']) ?></label>
-                <select id="flt-guests" class="form-select form-select-sm">
-                    <option value="0"><?= t(['ru'=>'Любое число','en'=>'Any','de'=>'Alle']) ?></option>
-                    <?php for ($i = 1; $i <= 6; $i++): ?>
-                    <option value="<?= $i ?>"><?= $i ?>+</option>
-                    <?php endfor; ?>
-                </select>
+                <span class="flt-label" id="flt-guests-label"><?= t(['ru'=>'Гости','en'=>'Guests','de'=>'Gäste']) ?></span>
+                <div class="flt-dropdown" data-dropdown>
+                    <button type="button" class="flt-dropdown-toggle" id="flt-guests" data-value="0" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="flt-guests-label flt-guests">
+                        <span class="flt-dropdown-label"><?= t(['ru'=>'Любое число','en'=>'Any','de'=>'Alle']) ?></span>
+                    </button>
+                    <div class="flt-dropdown-menu d-none" role="listbox" aria-labelledby="flt-guests-label">
+                        <button type="button" role="option" data-value="0" aria-selected="true" class="flt-option is-active"><?= t(['ru'=>'Любое число','en'=>'Any','de'=>'Alle']) ?></button>
+                        <?php for ($i = 1; $i <= 6; $i++): ?>
+                        <button type="button" role="option" data-value="<?= $i ?>" aria-selected="false" class="flt-option"><?= $i ?>+</button>
+                        <?php endfor; ?>
+                    </div>
+                </div>
             </div>
             <div class="flt-field">
-                <label for="flt-bedrooms"><?= t(['ru'=>'Спальни','en'=>'Bedrooms','de'=>'Schlafzimmer']) ?></label>
-                <select id="flt-bedrooms" class="form-select form-select-sm">
-                    <option value="0"><?= t(['ru'=>'Любые','en'=>'Any','de'=>'Alle']) ?></option>
-                    <option value="1">1</option>
-                    <option value="2">2+</option>
-                </select>
+                <span class="flt-label" id="flt-bedrooms-label"><?= t(['ru'=>'Спальни','en'=>'Bedrooms','de'=>'Schlafzimmer']) ?></span>
+                <div class="flt-dropdown" data-dropdown>
+                    <button type="button" class="flt-dropdown-toggle" id="flt-bedrooms" data-value="0" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="flt-bedrooms-label flt-bedrooms">
+                        <span class="flt-dropdown-label"><?= t(['ru'=>'Любые','en'=>'Any','de'=>'Alle']) ?></span>
+                    </button>
+                    <div class="flt-dropdown-menu d-none" role="listbox" aria-labelledby="flt-bedrooms-label">
+                        <button type="button" role="option" data-value="0" aria-selected="true" class="flt-option is-active"><?= t(['ru'=>'Любые','en'=>'Any','de'=>'Alle']) ?></button>
+                        <button type="button" role="option" data-value="1" aria-selected="false" class="flt-option">1</button>
+                        <button type="button" role="option" data-value="2" aria-selected="false" class="flt-option">2+</button>
+                    </div>
+                </div>
             </div>
             <div class="flt-field">
-                <label for="flt-price"><?= t(['ru'=>'Цена до','en'=>'Price up to','de'=>'Preis bis']) ?></label>
-                <select id="flt-price" class="form-select form-select-sm">
-                    <option value="0"><?= t(['ru'=>'Любая','en'=>'Any','de'=>'Alle']) ?></option>
-                    <option value="130">€130</option>
-                    <option value="160">€160</option>
-                    <option value="200">€200</option>
-                    <option value="300">€300</option>
-                </select>
+                <span class="flt-label" id="flt-price-label"><?= t(['ru'=>'Цена до','en'=>'Price up to','de'=>'Preis bis']) ?></span>
+                <div class="flt-dropdown" data-dropdown>
+                    <button type="button" class="flt-dropdown-toggle" id="flt-price" data-value="0" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="flt-price-label flt-price">
+                        <span class="flt-dropdown-label"><?= t(['ru'=>'Любая','en'=>'Any','de'=>'Alle']) ?></span>
+                    </button>
+                    <div class="flt-dropdown-menu d-none" role="listbox" aria-labelledby="flt-price-label">
+                        <button type="button" role="option" data-value="0" aria-selected="true" class="flt-option is-active"><?= t(['ru'=>'Любая','en'=>'Any','de'=>'Alle']) ?></button>
+                        <button type="button" role="option" data-value="130" aria-selected="false" class="flt-option">€130</button>
+                        <button type="button" role="option" data-value="160" aria-selected="false" class="flt-option">€160</button>
+                        <button type="button" role="option" data-value="200" aria-selected="false" class="flt-option">€200</button>
+                        <button type="button" role="option" data-value="300" aria-selected="false" class="flt-option">€300</button>
+                    </div>
+                </div>
             </div>
             <div class="flt-field flt-floors">
                 <span class="flt-label" id="flt-floor-label"><?= t(['ru'=>'Этаж','en'=>'Floor','de'=>'Etage']) ?></span>
-                <div class="flt-dropdown" id="flt-floor-dd">
-                    <button type="button" class="flt-dropdown-toggle form-select form-select-sm" id="flt-floor-toggle" aria-haspopup="true" aria-expanded="false" aria-labelledby="flt-floor-label flt-floor-toggle">
-                        <span id="flt-floor-text"><?= t(['ru'=>'Все этажи','en'=>'All floors','de'=>'Alle Etagen']) ?></span>
+                <div class="flt-dropdown" id="flt-floor-dd" data-dropdown>
+                    <button type="button" class="flt-dropdown-toggle" id="flt-floor-toggle" aria-haspopup="true" aria-expanded="false" aria-labelledby="flt-floor-label flt-floor-toggle">
+                        <span class="flt-dropdown-label" id="flt-floor-text"><?= t(['ru'=>'Все этажи','en'=>'All floors','de'=>'Alle Etagen']) ?></span>
                     </button>
-                    <div class="flt-dropdown-menu d-none" id="flt-floor-menu" role="group" aria-labelledby="flt-floor-label">
+                    <div class="flt-dropdown-menu flt-dropdown-menu--row d-none" id="flt-floor-menu" role="group" aria-labelledby="flt-floor-label">
                         <?php for ($f = 1; $f <= 3; $f++): ?>
                         <div class="form-check form-check-inline">
                             <input class="form-check-input flt-floor" type="checkbox" id="flt-floor-<?= $f ?>" value="<?= $f ?>">

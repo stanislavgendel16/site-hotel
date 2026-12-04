@@ -1,4 +1,4 @@
-/* TOPTIME apartment catalog filters — client-side, no reload. */
+/* TOPTIME apartment catalog filters — client-side, no reload. Custom dropdowns. */
 document.addEventListener('DOMContentLoaded', function () {
     var bar = document.getElementById('room-filters');
     var grid = document.getElementById('rooms-grid');
@@ -6,12 +6,10 @@ document.addEventListener('DOMContentLoaded', function () {
     var guests = document.getElementById('flt-guests');
     var bedrooms = document.getElementById('flt-bedrooms');
     var price = document.getElementById('flt-price');
+    var floors = Array.prototype.slice.call(bar.querySelectorAll('.flt-floor'));
+    var floorText = document.getElementById('flt-floor-text');
     var sauna = document.getElementById('flt-sauna');
     var balcony = document.getElementById('flt-balcony');
-    var floors = Array.prototype.slice.call(bar.querySelectorAll('.flt-floor'));
-    var floorToggle = document.getElementById('flt-floor-toggle');
-    var floorMenu = document.getElementById('flt-floor-menu');
-    var floorText = document.getElementById('flt-floor-text');
     var reset = document.getElementById('flt-reset');
     var count = document.getElementById('flt-count');
     var empty = document.getElementById('flt-empty');
@@ -19,6 +17,11 @@ document.addEventListener('DOMContentLoaded', function () {
     var total = cards.length;
 
     var lang = (document.documentElement.getAttribute('lang') || 'ru').slice(0, 2);
+    function countText(n) {
+        if (lang === 'de') return n + ' von ' + total;
+        if (lang === 'en') return 'Showing ' + n + ' of ' + total;
+        return 'Показано ' + n + ' из ' + total;
+    }
     var FLOOR_TXT = {
         all: { ru: 'Все этажи', en: 'All floors', de: 'Alle Etagen' },
         one: { ru: 'Этаж', en: 'Floor', de: 'Etage' },
@@ -31,34 +34,60 @@ document.addEventListener('DOMContentLoaded', function () {
         if (sel.length === 1) return FLOOR_TXT.one[L] + ' ' + sel[0];
         return FLOOR_TXT.many[L] + ' ' + sel.join(', ');
     }
-    function closeFloorMenu() {
-        if (!floorMenu || !floorToggle) return;
-        floorMenu.classList.add('d-none');
-        floorToggle.setAttribute('aria-expanded', 'false');
+
+    /* Generic custom dropdowns: toggle, single-select options, close-all. */
+    var dropdowns = Array.prototype.slice.call(bar.querySelectorAll('[data-dropdown]'));
+    function closeMenu(dd) {
+        var m = dd.querySelector('.flt-dropdown-menu');
+        var t = dd.querySelector('.flt-dropdown-toggle');
+        if (m) m.classList.add('d-none');
+        if (t) t.setAttribute('aria-expanded', 'false');
     }
-    if (floorToggle && floorMenu) {
-        floorToggle.addEventListener('click', function (ev) {
-            ev.stopPropagation();
-            var open = floorMenu.classList.toggle('d-none');
-            floorToggle.setAttribute('aria-expanded', open ? 'false' : 'true');
-        });
-        document.addEventListener('click', function (ev) {
-            if (!document.getElementById('flt-floor-dd').contains(ev.target)) closeFloorMenu();
-        });
-        document.addEventListener('keydown', function (ev) {
-            if (ev.key === 'Escape') closeFloorMenu();
-        });
+    function closeAll(except) {
+        dropdowns.forEach(function (dd) { if (dd !== except) closeMenu(dd); });
     }
-    function countText(n) {
-        if (lang === 'de') return n + ' von ' + total;
-        if (lang === 'en') return 'Showing ' + n + ' of ' + total;
-        return 'Показано ' + n + ' из ' + total;
+    dropdowns.forEach(function (dd) {
+        var t = dd.querySelector('.flt-dropdown-toggle');
+        var m = dd.querySelector('.flt-dropdown-menu');
+        if (t && m) t.addEventListener('click', function () {
+            var willOpen = m.classList.contains('d-none');
+            closeAll(dd);
+            m.classList.toggle('d-none', !willOpen);
+            t.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+        });
+        Array.prototype.forEach.call(dd.querySelectorAll('.flt-option'), function (o) {
+            o.addEventListener('click', function () {
+                Array.prototype.forEach.call(dd.querySelectorAll('.flt-option'), function (x) {
+                    x.classList.remove('is-active');
+                    x.setAttribute('aria-selected', 'false');
+                });
+                o.classList.add('is-active');
+                o.setAttribute('aria-selected', 'true');
+                if (t) {
+                    t.setAttribute('data-value', o.getAttribute('data-value'));
+                    var lab = t.querySelector('.flt-dropdown-label');
+                    if (lab) lab.textContent = o.textContent;
+                }
+                closeAll(null);
+                apply();
+            });
+        });
+    });
+    document.addEventListener('click', function (ev) {
+        if (!bar.contains(ev.target)) closeAll(null);
+    });
+    document.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Escape') closeAll(null);
+    });
+
+    function dropValue(el) {
+        return el ? +(el.getAttribute('data-value') || 0) : 0;
     }
 
     function apply() {
-        var minGuests = guests ? +guests.value : 0;
-        var minBed = bedrooms ? +bedrooms.value : 0;
-        var maxPrice = price ? +price.value : 0;
+        var minGuests = dropValue(guests);
+        var minBed = dropValue(bedrooms);
+        var maxPrice = dropValue(price);
         var needSauna = !!(sauna && sauna.checked);
         var needBalcony = !!(balcony && balcony.checked);
         var wantFloors = floors.filter(function (c) { return c.checked; }).map(function (c) { return c.value; });
@@ -81,12 +110,23 @@ document.addEventListener('DOMContentLoaded', function () {
 
     ['change', 'input'].forEach(function (ev) { bar.addEventListener(ev, apply); });
     if (reset) reset.addEventListener('click', function () {
-        if (guests) guests.value = '0';
-        if (bedrooms) bedrooms.value = '0';
-        if (price) price.value = '0';
+        [guests, bedrooms, price].forEach(function (t) {
+            if (!t) return;
+            t.setAttribute('data-value', '0');
+            var dd = t.closest('[data-dropdown]');
+            if (!dd) return;
+            var opts = dd.querySelectorAll('.flt-option');
+            Array.prototype.forEach.call(opts, function (x, i) {
+                x.classList.toggle('is-active', i === 0);
+                x.setAttribute('aria-selected', i === 0 ? 'true' : 'false');
+            });
+            var lab = t.querySelector('.flt-dropdown-label');
+            if (lab && opts[0]) lab.textContent = opts[0].textContent;
+        });
+        floors.forEach(function (c) { c.checked = false; });
         if (sauna) sauna.checked = false;
         if (balcony) balcony.checked = false;
-        floors.forEach(function (c) { c.checked = false; });
+        closeAll(null);
         apply();
     });
     apply();
