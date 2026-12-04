@@ -14,6 +14,16 @@ $csrfToken = $_SESSION['admin_csrf'];
 $message = '';
 $error = '';
 
+// Rooms for the homepage slider selector.
+$allRooms = [];
+try {
+    $allRooms = getDB()->query('SELECT id, name_ru, name_en, is_active, sort_order FROM rooms ORDER BY sort_order, id')->fetchAll();
+} catch (Throwable $e) {
+    $allRooms = [];
+}
+$homeSliderRooms = json_decode((string)getSetting('home_slider_rooms', ''), true);
+$homeSliderRooms = is_array($homeSliderRooms) ? array_map('intval', $homeSliderRooms) : [];
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!hash_equals($csrfToken, (string)($_POST['csrf_token'] ?? ''))) {
         $error = adminT('form_expired');
@@ -51,6 +61,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 }
                 $stmt->execute(['favicon_path', 'assets/uploads/' . $filename]);
                 $message = adminT('favicon_updated');
+            } elseif ($action === 'save_home_slider') {
+                $ids = array_values(array_filter(array_map('intval', (array)($_POST['home_slider_rooms'] ?? []))));
+                $stmt->execute(['home_slider_rooms', json_encode($ids)]);
+                $homeSliderRooms = $ids;
+                $message = 'Слайдер главной обновлён: выбрано ' . count($ids);
             } else {
                 $keys = ['site_name', 'address', 'phone', 'email', 'smoobu_embed_code'];
                 foreach ($keys as $key) {
@@ -131,6 +146,37 @@ function s($key, $default = '') {
                 </div>
             </div>
             
+            <form method="post" class="card border-0 shadow-sm mb-4">
+                <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
+                <input type="hidden" name="action" value="save_home_slider">
+                <div class="card-body">
+                    <h2 class="h5 mb-1">Слайдер апартаментов на главной</h2>
+                    <p class="text-muted small mb-3">Отметьте, какие апартаменты показывать в слайдере на главной (порядок — как в списке). Ничего не выбрано — показываются избранные («На главной» в карточке апартамента).</p>
+                    <?php if ($allRooms): ?>
+                    <div class="row g-2 mb-3">
+                        <?php foreach ($allRooms as $r): ?>
+                        <div class="col-md-6">
+                            <div class="form-check">
+                                <input class="form-check-input home-slider-check" type="checkbox" name="home_slider_rooms[]" value="<?= (int)$r['id'] ?>" id="hsr<?= (int)$r['id'] ?>" <?= in_array((int)$r['id'], $homeSliderRooms, true) ? 'checked' : '' ?>>
+                                <label class="form-check-label" for="hsr<?= (int)$r['id'] ?>">
+                                    <?= e($r['name_ru']) ?>
+                                    <?php if (empty($r['is_active'])): ?><span class="badge bg-secondary ms-1">скрыт</span><?php endif; ?>
+                                </label>
+                            </div>
+                        </div>
+                        <?php endforeach; ?>
+                    </div>
+                    <div class="mb-3">
+                        <button type="button" class="btn btn-sm btn-outline-secondary" onclick="document.querySelectorAll('.home-slider-check').forEach(c=>c.checked=true)">Выбрать все</button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary" onclick="document.querySelectorAll('.home-slider-check').forEach(c=>c.checked=false)">Снять все</button>
+                    </div>
+                    <?php else: ?>
+                    <p class="text-muted">Нет связи с БД — список недоступен.</p>
+                    <?php endif; ?>
+                    <button type="submit" class="btn btn-dark">Сохранить слайдер</button>
+                </div>
+            </form>
+
             <form method="post" class="card border-0 shadow-sm">
                 <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
                 <input type="hidden" name="action" value="save_settings">

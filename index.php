@@ -34,11 +34,22 @@ $pageDescription = t([
     'de' => 'Self-Check-in Apartments in Tirol. 10 moderne Wohnungen in Reith bei Seefeld. Online buchen 24/7.'
 ]);
 
-// Featured rooms for the homepage cards.
+// Rooms for the homepage slider: explicit admin selection first,
+// featured rooms when the selection is empty.
 $featuredRooms = [];
 try {
-    $stmt = getDB()->query('SELECT * FROM rooms WHERE is_active = 1 AND is_featured = 1 ORDER BY sort_order LIMIT 3');
-    $featuredRooms = $stmt->fetchAll();
+    $sliderIds = json_decode((string)getSetting('home_slider_rooms', ''), true);
+    $sliderIds = is_array($sliderIds) ? array_values(array_filter(array_map('intval', $sliderIds))) : [];
+    if ($sliderIds) {
+        $placeholders = implode(',', array_fill(0, count($sliderIds), '?'));
+        $stmt = getDB()->prepare("SELECT * FROM rooms WHERE is_active = 1 AND id IN ($placeholders) ORDER BY FIELD(id, $placeholders)");
+        $stmt->execute(array_merge($sliderIds, $sliderIds));
+        $featuredRooms = $stmt->fetchAll();
+    }
+    if (!$featuredRooms) {
+        $stmt = getDB()->query('SELECT * FROM rooms WHERE is_active = 1 AND is_featured = 1 ORDER BY sort_order');
+        $featuredRooms = $stmt->fetchAll();
+    }
 } catch (Exception $e) {
     // fallback data if DB not connected
     $featuredRooms = [
@@ -163,41 +174,36 @@ require_once __DIR__ . '/includes/header.php';
     </div>
 </section>
 
-<!-- Features -->
-<section class="section bg-sand">
+<!-- Advantages -->
+<section class="section bg-sand adv-section">
     <div class="container">
-        <div class="row g-4 text-center">
+        <div class="row g-4 g-lg-5">
             <div class="col-md-4">
-                <div class="feature-box">
-                    <div class="feature-icon"><?= icon('key') ?></div>
-                    <h4 class="h5 mb-2" data-inline-key="feat-1-title"><?= t(['ru'=>'Самозаселение 24/7','en'=>'Self check-in 24/7','de'=>'Self-Check-in 24/7']) ?></h4>
-                    <p class="text-muted small mb-0" data-inline-key="feat-1-text">
-                        <?= t(['ru'=>'Нет ресепшена. Ключи, инструкции и поддержка — через телефон.','en'=>'No reception. Keys, instructions and support via phone.','de'=>'Kein Empfang. Schlüssel, Anweisungen und Support per Telefon.']) ?>
-                    </p>
+                <div class="adv-item">
+                    <div class="adv-icon"><?= icon('key') ?></div>
+                    <h3 class="adv-title" data-inline-key="feat-1-title"><?= t(['ru'=>'Самозаселение 24/7','en'=>'Self check-in 24/7','de'=>'Self-Check-in 24/7']) ?></h3>
+                    <p class="adv-text" data-inline-key="feat-1-text"><?= t(['ru'=>'Нет ресепшена. Ключи, инструкции и поддержка — через телефон.','en'=>'No reception. Keys, instructions and support via phone.','de'=>'Kein Empfang. Schlüssel, Anweisungen und Support per Telefon.']) ?></p>
                 </div>
             </div>
             <div class="col-md-4">
-                <div class="feature-box">
-                    <div class="feature-icon"><?= icon('home') ?></div>
-                    <h4 class="h5 mb-2" data-inline-key="feat-2-title"><?= t(['ru'=>'Как дома','en'=>'Like home','de'=>'Wie zu Hause']) ?></h4>
-                    <p class="text-muted small mb-0" data-inline-key="feat-2-text">
-                        <?= t(['ru'=>'Полная кухня, посуда, кофемашина, холодильник, интернет. Всё для комфортной жизни.','en'=>'Full kitchen, dishes, coffee machine, fridge, internet. Everything for comfortable living.','de'=>'Volle Küche, Geschirr, Kaffeemaschine, Kühlschrank, Internet. Alles für angenehmes Wohnen.']) ?>
-                    </p>
+                <div class="adv-item">
+                    <div class="adv-icon"><?= icon('home') ?></div>
+                    <h3 class="adv-title" data-inline-key="feat-2-title"><?= t(['ru'=>'Как дома','en'=>'Like home','de'=>'Wie zu Hause']) ?></h3>
+                    <p class="adv-text" data-inline-key="feat-2-text"><?= t(['ru'=>'Полная кухня, посуда, кофемашина, холодильник, интернет. Всё для комфортной жизни.','en'=>'Full kitchen, dishes, coffee machine, fridge, internet. Everything for comfortable living.','de'=>'Volle Küche, Geschirr, Kaffeemaschine, Kühlschrank, Internet. Alles für angenehmes Wohnen.']) ?></p>
                 </div>
             </div>
             <div class="col-md-4">
-                <div class="feature-box">
-                    <div class="feature-icon"><?= icon('mountain') ?></div>
-                    <h4 class="h5 mb-2" data-inline-key="feat-3-title"><?= t(['ru'=>'Идеальная локация','en'=>'Perfect location','de'=>'Perfekte Lage']) ?></h4>
-                    <p class="text-muted small mb-0" data-inline-key="feat-3-text">
-                        <?= t(['ru'=>'Эпицентр лыжных трасс и Via Claudia Augusta. Тихо, но рядом со всем.','en'=>'Epicentre of ski slopes and Via Claudia Augusta. Quiet, yet close to everything.','de'=>'Zentrum der Skipisten und Via Claudia Augusta. Ruhig, aber nah an allem.']) ?>
-                    </p>
+                <div class="adv-item">
+                    <div class="adv-icon"><?= icon('mountain') ?></div>
+                    <h3 class="adv-title" data-inline-key="feat-3-title"><?= t(['ru'=>'Идеальная локация','en'=>'Perfect location','de'=>'Perfekte Lage']) ?></h3>
+                    <p class="adv-text" data-inline-key="feat-3-text"><?= t(['ru'=>'Эпицентр лыжных трасс и Via Claudia Augusta. Тихо, но рядом со всем.','en'=>'Epicentre of ski slopes and Via Claudia Augusta. Quiet, yet close to everything.','de'=>'Zentrum der Skipisten und Via Claudia Augusta. Ruhig, aber nah an allem.']) ?></p>
                 </div>
             </div>
         </div>
     </div>
 </section>
 
+<?php if ($featuredRooms): ?>
 <!-- Featured Apartments -->
 <section class="section">
     <div class="container">
@@ -214,9 +220,10 @@ require_once __DIR__ . '/includes/header.php';
             </a>
         </div>
 
-        <div class="row g-4" data-no-inline-edit title="Карточки правятся в Админка → Апартаменты">
-            <?php foreach ($featuredRooms as $room): ?>
-            <div class="col-md-4">
+        <div class="room-slider-wrap">
+            <div class="room-slider" id="homeRoomSlider" data-no-inline-edit title="Карточки правятся в Админка → Апартаменты; состав — в Настройки → Слайдер главной">
+                <?php foreach ($featuredRooms as $room): ?>
+                <div class="room-slide">
                 <a href="<?= url('apartment.php?slug=' . urlencode($room['slug'])) ?>" class="text-decoration-none text-dark">
                     <div class="room-card">
                         <div class="room-card-img img-placeholder">
@@ -250,7 +257,67 @@ require_once __DIR__ . '/includes/header.php';
                     </div>
                 </a>
             </div>
-            <?php endforeach; ?>
+                <?php endforeach; ?>
+            </div>
+            <button type="button" class="room-slider-arrow prev" data-target="homeRoomSlider" data-dir="-1" aria-label="<?= e(t(['ru'=>'Назад','en'=>'Previous','de'=>'Zurück'])) ?>"><?= icon('arrow-left') ?></button>
+            <button type="button" class="room-slider-arrow next" data-target="homeRoomSlider" data-dir="1" aria-label="<?= e(t(['ru'=>'Далее','en'=>'Next','de'=>'Weiter'])) ?>"><?= icon('arrow-right') ?></button>
+        </div>
+    </div>
+</section>
+<?php endif; ?>
+<script>
+document.querySelectorAll('.room-slider-arrow').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+        var slider = document.getElementById(btn.getAttribute('data-target'));
+        if (!slider) return;
+        var slide = slider.querySelector('.room-slide');
+        var step = slide ? slide.getBoundingClientRect().width + 24 : 320;
+        slider.scrollBy({left: step * parseInt(btn.getAttribute('data-dir'), 10), behavior: 'smooth'});
+    });
+});
+</script>
+
+<!-- Check-in steps -->
+<section class="section steps-section">
+    <div class="container">
+        <div class="row g-4 g-lg-5">
+            <div class="col-lg-5">
+                <p class="steps-eyebrow" data-inline-key="steps-eyebrow"><?= t(['ru'=>'Как проходит заезд','en'=>'How check-in works','de'=>'So läuft die Anreise']) ?></p>
+                <h2 class="steps-title" data-inline-key="steps-title"><?= t(['ru'=>'Четыре шага,<br>и вы внутри.','en'=>"Four steps,<br>and you're in.",'de'=>'Vier Schritte,<br>und Sie sind drin.']) ?></h2>
+                <a href="<?= url('stay.php') ?>" class="btn btn-dark steps-btn" data-inline-key="steps-btn"><?= t(['ru'=>'Как устроен заезд','en'=>'More about your stay','de'=>'Mehr über Ihre Anreise']) ?> <?= icon('arrow-right', 'ms-1') ?></a>
+            </div>
+            <div class="col-lg-7">
+                <ol class="steps-list">
+                    <li>
+                        <span class="steps-num" aria-hidden="true">01</span>
+                        <div>
+                            <h3 data-inline-key="step-1-title"><?= t(['ru'=>'Даты','en'=>'Dates','de'=>'Termine']) ?></h3>
+                            <p data-inline-key="step-1-text"><?= t(['ru'=>'Выбираете квартиру и ночи. Умный модуль на сайте считает цену. Живые брони пойдут в Smoobu, туда же — с Booking.com.','en'=>'Pick your apartment and nights. The smart module on the site calculates the price. Live bookings go to Smoobu — same as from Booking.com.','de'=>'Wählen Sie Apartment und Nächte. Das smarte Modul auf der Seite berechnet den Preis. Live-Buchungen gehen nach Smoobu — genauso wie von Booking.com.']) ?></p>
+                        </div>
+                    </li>
+                    <li>
+                        <span class="steps-num" aria-hidden="true">02</span>
+                        <div>
+                            <h3 data-inline-key="step-2-title"><?= t(['ru'=>'Оплата','en'=>'Payment','de'=>'Zahlung']) ?></h3>
+                            <p data-inline-key="step-2-text"><?= t(['ru'=>'Подтверждение и счёт приходят из программы. Этот сайт пока не списывает деньги.','en'=>"Confirmation and invoice arrive from the software. This site doesn't charge your card yet.",'de'=>'Bestätigung und Rechnung kommen aus dem Programm. Diese Seite bucht noch kein Geld ab.']) ?></p>
+                        </div>
+                    </li>
+                    <li>
+                        <span class="steps-num" aria-hidden="true">03</span>
+                        <div>
+                            <h3 data-inline-key="step-3-title"><?= t(['ru'=>'Код','en'=>'Code','de'=>'Code']) ?></h3>
+                            <p data-inline-key="step-3-text"><?= t(['ru'=>'До приезда приходит инструкция: двор, дверь, квартира, мусор, тишина. Заезд и выезд круглосуточно.','en'=>'Before arrival you get instructions: yard, door, apartment, trash, quiet hours. Check-in and check-out around the clock.','de'=>'Vor der Anreise kommt die Anleitung: Hof, Tür, Apartment, Müll, Ruhezeiten. An- und Abreise rund um die Uhr.']) ?></p>
+                        </div>
+                    </li>
+                    <li>
+                        <span class="steps-num" aria-hidden="true">04</span>
+                        <div>
+                            <h3 data-inline-key="step-4-title"><?= t(['ru'=>'Отзыв','en'=>'Review','de'=>'Bewertung']) ?></h3>
+                            <p data-inline-key="step-4-text"><?= t(['ru'=>'После выезда программа просит пару строк. Сюда попадают только те, что мы сами решим опубликовать.','en'=>'After check-out the software asks for a couple of lines. Only what we choose to publish lands here.','de'=>'Nach der Abreise bittet das Programm um ein paar Zeilen. Hier landet nur, was wir veröffentlichen.']) ?></p>
+                        </div>
+                    </li>
+                </ol>
+            </div>
         </div>
     </div>
 </section>
