@@ -1684,3 +1684,17 @@ button.flt-dropdown-toggle:hover { border-color: var(--color-oak-light); }
 }
 .flt-option:hover { background: var(--color-sand); }
 .flt-option.is-active { background: var(--color-oak); color: #fff; }
+
+/* v2.6.4 form dropdowns: scroll menu, bare toggle for booking widget */
+.flt-dropdown-menu--scroll { max-height: 248px; overflow-y: auto; }
+.flt-dropdown-toggle--bare {
+    border: 0;
+    background-color: transparent;
+    border-radius: 0;
+    padding: 0.2rem 1.7rem 0.2rem 0;
+    font-size: 1rem;
+}
+.flt-dropdown-toggle--bare:hover { border: 0; }
+.flt-dropdown-toggle--bare:focus-visible { box-shadow: none; border: 0; outline: 0; text-decoration: underline; text-underline-offset: 4px; }
+.flt-dropdown-toggle--bare[aria-expanded="true"] { border: 0; box-shadow: none; }
+.bw-field .flt-dropdown { width: 100%; }

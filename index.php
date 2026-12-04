@@ -149,20 +149,32 @@ require_once __DIR__ . '/includes/header.php';
             </label>
             <label class="bw-field">
                 <span class="bw-label"><?= t(['ru'=>'Взрослые','en'=>'Adults','de'=>'Erwachsene']) ?></span>
-                <select name="adults" id="bw-adults" class="bw-control bw-select">
-                    <?php for ($i = 1; $i <= 8; $i++): ?>
-                    <option value="<?= $i ?>" <?= $i === 2 ? 'selected' : '' ?>><?= $i ?> <?= e(adultWord($i)) ?></option>
-                    <?php endfor; ?>
-                </select>
+                <input type="hidden" name="adults" id="bw-adults" value="2">
+                <div class="flt-dropdown" data-dropdown="form">
+                    <button type="button" class="flt-dropdown-toggle flt-dropdown-toggle--bare" data-hidden="bw-adults" data-value="2" aria-haspopup="listbox" aria-expanded="false">
+                        <span class="flt-dropdown-label">2 <?= e(adultWord(2)) ?></span>
+                    </button>
+                    <div class="flt-dropdown-menu flt-dropdown-menu--scroll d-none" role="listbox">
+                        <?php for ($i = 1; $i <= 8; $i++): ?>
+                        <button type="button" role="option" data-value="<?= $i ?>" aria-selected="<?= $i === 2 ? 'true' : 'false' ?>" class="flt-option<?= $i === 2 ? ' is-active' : '' ?>"><?= $i ?> <?= e(adultWord($i)) ?></button>
+                        <?php endfor; ?>
+                    </div>
+                </div>
             </label>
             <label class="bw-field">
                 <span class="bw-label"><?= t(['ru'=>'Дети','en'=>'Children','de'=>'Kinder']) ?></span>
-                <select name="children" id="bw-children" class="bw-control bw-select">
-                    <option value="0" selected><?= e(noChildrenLabel()) ?></option>
-                    <?php for ($i = 1; $i <= 4; $i++): ?>
-                    <option value="<?= $i ?>"><?= $i ?> <?= e(childWord($i)) ?></option>
-                    <?php endfor; ?>
-                </select>
+                <input type="hidden" name="children" id="bw-children" value="0">
+                <div class="flt-dropdown" data-dropdown="form">
+                    <button type="button" class="flt-dropdown-toggle flt-dropdown-toggle--bare" data-hidden="bw-children" data-value="0" aria-haspopup="listbox" aria-expanded="false">
+                        <span class="flt-dropdown-label"><?= e(noChildrenLabel()) ?></span>
+                    </button>
+                    <div class="flt-dropdown-menu flt-dropdown-menu--scroll d-none" role="listbox">
+                        <button type="button" role="option" data-value="0" aria-selected="true" class="flt-option is-active"><?= e(noChildrenLabel()) ?></button>
+                        <?php for ($i = 1; $i <= 4; $i++): ?>
+                        <button type="button" role="option" data-value="<?= $i ?>" aria-selected="false" class="flt-option"><?= $i ?> <?= e(childWord($i)) ?></button>
+                        <?php endfor; ?>
+                    </div>
+                </div>
             </label>
             <div class="bw-action">
                 <button type="submit" class="bw-submit">
@@ -654,6 +666,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
 <script src="<?= url('assets/js/hero-slider.js') ?>" defer></script>
 <script src="<?= url('assets/js/date-picker.js') ?>" defer></script>
+<script src="<?= url('assets/js/dropdown.js') ?>" defer></script>
 
 
 <?php require_once __DIR__ . '/includes/footer.php'; ?>

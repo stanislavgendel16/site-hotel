@@ -92,36 +92,59 @@ require_once __DIR__ . '/includes/header.php';
                             </div>
                             <div class="col-md-4">
                                 <label class="form-label"><?= t(['ru'=>'Взрослые','en'=>'Adults','de'=>'Erwachsene']) ?></label>
-                                <select class="form-select" name="adults">
-                                    <?php for ($i = 1; $i <= 8; $i++): ?>
-                                    <option value="<?= $i ?>" <?= $i === $prefillAdults ? 'selected' : '' ?>><?= $i ?> <?= e(adultWord($i)) ?></option>
-                                    <?php endfor; ?>
-                                </select>
+                                <input type="hidden" name="adults" id="bk-adults" value="<?= $prefillAdults ?>">
+                                <div class="flt-dropdown" data-dropdown="form">
+                                    <button type="button" class="flt-dropdown-toggle" data-hidden="bk-adults" data-value="<?= $prefillAdults ?>" aria-haspopup="listbox" aria-expanded="false">
+                                        <span class="flt-dropdown-label"><?= $prefillAdults ?> <?= e(adultWord($prefillAdults)) ?></span>
+                                    </button>
+                                    <div class="flt-dropdown-menu flt-dropdown-menu--scroll d-none" role="listbox">
+                                        <?php for ($i = 1; $i <= 8; $i++): ?>
+                                        <button type="button" role="option" data-value="<?= $i ?>" aria-selected="<?= $i === $prefillAdults ? 'true' : 'false' ?>" class="flt-option<?= $i === $prefillAdults ? ' is-active' : '' ?>"><?= $i ?> <?= e(adultWord($i)) ?></button>
+                                        <?php endfor; ?>
+                                    </div>
+                                </div>
                             </div>
                             <div class="col-md-4">
                                 <label class="form-label"><?= t(['ru'=>'Дети','en'=>'Children','de'=>'Kinder']) ?></label>
-                                <select class="form-select" name="children">
-                                    <option value="0" <?= $prefillChildren === 0 ? 'selected' : '' ?>><?= e(noChildrenLabel()) ?></option>
-                                    <?php for ($i = 1; $i <= 4; $i++): ?>
-                                    <option value="<?= $i ?>" <?= $i === $prefillChildren ? 'selected' : '' ?>><?= $i ?> <?= e(childWord($i)) ?></option>
-                                    <?php endfor; ?>
-                                </select>
+                                <input type="hidden" name="children" id="bk-children" value="<?= $prefillChildren ?>">
+                                <div class="flt-dropdown" data-dropdown="form">
+                                    <button type="button" class="flt-dropdown-toggle" data-hidden="bk-children" data-value="<?= $prefillChildren ?>" aria-haspopup="listbox" aria-expanded="false">
+                                        <span class="flt-dropdown-label"><?= $prefillChildren === 0 ? e(noChildrenLabel()) : ($prefillChildren . ' ' . e(childWord($prefillChildren))) ?></span>
+                                    </button>
+                                    <div class="flt-dropdown-menu flt-dropdown-menu--scroll d-none" role="listbox">
+                                        <button type="button" role="option" data-value="0" aria-selected="<?= $prefillChildren === 0 ? 'true' : 'false' ?>" class="flt-option<?= $prefillChildren === 0 ? ' is-active' : '' ?>"><?= e(noChildrenLabel()) ?></button>
+                                        <?php for ($i = 1; $i <= 4; $i++): ?>
+                                        <button type="button" role="option" data-value="<?= $i ?>" aria-selected="<?= $i === $prefillChildren ? 'true' : 'false' ?>" class="flt-option<?= $i === $prefillChildren ? ' is-active' : '' ?>"><?= $i ?> <?= e(childWord($i)) ?></button>
+                                        <?php endfor; ?>
+                                    </div>
+                                </div>
                             </div>
                             <div class="col-md-4">
                                 <label class="form-label"><?= t(['ru'=>'Апартамент','en'=>'Apartment','de'=>'Apartment']) ?></label>
-                                <select class="form-select" name="apartment">
-                                    <option value=""><?= t(['ru'=>'Любой доступный','en'=>'Any available','de'=>'Beliebig verfügbar']) ?></option>
-                                    <?php if ($bookingRooms): ?>
-                                        <?php foreach ($bookingRooms as $br): ?>
-                                        <option value="<?= e($br['slug']) ?>" <?= $br['slug'] === $prefillApartment ? 'selected' : '' ?>><?= e(t(['ru' => $br['name_ru'], 'en' => $br['name_en'] ?? $br['name_ru']])) ?></option>
+                                <?php
+                                $apartmentOptions = [['slug' => '', 'label' => t(['ru'=>'Любой доступный','en'=>'Any available','de'=>'Beliebig verfügbar'])]];
+                                if ($bookingRooms) {
+                                    foreach ($bookingRooms as $br) $apartmentOptions[] = ['slug' => $br['slug'], 'label' => t(['ru' => $br['name_ru'], 'en' => $br['name_en'] ?? $br['name_ru']])];
+                                } else {
+                                    $apartmentOptions[] = ['slug' => 'alm', 'label' => 'Alm'];
+                                    $apartmentOptions[] = ['slug' => 'gipfel', 'label' => 'Gipfel'];
+                                    $apartmentOptions[] = ['slug' => 'wetterstein', 'label' => 'Wetterstein (Sauna)'];
+                                    $apartmentOptions[] = ['slug' => 'deluxe', 'label' => 'Deluxe Suite'];
+                                }
+                                $prefillApartmentLabel = $apartmentOptions[0]['label'];
+                                foreach ($apartmentOptions as $ao) { if ($ao['slug'] === $prefillApartment) $prefillApartmentLabel = $ao['label']; }
+                                ?>
+                                <input type="hidden" name="apartment" id="bk-apartment" value="<?= e($prefillApartment) ?>">
+                                <div class="flt-dropdown" data-dropdown="form">
+                                    <button type="button" class="flt-dropdown-toggle" data-hidden="bk-apartment" data-value="<?= e($prefillApartment) ?>" aria-haspopup="listbox" aria-expanded="false">
+                                        <span class="flt-dropdown-label"><?= e($prefillApartmentLabel) ?></span>
+                                    </button>
+                                    <div class="flt-dropdown-menu flt-dropdown-menu--scroll d-none" role="listbox">
+                                        <?php foreach ($apartmentOptions as $ao): ?>
+                                        <button type="button" role="option" data-value="<?= e($ao['slug']) ?>" aria-selected="<?= $ao['slug'] === $prefillApartment ? 'true' : 'false' ?>" class="flt-option<?= $ao['slug'] === $prefillApartment ? ' is-active' : '' ?>"><?= e($ao['label']) ?></button>
                                         <?php endforeach; ?>
-                                    <?php else: ?>
-                                        <option value="alm" <?= $prefillApartment === 'alm' ? 'selected' : '' ?>>Alm</option>
-                                        <option value="gipfel" <?= $prefillApartment === 'gipfel' ? 'selected' : '' ?>>Gipfel</option>
-                                        <option value="wetterstein" <?= $prefillApartment === 'wetterstein' ? 'selected' : '' ?>>Wetterstein (Sauna)</option>
-                                        <option value="deluxe" <?= $prefillApartment === 'deluxe' ? 'selected' : '' ?>>Deluxe Suite</option>
-                                    <?php endif; ?>
-                                </select>
+                                    </div>
+                                </div>
                             </div>
                             <div class="col-12">
                                 <label class="form-label"><?= t(['ru'=>'Имя','en'=>'Name','de'=>'Name']) ?></label>
@@ -180,6 +203,7 @@ require_once __DIR__ . '/includes/header.php';
     </div>
 </section>
 
+<script src="<?= url('assets/js/dropdown.js') ?>" defer></script>
 <script>
 document.getElementById('booking-stub')?.addEventListener('submit', function(e) {
     e.preventDefault();
