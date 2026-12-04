@@ -1711,3 +1711,10 @@ main a.content-link:hover { color: var(--color-ink); }
 main a.content-link:visited { color: var(--color-oak); }
 main a.content-link .icon { transition: transform 0.25s ease; }
 main a.content-link:hover .icon { transform: translateX(3px); }
+
+/* v2.6.2: card price row pinned to bottom (slider + catalog) */
+.room-slide > a { display: block; height: 100%; }
+.room-card { display: flex; flex-direction: column; }
+.room-card-img { flex: none; }
+.room-card-body { flex: 1 1 auto; display: flex; flex-direction: column; }
+.room-card-body > .d-flex:last-child { margin-top: auto; }
