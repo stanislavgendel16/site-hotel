@@ -52,6 +52,14 @@ require_once __DIR__ . '/includes/header.php';
                                 <?= t(['ru'=>'Проверить','en'=>'Check','de'=>'Prüfen']) ?>
                             </button>
                         </form>
+                        <p class="sc-demo small text-muted mb-2">
+                            <?= t([
+                                'ru' => 'Нет кода под рукой? Попробуйте демо-код:',
+                                'en' => 'No code at hand? Try the demo code:',
+                                'de' => 'Kein Code zur Hand? Probieren Sie den Demo-Code:'
+                            ]) ?>
+                            <button type="button" class="sc-demo-code" id="scDemo" title="<?= e(t(['ru'=>'Вставить и проверить','en'=>'Fill in and check','de'=>'Einsetzen und prüfen'])) ?>">2004</button>
+                        </p>
                         <p class="sc-error d-none" id="scError" role="alert"></p>
                         <p class="small text-muted mb-0">
                             <?= t([

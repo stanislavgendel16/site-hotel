@@ -9,6 +9,7 @@ document.addEventListener('DOMContentLoaded', function () {
     var err = document.getElementById('scError');
     var again = document.getElementById('scAgain');
     var importBtn = document.getElementById('scImport');
+    var demoBtn = document.getElementById('scDemo');
     var lang = (document.documentElement.getAttribute('lang') || 'ru').slice(0, 2);
     if (['ru', 'en', 'de'].indexOf(lang) === -1) lang = 'ru';
 
@@ -97,6 +98,10 @@ document.addEventListener('DOMContentLoaded', function () {
                 } else fallback();
             }).catch(fallback);
         } else fallback();
+    });
+    if (demoBtn) demoBtn.addEventListener('click', function () {
+        if (input) input.value = demoBtn.textContent.trim();
+        verify(input ? input.value : '');
     });
     // Letter link flow: stay.php?code=XXXX auto-checks.
     try {
