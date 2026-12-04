@@ -184,11 +184,11 @@ function s($key, $default = '') {
                 <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
                 <input type="hidden" name="action" value="save_lobby">
                 <div class="card-body">
-                    <h2 class="h5 mb-1">Игровой зал на странице «Отель»</h2>
-                    <p class="text-muted small mb-3">Зал на 150–170 м² пока существует только в проекте. Пока галка стоит — блок виден на сайте; снимите, чтобы скрыть до открытия живого зала.</p>
+                    <h2 class="h5 mb-1">Лобби на странице «Отель»</h2>
+                    <p class="text-muted small mb-3">Лобби (зал 150–170 м²) пока существует только в проекте. Пока галка стоит — блок виден на сайте; снимите, чтобы скрыть.</p>
                     <div class="form-check mb-3">
                         <input class="form-check-input" type="checkbox" name="hotel_lobby_published" value="1" id="lobbyPub" <?= getSetting('hotel_lobby_published', '1') === '1' ? 'checked' : '' ?>>
-                        <label class="form-check-label" for="lobbyPub">Показывать блок игрового зала</label>
+                        <label class="form-check-label" for="lobbyPub">Показывать блок лобби</label>
                     </div>
                     <button type="submit" class="btn btn-dark">Сохранить</button>
                 </div>

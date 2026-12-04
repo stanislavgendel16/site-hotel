@@ -80,13 +80,9 @@ require_once __DIR__ . '/includes/header.php';
                 <img src="<?= e(url('assets/img/hotel/kitchen.jpg')) ?>" alt="<?= t(['ru'=>'Кухня в каждом апартаменте','en'=>'Kitchen in every apartment','de'=>'Küche in jedem Apartment']) ?>" loading="lazy">
                 <figcaption data-inline-key="hotel-cap-3"><?= t(['ru'=>'Кухня в каждом апартаменте','en'=>'Kitchen in every apartment','de'=>'Küche in jedem Apartment']) ?></figcaption>
             </figure>
-            <figure class="house-item" data-inline-image="hotel-stair">
+            <figure class="house-item house-wide" data-inline-image="hotel-stair">
                 <img src="<?= e(url('assets/img/hotel/stair.jpg')) ?>" alt="<?= t(['ru'=>'Лестница','en'=>'Staircase','de'=>'Treppe']) ?>" loading="lazy">
                 <figcaption data-inline-key="hotel-cap-4"><?= t(['ru'=>'Лестница','en'=>'Staircase','de'=>'Treppe']) ?></figcaption>
-            </figure>
-            <figure class="house-item" data-inline-image="hotel-games">
-                <img src="<?= e(url('assets/img/hotel/games.jpg')) ?>" alt="<?= t(['ru'=>'Игровая комната','en'=>'Games room','de'=>'Spielzimmer']) ?>" loading="lazy">
-                <figcaption data-inline-key="hotel-cap-5"><?= t(['ru'=>'Игровая комната','en'=>'Games room','de'=>'Spielzimmer']) ?></figcaption>
             </figure>
         </div>
     </div>
@@ -99,21 +95,21 @@ require_once __DIR__ . '/includes/header.php';
         <div class="row g-5 align-items-center">
             <div class="col-lg-6">
                 <figure class="lobby-photo" data-inline-image="hotel-lobby">
-                    <img src="<?= e(url('assets/img/hotel/lobby-games.jpg')) ?>" alt="<?= e(t(['ru'=>'Проект игрового зала','en'=>'Games hall project','de'=>'Spielsaal-Projekt'])) ?>" loading="lazy">
+                    <img src="<?= e(url('assets/img/hotel/lobby-games.jpg')) ?>" alt="<?= e(t(['ru'=>'Проект лобби','en'=>'Lobby project','de'=>'Lobby-Projekt'])) ?>" loading="lazy">
                 </figure>
             </div>
             <div class="col-lg-6">
-                <p class="house-kicker" data-inline-key="lobby-kicker"><?= t(['ru'=>'Игровая','en'=>'Games room','de'=>'Spielraum']) ?></p>
-                <h2 class="lobby-title" data-inline-key="lobby-title"><?= t(['ru'=>'Зал на 150–170 м². Пока на бумаге.','en'=>'A 150–170 m² hall. On paper for now.','de'=>'Ein Saal mit 150–170 m². Vorerst auf dem Papier.']) ?></h2>
+                <p class="house-kicker" data-inline-key="lobby-kicker"><?= t(['ru'=>'Лобби','en'=>'Lobby','de'=>'Lobby']) ?></p>
+                <h2 class="lobby-title" data-inline-key="lobby-title"><?= t(['ru'=>'Зал на 150–170 м².','en'=>'A 150–170 m² hall.','de'=>'Ein Saal mit 150–170 m².']) ?></h2>
                 <p class="section-subtitle mb-4" data-inline-key="lobby-text">
                     <?= t([
-                        'ru' => 'От настольных игр до экрана. Тот же зал можно накрыть для компании, учёбы или дня рождения.',
-                        'en' => 'From board games to the big screen. The same hall can be set for a company evening, a workshop or a birthday.',
-                        'de' => 'Von Brettspielen bis zur Leinwand. Derselbe Saal lässt sich für Firmenabende, Workshops oder Geburtstage eindecken.'
+                        'ru' => 'Современное и комфортное лобби: здесь можно поучиться в тишине или отдохнуть вечером. Зал подойдёт и под мероприятия — например, дни рождения.',
+                        'en' => 'A modern, comfortable lobby: study in quiet or unwind in the evening. The hall also works for events — birthdays, for example.',
+                        'de' => 'Eine moderne, komfortable Lobby: in Ruhe lernen oder abends entspannen. Der Saal eignet sich auch für Veranstaltungen — zum Beispiel Geburtstage.'
                     ]) ?>
                 </p>
                 <a href="<?= url('contacts.php') ?>" class="lobby-link" data-inline-key="lobby-link">
-                    <?= t(['ru'=>'Спросить про зал','en'=>'Ask about the hall','de'=>'Nach dem Saal fragen']) ?>
+                    <?= t(['ru'=>'Спросить про лобби','en'=>'Ask about the lobby','de'=>'Nach der Lobby fragen']) ?>
                 </a>
             </div>
         </div>
