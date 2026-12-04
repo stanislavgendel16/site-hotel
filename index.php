@@ -265,6 +265,7 @@ require_once __DIR__ . '/includes/header.php';
                                     от €<?= number_format((float)$room['price_from'], 0) ?>
                                     <small class="text-muted fw-normal fs-6">/ <?= t(['ru'=>'ночь','en'=>'night','de'=>'Nacht']) ?></small>
                                 </div>
+                                <span class="btn btn-outline-dark btn-sm"><?= t(['ru'=>'Подробнее','en'=>'Details','de'=>'Details']) ?> <?= icon('arrow-right', 'ms-1') ?></span>
                             </div>
                         </div>
                     </div>
@@ -398,22 +399,22 @@ require_once __DIR__ . '/includes/header.php';
                         <div class="step-card">
                             <span class="steps-num" aria-hidden="true">01</span>
                             <h3 data-inline-key="step-1-title"><?= t(['ru'=>'Даты','en'=>'Dates','de'=>'Termine']) ?></h3>
-                            <p data-inline-key="step-1-text"><?= t(['ru'=>'Выбираете квартиру и ночи. Умный модуль на сайте считает цену. Живые брони пойдут в Smoobu, туда же — с Booking.com.','en'=>'Pick your apartment and nights. The smart module on the site calculates the price. Live bookings go to Smoobu — same as from Booking.com.','de'=>'Wählen Sie Apartment und Nächte. Das smarte Modul auf der Seite berechnet den Preis. Live-Buchungen gehen nach Smoobu — genauso wie von Booking.com.']) ?></p>
+                            <p data-inline-key="step-1-text"><?= t(['ru'=>'Выбираете квартиру и ночи — цена видна сразу. Календарь общий для сайта и Booking.com, накладок не бывает.','en'=>'Pick your apartment and nights — the price shows up right away. One calendar for the website and Booking.com, so double bookings never happen.','de'=>'Apartment und Nächte wählen — der Preis steht sofort da. Ein Kalender für Website und Booking.com, Doppelbuchungen gibt es nicht.']) ?></p>
                         </div>
                         <div class="step-card">
                             <span class="steps-num" aria-hidden="true">02</span>
                             <h3 data-inline-key="step-2-title"><?= t(['ru'=>'Оплата','en'=>'Payment','de'=>'Zahlung']) ?></h3>
-                            <p data-inline-key="step-2-text"><?= t(['ru'=>'Подтверждение и счёт приходят из программы. Этот сайт пока не списывает деньги.','en'=>"Confirmation and invoice arrive from the software. This site doesn't charge your card yet.",'de'=>'Bestätigung und Rechnung kommen aus dem Programm. Diese Seite bucht noch kein Geld ab.']) ?></p>
+                            <p data-inline-key="step-2-text"><?= t(['ru'=>'Подтверждение и счёт приходят на почту из системы бронирования. Сайт карту не трогает.','en'=>'Confirmation and invoice arrive by email from the booking system. The website never touches your card.','de'=>'Bestätigung und Rechnung kommen per E-Mail aus dem Buchungssystem. Die Website rührt Ihre Karte nicht an.']) ?></p>
                         </div>
                         <div class="step-card">
                             <span class="steps-num" aria-hidden="true">03</span>
                             <h3 data-inline-key="step-3-title"><?= t(['ru'=>'Код','en'=>'Code','de'=>'Code']) ?></h3>
-                            <p data-inline-key="step-3-text"><?= t(['ru'=>'До приезда приходит инструкция: двор, дверь, квартира, мусор, тишина. Заезд и выезд круглосуточно.','en'=>'Before arrival you get instructions: yard, door, apartment, trash, quiet hours. Check-in and check-out around the clock.','de'=>'Vor der Anreise kommt die Anleitung: Hof, Tür, Apartment, Müll, Ruhezeiten. An- und Abreise rund um die Uhr.']) ?></p>
+                            <p data-inline-key="step-3-text"><?= t(['ru'=>'Накануне приезда приходит письмо: двор, дверь, квартира — и правила дома про мусор и тишину. Заезд и выезд — когда удобно вам.','en'=>'The day before arrival you get an email: the yard, the door, the apartment — plus house rules on trash and quiet hours. Come and go whenever suits you.','de'=>'Am Tag vor der Anreise kommt eine E-Mail: Hof, Tür, Apartment — plus Hausregeln zu Müll und Ruhezeiten. Kommen und gehen Sie, wann es Ihnen passt.']) ?></p>
                         </div>
                         <div class="step-card">
                             <span class="steps-num" aria-hidden="true">04</span>
                             <h3 data-inline-key="step-4-title"><?= t(['ru'=>'Отзыв','en'=>'Review','de'=>'Bewertung']) ?></h3>
-                            <p data-inline-key="step-4-text"><?= t(['ru'=>'После выезда программа просит пару строк. Сюда попадают только те, что мы сами решим опубликовать.','en'=>'After check-out the software asks for a couple of lines. Only what we choose to publish lands here.','de'=>'Nach der Abreise bittet das Programm um ein paar Zeilen. Hier landet nur, was wir veröffentlichen.']) ?></p>
+                            <p data-inline-key="step-4-text"><?= t(['ru'=>'После выезда система попросит пару слов о поездке. Самые живые отзывы публикуем на сайте.','en'=>'After check-out the system asks for a few words about your trip. The liveliest reviews get published here.','de'=>'Nach der Abreise bittet das System um ein paar Worte zu Ihrer Reise. Die lebendigsten Bewertungen veröffentlichen wir hier.']) ?></p>
                         </div>
                     </div>
                     <div class="steps-foot">
@@ -434,7 +435,7 @@ require_once __DIR__ . '/includes/header.php';
             <p class="statement-note" data-inline-key="st-note"><?= t(['ru'=>'Райт-бай-Зеефельд · Тироль','en'=>'Reith bei Seefeld · Tyrol','de'=>'Reith bei Seefeld · Tirol']) ?></p>
         </div>
         <h2 class="statement-title" data-inline-key="st-title"><?= t(['ru'=>'Меньше заселения.<br><em>Больше гор.</em>','en'=>'Less check-in.<br><em>More check out there.</em>','de'=>'Weniger Check-in.<br><em>Mehr Draußen.</em>']) ?></h2>
-        <p class="statement-text" data-inline-key="st-text"><?= t(['ru'=>'Создано для независимости и домашнего уюта. Приезжайте, когда удобно, готовьте что-нибудь вкусное — а дальше пусть решают горы.','en'=>'Designed for independence, made for feeling at home. Arrive on your own time, cook something good and let the mountains decide what comes next.','de'=>'Für Unabhängigkeit gemacht, für Zuhause-Gefühl. Kommen Sie, wann Sie wollen, kochen Sie etwas Gutes — den Rest entscheiden die Berge.']) ?></p>
+        <p class="statement-text" data-inline-key="st-text"><?= t(['ru'=>'Никаких стоек, звонков и формальностей. Своя кухня, свои ключи, свои планы — а за окном Тироль.','en'=>'No desks, no calls, no formalities. Your own kitchen, your own keys, your own plans — with Tyrol outside the window.','de'=>'Keine Schalter, keine Anrufe, keine Formalitäten. Eigene Küche, eigene Schlüssel, eigene Pläne — und draußen Tirol.']) ?></p>
         <div class="contact-grid">
             <div class="key-cell">
                 <p class="key-cell-label"><?= t(['ru'=>'Наш адрес','en'=>'Our address','de'=>'Unsere Adresse']) ?></p>

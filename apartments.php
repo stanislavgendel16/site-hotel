@@ -150,9 +150,12 @@ require_once __DIR__ . '/includes/header.php';
                             <?php if ($feats): ?>
                             <p class="room-features"><?= e(implode(' · ', $feats)) ?></p>
                             <?php endif; ?>
-                            <div class="room-price">
-                                от €<?= number_format((float)$room['price_from'], 0) ?>
-                                <small class="text-muted fw-normal fs-6">/ <?= t(['ru'=>'ночь','en'=>'night','de'=>'Nacht']) ?></small>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div class="room-price">
+                                    от €<?= number_format((float)$room['price_from'], 0) ?>
+                                    <small class="text-muted fw-normal fs-6">/ <?= t(['ru'=>'ночь','en'=>'night','de'=>'Nacht']) ?></small>
+                                </div>
+                                <span class="btn btn-outline-dark btn-sm"><?= t(['ru'=>'Подробнее','en'=>'Details','de'=>'Details']) ?> <?= icon('arrow-right', 'ms-1') ?></span>
                             </div>
                         </div>
                     </div>
