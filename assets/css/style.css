@@ -48,12 +48,6 @@ h1, h2, h3, h4, .font-display {
 }
 
 /* Top bar */
-.top-bar {
-    background: var(--color-ink);
-    color: rgba(255,255,255,0.7);
-    font-size: 0.8rem;
-}
-
 .lang-link {
     color: rgba(255,255,255,0.5);
     text-decoration: none;
@@ -105,24 +99,6 @@ h1, h2, h3, h4, .font-display {
     right: 0.85rem;
     height: 2px;
     background: var(--color-oak);
-}
-
-.btn-book {
-    background: var(--color-ink);
-    color: var(--color-paper) !important;
-    border: none;
-    padding: 0.55rem 1.25rem;
-    font-size: 0.85rem;
-    font-weight: 500;
-    letter-spacing: 0.04em;
-    border-radius: 2px;
-    transition: all 0.25s ease;
-}
-
-.btn-book:hover {
-    background: var(--color-oak);
-    color: #fff !important;
-    transform: translateY(-1px);
 }
 
 /* Hero */
@@ -1367,3 +1343,40 @@ span.bw-cal-nav {
 .room-card .btn .icon{transition:transform .25s ease}
 .room-card:hover .btn .icon{transform:translateX(3px)}
 /* ---- end v2.5.3 ---- */
+
+/* ============ v2.5.4: guide slider, unified solid header, apartment gallery ============ */
+.guide-slide{flex:0 0 82vw;scroll-snap-align:start}
+@media (min-width:768px){.guide-slide{flex:0 0 calc(50% - .75rem)}}
+a.guide-card{display:block;text-decoration:none}
+
+.navbar-hero.navbar-solid{background:rgba(247,243,235,.95);backdrop-filter:blur(12px);border-bottom:1px solid var(--color-line);padding:.75rem 0}
+.navbar-solid .brand-hero{color:var(--color-ink)!important}
+.navbar-solid .brand-roundel{border-color:rgba(26,22,18,.45);color:var(--color-ink)}
+.navbar-solid .brand-name{color:var(--color-ink)}
+.navbar-solid .brand-sub{color:var(--color-muted)}
+.navbar-solid .nav-link{color:var(--color-ink)!important}
+.navbar-solid .nav-link:hover{color:var(--color-oak)!important}
+.navbar-solid .nav-link.active::after{display:block}
+.navbar-solid .lang-link{color:var(--color-muted)}
+.navbar-solid .lang-link:hover{color:var(--color-ink)}
+.navbar-solid .lang-link.active{color:var(--color-ink);text-decoration:underline;text-underline-offset:4px}
+.navbar-solid .btn-book-hero{border-color:rgba(26,22,18,.5);color:var(--color-ink)}
+.navbar-solid .btn-book-hero:hover{background:var(--color-ink);border-color:var(--color-ink);color:#fff}
+@media (max-width:991.98px){.navbar-solid .navbar-collapse{background:rgba(247,243,235,.98);border:1px solid var(--color-line);border-radius:10px;padding:1rem 1.25rem;margin-top:.8rem}}
+
+.apt-main{position:relative;border-radius:6px;overflow:hidden;background:var(--color-sand)}
+.apt-main img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover}
+.apt-arrow{position:absolute;top:50%;transform:translateY(-50%);z-index:2;width:44px;height:44px;border-radius:50%;border:1px solid var(--color-line);background:rgba(255,255,255,.92);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;color:var(--color-ink);box-shadow:0 4px 16px rgba(26,22,18,.15)}
+.apt-arrow svg{width:18px;height:18px}
+.apt-arrow:hover{background:var(--color-ink);color:#fff;border-color:var(--color-ink)}
+.apt-arrow.prev{left:.75rem}.apt-arrow.next{right:.75rem}
+.apt-counter{position:absolute;right:.75rem;bottom:.75rem;z-index:2;background:rgba(26,22,18,.72);color:#fff;font-size:.78rem;letter-spacing:.08em;padding:.3rem .7rem;border-radius:20px}
+.apt-thumbs{display:flex;gap:.6rem;overflow-x:auto;scrollbar-width:none;margin-top:.75rem;padding-bottom:.25rem}
+.apt-thumbs::-webkit-scrollbar{display:none}
+.apt-thumb{flex:0 0 92px;width:92px;height:70px;border:2px solid transparent;border-radius:4px;overflow:hidden;padding:0;background:var(--color-sand);cursor:pointer;opacity:.75;transition:opacity .2s,border-color .2s}
+.apt-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.apt-thumb:hover{opacity:1}
+.apt-thumb.active{border-color:var(--color-oak);opacity:1}
+.apt-hidden-link{position:absolute!important;width:1px;height:1px;opacity:0;pointer-events:none}
+@media (max-width:575px){.apt-thumb{flex-basis:76px;width:76px;height:60px}}
+/* ---- end v2.5.4 ---- */

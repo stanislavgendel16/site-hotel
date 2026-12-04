@@ -531,27 +531,45 @@ require_once __DIR__ . '/includes/header.php';
                 </a>
             </div>
             <div class="col-lg-7">
-                <div class="row g-3">
-                    <div class="col-6">
-                        <div class="guide-card" data-inline-image="guide-via-claudia">
-                            <div class="img-placeholder h-100">Via Claudia</div>
-                            <div class="guide-card-content">
-                                <h5 class="mb-1">Via Claudia Augusta</h5>
-                                <small class="opacity-75"><?= t(['ru'=>'Веломаршрут','en'=>'Cycling route','de'=>'Radweg']) ?></small>
-                            </div>
+                <div class="room-slider-wrap">
+                    <div class="room-slider" id="guideSlider" data-no-inline-edit title="Посты правятся в Админка → Путеводитель">
+                        <div class="room-slide guide-slide">
+                            <a href="<?= url('guide.php') ?>" class="guide-card" data-inline-image="guide-via-claudia">
+                                <img src="<?= e(url('assets/img/guide/cycle.jpg')) ?>" alt="Via Claudia Augusta" loading="lazy" draggable="false">
+                                <div class="guide-card-content">
+                                    <h5 class="mb-1">Via Claudia Augusta</h5>
+                                    <small class="opacity-75"><?= t(['ru'=>'Веломаршрут','en'=>'Cycling route','de'=>'Radweg']) ?></small>
+                                </div>
+                            </a>
+                        </div>
+                        <div class="room-slide guide-slide">
+                            <a href="<?= url('guide.php') ?>" class="guide-card" data-inline-image="guide-ski">
+                                <img src="<?= e(url('assets/img/guide/ski.jpg')) ?>" alt="<?= e(t(['ru'=>'Лыжи рядом','en'=>'Skiing nearby','de'=>'Ski in der Nähe'])) ?>" loading="lazy" draggable="false">
+                                <div class="guide-card-content">
+                                    <h5 class="mb-1"><?= t(['ru'=>'Лыжи рядом','en'=>'Skiing nearby','de'=>'Ski in der Nähe']) ?></h5>
+                                    <small class="opacity-75">600+ км трасс</small>
+                                </div>
+                            </a>
+                        </div>
+                        <div class="room-slide guide-slide">
+                            <a href="<?= url('guide.php') ?>" class="guide-card" data-inline-image="guide-trails">
+                                <img src="<?= e(url('assets/img/guide/hike.jpg')) ?>" alt="<?= e(t(['ru'=>'Тропы над Зеефельдом','en'=>'Trails above Seefeld','de'=>'Wege über Seefeld'])) ?>" loading="lazy" draggable="false">
+                                <div class="guide-card-content">
+                                    <h5 class="mb-1"><?= t(['ru'=>'Тропы над Зеефельдом','en'=>'Trails above Seefeld','de'=>'Wege über Seefeld']) ?></h5>
+                                    <small class="opacity-75"><?= t(['ru'=>'Тропы','en'=>'Hiking','de'=>'Wandern']) ?></small>
+                                </div>
+                            </a>
                         </div>
                     </div>
-                    <div class="col-6">
-                        <div class="guide-card" data-inline-image="guide-ski">
-                            <div class="img-placeholder h-100">Skiing</div>
-                            <div class="guide-card-content">
-                                <h5 class="mb-1"><?= t(['ru'=>'Лыжи рядом','en'=>'Skiing nearby','de'=>'Ski in der Nähe']) ?></h5>
-                                <small class="opacity-75">600+ км трасс</small>
-                            </div>
-                        </div>
+                    <button type="button" class="room-slider-arrow prev" data-target="guideSlider" data-dir="-1" aria-label="<?= e(t(['ru'=>'Назад','en'=>'Previous','de'=>'Zurück'])) ?>"><?= icon('arrow-left') ?></button>
+                    <button type="button" class="room-slider-arrow next" data-target="guideSlider" data-dir="1" aria-label="<?= e(t(['ru'=>'Далее','en'=>'Next','de'=>'Weiter'])) ?>"><?= icon('arrow-right') ?></button>
+                    <div class="room-slider-dots" role="tablist" aria-label="<?= e(t(['ru'=>'Слайды путеводителя','en'=>'Guide slides','de'=>'Reiseführer-Folien'])) ?>">
+                        <button type="button" data-slide="0" class="active" role="tab" aria-label="<?= e(t(['ru'=>'Слайд','en'=>'Slide','de'=>'Folie'])) ?> 1"></button>
+                        <button type="button" data-slide="1" role="tab" aria-label="<?= e(t(['ru'=>'Слайд','en'=>'Slide','de'=>'Folie'])) ?> 2"></button>
+                        <button type="button" data-slide="2" role="tab" aria-label="<?= e(t(['ru'=>'Слайд','en'=>'Slide','de'=>'Folie'])) ?> 3"></button>
                     </div>
                 </div>
-            </div>
+                        </div>
         </div>
     </div>
 </section>

@@ -65,24 +65,32 @@ require_once __DIR__ . '/includes/header.php';
 
         <div class="row g-5">
             <div class="col-lg-7">
-                <?php if ($gallery): ?>
-                <div class="gallery-main mb-3">
-                    <a href="<?= e($gallery[0]) ?>" class="glightbox" data-gallery="room">
-                        <img src="<?= e($gallery[0]) ?>" alt="<?= e($room['name_ru']) ?>" class="w-100 rounded" style="aspect-ratio:16/10;object-fit:cover">
-                    </a>
-                </div>
-                <?php if (count($gallery) > 1): ?>
-                <div class="row g-2">
-                    <?php foreach (array_slice($gallery, 1) as $img): ?>
-                    <div class="col-3">
-                        <a href="<?= e($img) ?>" class="glightbox d-block" data-gallery="room">
-                            <img src="<?= e($img) ?>" alt="" class="w-100 rounded" style="aspect-ratio:1;object-fit:cover">
+<?php if ($gallery): ?>
+                <div class="apt-gallery" data-apt-gallery>
+                    <div class="apt-main">
+                        <a href="<?= e($gallery[0]) ?>" class="glightbox" data-gallery="room" data-apt-main-link>
+                            <img src="<?= e($gallery[0]) ?>" alt="<?= e($room['name_ru']) ?>" data-apt-main-img>
                         </a>
+                        <?php if (count($gallery) > 1): ?>
+                        <button type="button" class="apt-arrow prev" data-apt-prev aria-label="<?= e(t(['ru'=>'Предыдущее фото','en'=>'Previous photo','de'=>'Vorheriges Foto'])) ?>"><?= icon('arrow-left') ?></button>
+                        <button type="button" class="apt-arrow next" data-apt-next aria-label="<?= e(t(['ru'=>'Следующее фото','en'=>'Next photo','de'=>'Nächstes Foto'])) ?>"><?= icon('arrow-right') ?></button>
+                        <span class="apt-counter"><span data-apt-index>1</span> / <?= count($gallery) ?></span>
+                        <?php endif; ?>
                     </div>
+                    <?php if (count($gallery) > 1): ?>
+                    <div class="apt-thumbs" data-apt-thumbs>
+                        <?php foreach ($gallery as $i => $img): ?>
+                        <button type="button" class="apt-thumb<?= $i === 0 ? ' active' : '' ?>" data-apt-thumb="<?= $i ?>" data-full="<?= e($img) ?>" aria-label="<?= e(t(['ru'=>'Фото','en'=>'Photo','de'=>'Foto'])) ?> <?= $i + 1 ?>">
+                            <img src="<?= e($img) ?>" alt="" loading="lazy" draggable="false">
+                        </button>
+                        <?php endforeach; ?>
+                    </div>
+                    <?php foreach (array_slice($gallery, 1) as $img): ?>
+                    <a href="<?= e($img) ?>" class="glightbox apt-hidden-link" data-gallery="room" aria-hidden="true" tabindex="-1"></a>
                     <?php endforeach; ?>
+                    <?php endif; ?>
                 </div>
-                <?php endif; ?>
-                <?php else: ?>
+                                <?php else: ?>
                 <div class="img-placeholder rounded mb-3" style="aspect-ratio:16/10;min-height:320px">
                     <span class="fs-4"><?= e(t(['ru'=>$room['name_ru'],'en'=>$room['name_en'] ?? $room['name_ru']])) ?></span>
                 </div>
@@ -143,5 +151,35 @@ require_once __DIR__ . '/includes/header.php';
         <?php endif; ?>
     </div>
 </section>
+
+<script>
+/* apt-gallery */
+(function () {
+    document.querySelectorAll('[data-apt-gallery]').forEach(function (gal) {
+        var link = gal.querySelector('[data-apt-main-link]');
+        var img = gal.querySelector('[data-apt-main-img]');
+        var thumbs = Array.prototype.slice.call(gal.querySelectorAll('[data-apt-thumb]'));
+        var indexEl = gal.querySelector('[data-apt-index]');
+        var current = 0;
+        if (!link || !img || !thumbs.length) return;
+        function show(i) {
+            current = (i + thumbs.length) % thumbs.length;
+            var full = thumbs[current].getAttribute('data-full');
+            img.setAttribute('src', full);
+            link.setAttribute('href', full);
+            if (indexEl) indexEl.textContent = String(current + 1);
+            thumbs.forEach(function (t, k) {
+                t.classList.toggle('active', k === current);
+                if (k === current && t.scrollIntoView) t.scrollIntoView({block: 'nearest', inline: 'nearest'});
+            });
+        }
+        thumbs.forEach(function (t, i) { t.addEventListener('click', function () { show(i); }); });
+        var prev = gal.querySelector('[data-apt-prev]');
+        var next = gal.querySelector('[data-apt-next]');
+        if (prev) prev.addEventListener('click', function () { show(current - 1); });
+        if (next) next.addEventListener('click', function () { show(current + 1); });
+    });
+})();
+</script>
 
 <?php require_once __DIR__ . '/includes/footer.php'; ?>
