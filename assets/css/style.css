@@ -1380,3 +1380,8 @@ a.guide-card{display:block;text-decoration:none}
 .apt-hidden-link{position:absolute!important;width:1px;height:1px;opacity:0;pointer-events:none}
 @media (max-width:575px){.apt-thumb{flex-basis:76px;width:76px;height:60px}}
 /* ---- end v2.5.4 ---- */
+
+/* ============ v2.5.5: rounder pictures ============ */
+.room-card,.guide-card,.house-item,.steps-photo,.steps-panel,.apt-main{border-radius:12px}
+.apt-thumb{border-radius:8px}
+/* ---- end v2.5.5 ---- */
