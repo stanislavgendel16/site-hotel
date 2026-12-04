@@ -125,35 +125,50 @@ require_once __DIR__ . '/includes/header.php';
 <section class="seasons-section" data-no-inline-edit>
     <div class="row g-0">
         <div class="col-lg-6 seasons-photo">
-            <img src="<?= e(url('assets/img/guide/hike.jpg')) ?>" alt="<?= e(t(['ru'=>'Тропа над Зеефельдом','en'=>'Trail above Seefeld','de'=>'Weg über Seefeld'])) ?>" loading="lazy">
+            <img src="<?= e(url('assets/img/guide/seasons-trail.jpg')) ?>" alt="<?= e(t(['ru'=>'Осенняя тропа над долиной','en'=>'Autumn trail above the valley','de'=>'Herbstweg über dem Tal'])) ?>" loading="lazy">
             <span class="seasons-cap"><?= t(['ru'=>'Плато Зеефельд · 1 200 м','en'=>'The Seefeld Plateau · 1,200 m','de'=>'Das Seefelder Plateau · 1.200 m']) ?></span>
         </div>
         <div class="col-lg-6 seasons-body">
-            <p class="seasons-eyebrow" data-inline-key="seasons-eyebrow"><?= t(['ru'=>'База на каждый сезон','en'=>'A base for every season','de'=>'Basis für jede Saison']) ?></p>
-            <h2 class="seasons-title" data-inline-key="seasons-title"><?= t(['ru'=>'Снаружи — <em>весь смысл.</em>','en'=>'Out there <em>is the whole point.</em>','de'=>'Draußen liegt <em>der ganze Sinn.</em>']) ?></h2>
+            <p class="seasons-eyebrow" data-inline-key="seasons-eyebrow"><?= t(['ru'=>'Гостиница на каждый сезон','en'=>'A hotel for every season','de'=>'Ein Hotel für jede Saison']) ?></p>
+            <h2 class="seasons-title" data-inline-key="seasons-title"><?= t(['ru'=>'Горы начинаются <em>у порога.</em>','en'=>'The mountains start <em>at the doorstep.</em>','de'=>'Die Berge beginnen <em>an der Haustür.</em>']) ?></h2>
             <p class="seasons-text" data-inline-key="seasons-text">
                 <?= t([
-                    'ru' => 'Шестьсот километров трасс зимой. Высокие тропы, веломаршруты и старая римская дорога, когда сходит снег. Райт — тихий Тироль в лёгкой доступности.',
-                    'en' => 'Six hundred kilometres of ski trails in winter. High paths, cycling routes and the old Roman road when the snow melts. Reith puts a quieter Tirol within easy reach.',
-                    'de' => 'Sechshundert Kilometer Pisten im Winter. Höhenwege, Radrouten und die alte Römerstraße, wenn der Schnee schmilzt. Reith bringt das ruhige Tirol in leichte Reichweite.'
+                    'ru' => 'Зимой — шестьсот километров трасс вокруг Зеефельда. Летом — тропы под любое настроение: от прогулки с кофе до подъёма до темноты. Всё начинается в минутах от дома — скажите, как любите вы, и мы подскажем, куда пойти.',
+                    'en' => 'In winter — six hundred kilometres of slopes around Seefeld. In summer — trails for every mood, from a walk with coffee to a climb till dusk. Everything starts minutes from the house — tell us how you like it, and we will point you the right way.',
+                    'de' => 'Im Winter — sechshundert Kilometer Pisten rund um Seefeld. Im Sommer — Wege für jede Stimmung, vom Spaziergang mit Kaffee bis zum Aufstieg bis in die Dämmerung. Alles beginnt wenige Minuten vom Haus — sagen Sie uns, wie Sie es mögen, und wir zeigen Ihnen den Weg.'
                 ]) ?>
             </p>
-            <div class="seasons-list">
-                <a href="<?= url('guide.php') ?>" class="seasons-row">
-                    <span class="seasons-num" aria-hidden="true">01</span>
-                    <span><?= t(['ru'=>'Снежные дни','en'=>'Snow days','de'=>'Schneetage']) ?></span>
-                    <?= icon('arrow-ur', 'ms-auto') ?>
-                </a>
-                <a href="<?= url('guide.php') ?>" class="seasons-row">
-                    <span class="seasons-num" aria-hidden="true">02</span>
-                    <span><?= t(['ru'=>'Дни троп','en'=>'Trail days','de'=>'Wandertage']) ?></span>
-                    <?= icon('arrow-ur', 'ms-auto') ?>
-                </a>
-                <a href="<?= url('guide.php') ?>" class="seasons-row">
-                    <span class="seasons-num" aria-hidden="true">03</span>
-                    <span><?= t(['ru'=>'Неторопливые дни','en'=>'Slow days','de'=>'Ruhige Tage']) ?></span>
-                    <?= icon('arrow-ur', 'ms-auto') ?>
-                </a>
+            <div class="seasons-list" data-seasons-acc>
+                <div class="seasons-item">
+                    <button type="button" class="seasons-row" aria-expanded="true">
+                        <span class="seasons-num" aria-hidden="true">01</span>
+                        <span><?= t(['ru'=>'Снежные походы','en'=>'Snow hikes','de'=>'Schneewanderungen']) ?></span>
+                        <?= icon('chev-down', 'ms-auto') ?>
+                    </button>
+                    <div class="seasons-desc">
+                        <p><?= t(['ru'=>'Зимние тропы и снегоступы: долина в снегу, тишина и горячий чай после. Лыжи не обязательны.','en'=>'Winter trails and snowshoes: a valley in snow, silence and hot tea after. No skis required.','de'=>'Winterwege und Schneeschuhe: ein Tal im Schnee, Stille und heißer Tee danach. Ganz ohne Ski.']) ?></p>
+                    </div>
+                </div>
+                <div class="seasons-item">
+                    <button type="button" class="seasons-row" aria-expanded="false">
+                        <span class="seasons-num" aria-hidden="true">02</span>
+                        <span><?= t(['ru'=>'Трейл','en'=>'Trail','de'=>'Trail']) ?></span>
+                        <?= icon('chev-down', 'ms-auto') ?>
+                    </button>
+                    <div class="seasons-desc">
+                        <p><?= t(['ru'=>'Набор высоты, панорамы и ноги, которые гудят к вечеру. Маршруты на полдня и на весь день — от дома и обратно.','en'=>'Elevation gain, panoramas and legs that buzz by evening. Half-day and full-day routes — from the house and back.','de'=>'Höhenmeter, Panoramen und Beine, die abends summen. Halb- und Ganztagesrouten — vom Haus und zurück.']) ?></p>
+                    </div>
+                </div>
+                <div class="seasons-item">
+                    <button type="button" class="seasons-row" aria-expanded="false">
+                        <span class="seasons-num" aria-hidden="true">03</span>
+                        <span><?= t(['ru'=>'Расслабленные походы','en'=>'Slow hikes','de'=>'Gemütliche Wanderungen']) ?></span>
+                        <?= icon('chev-down', 'ms-auto') ?>
+                    </button>
+                    <div class="seasons-desc">
+                        <p><?= t(['ru'=>'Ровные дорожки вдоль озера и леса, скамейки с видом и никакого спешащего графика. Можно с детьми и собакой.','en'=>'Flat paths along the lake and forest, benches with a view and no rushing schedule. Fine with kids and a dog.','de'=>'Ebеne Wege an See und Wald, Bänke mit Aussicht und kein Zeitdruck. Auch mit Kindern und Hund.']) ?></p>
+                    </div>
+                </div>
             </div>
             <a href="<?= url('guide.php') ?>" class="seasons-link" data-inline-key="seasons-link">
                 <?= t(['ru'=>'Открыть путеводитель','en'=>'Explore the guide','de'=>'Reiseführer öffnen']) ?>
@@ -203,6 +218,21 @@ document.addEventListener('DOMContentLoaded', function () {
         img.setAttribute('alt', btn.textContent.trim());
         link.setAttribute('href', plans[f]);
         if (pdf && pdfs[f]) pdf.setAttribute('href', pdfs[f]);
+    });
+});
+
+/* seasons accordion: one open at a time */
+document.addEventListener('DOMContentLoaded', function () {
+    var acc = document.querySelector('[data-seasons-acc]');
+    if (!acc) return;
+    acc.addEventListener('click', function (ev) {
+        var btn = ev.target.closest('.seasons-row');
+        if (!btn) return;
+        var willOpen = btn.getAttribute('aria-expanded') !== 'true';
+        acc.querySelectorAll('.seasons-row').forEach(function (b) {
+            b.setAttribute('aria-expanded', 'false');
+        });
+        btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
     });
 });
 </script>
