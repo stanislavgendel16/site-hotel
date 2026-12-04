@@ -9,6 +9,9 @@ document.addEventListener('DOMContentLoaded', function () {
     var sauna = document.getElementById('flt-sauna');
     var balcony = document.getElementById('flt-balcony');
     var floors = Array.prototype.slice.call(bar.querySelectorAll('.flt-floor'));
+    var floorToggle = document.getElementById('flt-floor-toggle');
+    var floorMenu = document.getElementById('flt-floor-menu');
+    var floorText = document.getElementById('flt-floor-text');
     var reset = document.getElementById('flt-reset');
     var count = document.getElementById('flt-count');
     var empty = document.getElementById('flt-empty');
@@ -16,6 +19,36 @@ document.addEventListener('DOMContentLoaded', function () {
     var total = cards.length;
 
     var lang = (document.documentElement.getAttribute('lang') || 'ru').slice(0, 2);
+    var FLOOR_TXT = {
+        all: { ru: 'Все этажи', en: 'All floors', de: 'Alle Etagen' },
+        one: { ru: 'Этаж', en: 'Floor', de: 'Etage' },
+        many: { ru: 'Этажи', en: 'Floors', de: 'Etagen' }
+    };
+    function floorLabel() {
+        var sel = floors.filter(function (c) { return c.checked; }).map(function (c) { return c.value; }).sort();
+        var L = FLOOR_TXT.all[lang] ? lang : 'ru';
+        if (!sel.length || sel.length === floors.length) return FLOOR_TXT.all[L];
+        if (sel.length === 1) return FLOOR_TXT.one[L] + ' ' + sel[0];
+        return FLOOR_TXT.many[L] + ' ' + sel.join(', ');
+    }
+    function closeFloorMenu() {
+        if (!floorMenu || !floorToggle) return;
+        floorMenu.classList.add('d-none');
+        floorToggle.setAttribute('aria-expanded', 'false');
+    }
+    if (floorToggle && floorMenu) {
+        floorToggle.addEventListener('click', function (ev) {
+            ev.stopPropagation();
+            var open = floorMenu.classList.toggle('d-none');
+            floorToggle.setAttribute('aria-expanded', open ? 'false' : 'true');
+        });
+        document.addEventListener('click', function (ev) {
+            if (!document.getElementById('flt-floor-dd').contains(ev.target)) closeFloorMenu();
+        });
+        document.addEventListener('keydown', function (ev) {
+            if (ev.key === 'Escape') closeFloorMenu();
+        });
+    }
     function countText(n) {
         if (lang === 'de') return n + ' von ' + total;
         if (lang === 'en') return 'Showing ' + n + ' of ' + total;
@@ -41,6 +74,7 @@ document.addEventListener('DOMContentLoaded', function () {
             card.classList.toggle('d-none', !ok);
             if (ok) shown++;
         });
+        if (floorText) floorText.textContent = floorLabel();
         if (count) count.textContent = countText(shown);
         if (empty) empty.classList.toggle('d-none', shown > 0);
     }

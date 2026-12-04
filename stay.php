@@ -46,7 +46,7 @@ require_once __DIR__ . '/includes/header.php';
                         </p>
                         <form class="sc-form" id="scForm" novalidate>
                             <input type="text" class="form-control" id="scCode" name="code" autocomplete="off"
-                                placeholder="<?= e(t(['ru'=>'Код из письма, например 2004','en'=>'Code from the email, e.g. 2004','de'=>'Code aus der E-Mail, z. B. 2004'])) ?>"
+                                placeholder="<?= e(t(['ru'=>'Код из письма, например TOPTIME2026','en'=>'Code from the email, e.g. TOPTIME2026','de'=>'Code aus der E-Mail, z. B. TOPTIME2026'])) ?>"
                                 aria-label="<?= e(t(['ru'=>'Код бронирования','en'=>'Booking code','de'=>'Buchungscode'])) ?>">
                             <button type="submit" class="btn btn-dark text-nowrap">
                                 <?= t(['ru'=>'Проверить','en'=>'Check','de'=>'Prüfen']) ?>
@@ -58,7 +58,7 @@ require_once __DIR__ . '/includes/header.php';
                                 'en' => 'No code at hand? Try the demo code:',
                                 'de' => 'Kein Code zur Hand? Probieren Sie den Demo-Code:'
                             ]) ?>
-                            <button type="button" class="sc-demo-code" id="scDemo" title="<?= e(t(['ru'=>'Вставить и проверить','en'=>'Fill in and check','de'=>'Einsetzen und prüfen'])) ?>">2004</button>
+                            <button type="button" class="sc-demo-code" id="scDemo" title="<?= e(t(['ru'=>'Вставить и проверить','en'=>'Fill in and check','de'=>'Einsetzen und prüfen'])) ?>">TOPTIME2026</button>
                         </p>
                         <p class="sc-error d-none" id="scError" role="alert"></p>
                         <p class="small text-muted mb-0">

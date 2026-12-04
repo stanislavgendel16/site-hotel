@@ -1567,3 +1567,59 @@ main a:not([class]):focus-visible { outline: 2px solid var(--color-oak); outline
     .sc-form .btn { width: 100%; }
     .stay-check .btn-outline-dark.w-100 { padding: 0.7rem 1rem; }
 }
+
+/* v2.6.2 selects: site-styled dropdowns (wins over Bootstrap), floors dropdown */
+.flt-bar select.form-select,
+select.form-select {
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    background-color: #fff;
+    border: 1px solid var(--color-line);
+    border-radius: 8px;
+    padding: 0.6rem 2.5rem 0.6rem 1rem;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    color: var(--color-ink);
+    font-family: var(--font-body);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%238b6914' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.9rem center;
+    background-size: 12px 8px;
+    cursor: pointer;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+.flt-bar select.form-select:hover,
+select.form-select:hover { border-color: var(--color-oak-light); }
+.flt-bar select.form-select:focus,
+select.form-select:focus {
+    border-color: var(--color-oak);
+    box-shadow: 0 0 0 3px rgba(139, 105, 20, 0.15);
+    outline: 0;
+}
+.flt-dropdown { position: relative; min-width: 150px; }
+button.flt-dropdown-toggle {
+    width: 100%;
+    text-align: left;
+    font-family: var(--font-body);
+    background-color: #fff;
+}
+button.flt-dropdown-toggle:hover { border-color: var(--color-oak-light); }
+.flt-dropdown-menu {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    z-index: 60;
+    background: #fff;
+    border: 1px solid var(--color-line);
+    border-radius: 8px;
+    box-shadow: 0 12px 32px rgba(26, 22, 18, 0.14);
+    padding: 0.6rem 0.9rem;
+    display: flex;
+    gap: 0.6rem;
+    white-space: nowrap;
+}
+.flt-dropdown-menu .form-check { margin: 0; }
+.flt-dropdown-menu .form-check-input { cursor: pointer; }
+.flt-dropdown-menu .form-check-input:checked { background-color: var(--color-oak); border-color: var(--color-oak); }
+.flt-dropdown-menu .form-check-input:focus { box-shadow: 0 0 0 3px rgba(139, 105, 20, 0.15); border-color: var(--color-oak); }

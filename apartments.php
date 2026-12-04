@@ -79,13 +79,18 @@ require_once __DIR__ . '/includes/header.php';
             </div>
             <div class="flt-field flt-floors">
                 <span class="flt-label" id="flt-floor-label"><?= t(['ru'=>'Этаж','en'=>'Floor','de'=>'Etage']) ?></span>
-                <div class="flt-floors-row" role="group" aria-labelledby="flt-floor-label" title="<?= e(t(['ru'=>'Не выбрано — все этажи','en'=>'Nothing selected — all floors','de'=>'Nichts gewählt — alle Etagen'])) ?>">
-                    <?php for ($f = 1; $f <= 3; $f++): ?>
-                    <div class="form-check form-check-inline">
-                        <input class="form-check-input flt-floor" type="checkbox" id="flt-floor-<?= $f ?>" value="<?= $f ?>">
-                        <label class="form-check-label" for="flt-floor-<?= $f ?>"><?= $f ?></label>
+                <div class="flt-dropdown" id="flt-floor-dd">
+                    <button type="button" class="flt-dropdown-toggle form-select form-select-sm" id="flt-floor-toggle" aria-haspopup="true" aria-expanded="false" aria-labelledby="flt-floor-label flt-floor-toggle">
+                        <span id="flt-floor-text"><?= t(['ru'=>'Все этажи','en'=>'All floors','de'=>'Alle Etagen']) ?></span>
+                    </button>
+                    <div class="flt-dropdown-menu d-none" id="flt-floor-menu" role="group" aria-labelledby="flt-floor-label">
+                        <?php for ($f = 1; $f <= 3; $f++): ?>
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input flt-floor" type="checkbox" id="flt-floor-<?= $f ?>" value="<?= $f ?>">
+                            <label class="form-check-label" for="flt-floor-<?= $f ?>"><?= $f ?></label>
+                        </div>
+                        <?php endfor; ?>
                     </div>
-                    <?php endfor; ?>
                 </div>
             </div>
             <div class="flt-checks">
