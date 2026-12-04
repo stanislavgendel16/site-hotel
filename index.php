@@ -285,16 +285,23 @@ require_once __DIR__ . '/includes/header.php';
 </section>
 <?php endif; ?>
 <script>
-(function () {
-    document.querySelectorAll('.room-slider').forEach(function (slider) {
+/* Homepage sliders (rooms + guide). Runs on DOMContentLoaded so EVERY
+   .room-slider on the page is initialized, no matter where its markup sits. */
+document.addEventListener('DOMContentLoaded', function () {
+    var sliders = document.querySelectorAll('.room-slider');
+    sliders.forEach(function (slider) {
         var wrap = slider.closest('.room-slider-wrap');
+        var slides = Array.prototype.slice.call(slider.querySelectorAll('.room-slide'));
+        if (slides.length < 2) return;
+        // Measured stride (slide + real gap): immune to root font-size/zoom drift,
+        // so arrows always land exactly on the next snap point.
+        var stride = slides[1].offsetLeft - slides[0].offsetLeft;
+        if (!(stride > 0)) stride = 320;
         // Arrow buttons
         if (wrap) {
             wrap.querySelectorAll('.room-slider-arrow').forEach(function (btn) {
                 btn.addEventListener('click', function () {
-                    var slide = slider.querySelector('.room-slide');
-                    var step = slide ? slide.getBoundingClientRect().width + 24 : 320;
-                    slider.scrollBy({left: step * parseInt(btn.getAttribute('data-dir'), 10), behavior: 'smooth'});
+                    slider.scrollBy({left: stride * parseInt(btn.getAttribute('data-dir'), 10), behavior: 'smooth'});
                 });
             });
         }
@@ -313,7 +320,6 @@ require_once __DIR__ . '/includes/header.php';
         updateFades();
         // Dot indicators (buttons rendered by PHP)
         var dotsWrap = wrap ? wrap.querySelector('.room-slider-dots') : null;
-        var slides = Array.prototype.slice.call(slider.querySelectorAll('.room-slide'));
         var dots = dotsWrap ? Array.prototype.slice.call(dotsWrap.querySelectorAll('button')) : [];
         if (dotsWrap && slider.scrollWidth <= slider.clientWidth + 8) dotsWrap.style.display = 'none';
         dots.forEach(function (dt, i) {
@@ -367,7 +373,8 @@ require_once __DIR__ . '/includes/header.php';
             io.observe(slider);
         }
     });
-})();
+    if (window.console && console.info) console.info('[sliders] initialized: ' + sliders.length);
+});
 </script>
 
 <!-- Check-in steps -->
