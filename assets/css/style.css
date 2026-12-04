@@ -1360,3 +1360,10 @@ span.bw-cal-nav {
 @media (max-width:991px){.contact-grid{grid-template-columns:1fr 1fr}}
 @media (max-width:575px){.contact-grid{grid-template-columns:1fr}}
 /* ---- end v2.5.2 ---- */
+
+/* ============ v2.5.3: card button hover ============ */
+.room-card .btn{transition:background-color .25s ease,color .25s ease,border-color .25s ease,transform .25s ease}
+.room-card:hover .btn{background:var(--color-oak);border-color:var(--color-oak);color:#fff;transform:translateY(-1px)}
+.room-card .btn .icon{transition:transform .25s ease}
+.room-card:hover .btn .icon{transform:translateX(3px)}
+/* ---- end v2.5.3 ---- */
