@@ -182,7 +182,7 @@ require_once __DIR__ . '/includes/header.php';
         <div class="mt-5" data-no-inline-edit>
             <div class="d-flex justify-content-between align-items-end mb-4">
                 <h2 class="h4 mb-0"><?= t(['ru'=>'Похожие апартаменты','en'=>'Similar apartments','de'=>'Ähnliche Apartments']) ?></h2>
-                <a href="<?= url('apartments.php') ?>" class="text-nowrap ms-3"><?= t(['ru'=>'Все апартаменты','en'=>'All apartments','de'=>'Alle Apartments']) ?> <?= icon('arrow-right', 'ms-1') ?></a>
+                <a href="<?= url('apartments.php') ?>" class="content-link text-nowrap ms-3"><?= t(['ru'=>'Все апартаменты','en'=>'All apartments','de'=>'Alle Apartments']) ?> <?= icon('arrow-right', 'ms-1') ?></a>
             </div>
             <div class="row g-4">
                 <?php foreach ($similarRooms as $sr): ?>

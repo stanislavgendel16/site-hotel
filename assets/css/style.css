@@ -725,7 +725,7 @@ html {
     background: #fff;
     border-radius: 6px;
     box-shadow: 0 24px 60px rgba(26,22,18,0.25);
-    overflow: hidden;
+    overflow: visible;
 }
 .bw-lead {
     padding: 1.35rem 1.6rem;
@@ -1698,3 +1698,16 @@ button.flt-dropdown-toggle:hover { border-color: var(--color-oak-light); }
 .flt-dropdown-toggle--bare:focus-visible { box-shadow: none; border: 0; outline: 0; text-decoration: underline; text-underline-offset: 4px; }
 .flt-dropdown-toggle--bare[aria-expanded="true"] { border: 0; box-shadow: none; }
 .bw-field .flt-dropdown { width: 100%; }
+
+/* v2.6.5 urgent: widget dropdown never clipped, right-edge menu, content links */
+.booking-widget > *:nth-child(5) .flt-dropdown-menu { left: auto; right: 0; }
+main a.content-link {
+    color: var(--color-oak);
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+}
+main a.content-link:hover { color: var(--color-ink); }
+main a.content-link:visited { color: var(--color-oak); }
+main a.content-link .icon { transition: transform 0.25s ease; }
+main a.content-link:hover .icon { transform: translateX(3px); }

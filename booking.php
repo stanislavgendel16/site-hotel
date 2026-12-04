@@ -20,6 +20,23 @@ function bookingDateParam($v): string {
     [$y, $m, $d] = array_map('intval', explode('-', $v));
     return checkdate($m, $d, $y) ? $v : '';
 }
+// Pretty localized date for display inputs.
+function bookingPrettyDate($iso): string {
+    $parts = explode('-', (string)$iso);
+    if (count($parts) !== 3) return '';
+    [$y, $m, $d] = array_map('intval', $parts);
+    if (!checkdate($m, $d, $y)) return '';
+    $mm = [
+        'ru' => ['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'],
+        'en' => ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+        'de' => ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'],
+    ];
+    $lang = currentLang();
+    $mon = ($mm[$lang] ?? $mm['ru'])[$m - 1];
+    if ($lang === 'en') return $mon . ' ' . $d . ', ' . $y;
+    if ($lang === 'de') return $d . '. ' . $mon . ' ' . $y;
+    return $d . ' ' . $mon . ' ' . $y;
+}
 $prefillInn = bookingDateParam($_GET['inn'] ?? $_GET['checkin'] ?? '');
 $prefillOut = bookingDateParam($_GET['out'] ?? $_GET['checkout'] ?? '');
 if ($prefillInn !== '' && $prefillOut !== '' && $prefillOut <= $prefillInn) $prefillOut = '';
@@ -77,18 +94,20 @@ require_once __DIR__ . '/includes/header.php';
                         <div class="alert alert-success">
                             <?= icon('calendar', 'me-1') ?>
                             <?= t(['ru'=>'Вы выбрали:','en'=>'You selected:','de'=>'Sie haben gewählt:']) ?>
-                            <strong><?= e($prefillInn) ?> → <?= e($prefillOut) ?></strong>
+                            <strong><?= e(bookingPrettyDate($prefillInn)) ?> → <?= e(bookingPrettyDate($prefillOut)) ?></strong>
                             · <?= $prefillAdults ?> <?= e(adultWord($prefillAdults)) ?><?php if ($prefillChildren > 0): ?> · <?= $prefillChildren ?> <?= e(childWord($prefillChildren)) ?><?php endif; ?>
                         </div>
                         <?php endif; ?>
-                        <form id="booking-stub" class="row g-3">
+                        <form id="booking-stub" class="row g-3" data-lang="<?= e(currentLang()) ?>">
                             <div class="col-md-6">
                                 <label class="form-label"><?= t(['ru'=>'Заезд','en'=>'Check-in','de'=>'Anreise']) ?></label>
-                                <input type="date" class="form-control" name="checkin" required value="<?= e($prefillInn) ?>">
+                                <input type="hidden" name="checkin" id="bk-inn" value="<?= e($prefillInn) ?>">
+                                <input type="text" id="bk-inn-display" class="form-control bw-date" readonly placeholder="<?= e(t(['ru'=>'Выберите дату','en'=>'Add date','de'=>'Datum wählen'])) ?>" value="<?= e(bookingPrettyDate($prefillInn)) ?>">
                             </div>
                             <div class="col-md-6">
                                 <label class="form-label"><?= t(['ru'=>'Выезд','en'=>'Check-out','de'=>'Abreise']) ?></label>
-                                <input type="date" class="form-control" name="checkout" required value="<?= e($prefillOut) ?>">
+                                <input type="hidden" name="checkout" id="bk-out" value="<?= e($prefillOut) ?>">
+                                <input type="text" id="bk-out-display" class="form-control bw-date" readonly placeholder="<?= e(t(['ru'=>'Выберите дату','en'=>'Add date','de'=>'Datum wählen'])) ?>" value="<?= e(bookingPrettyDate($prefillOut)) ?>">
                             </div>
                             <div class="col-md-4">
                                 <label class="form-label"><?= t(['ru'=>'Взрослые','en'=>'Adults','de'=>'Erwachsene']) ?></label>
@@ -204,9 +223,12 @@ require_once __DIR__ . '/includes/header.php';
 </section>
 
 <script src="<?= url('assets/js/dropdown.js') ?>" defer></script>
+<script src="<?= url('assets/js/date-picker.js') ?>" defer></script>
 <script>
 document.getElementById('booking-stub')?.addEventListener('submit', function(e) {
     e.preventDefault();
+    var bi = document.getElementById('bk-inn'), bo = document.getElementById('bk-out');
+    if (!bi || !bo || !bi.value || !bo.value) return;
     document.getElementById('booking-result').classList.remove('d-none');
     document.getElementById('booking-result').scrollIntoView({behavior: 'smooth', block: 'center'});
 });

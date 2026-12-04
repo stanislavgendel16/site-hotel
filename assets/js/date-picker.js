@@ -1,14 +1,14 @@
 /* TOPTIME booking date picker — lightweight range calendar in site style.
- * Works with the homepage widget: hidden #bw-inn/#bw-out (ISO values for submit)
- * + readonly #bw-inn-display/#bw-out-display (pretty localized text).
+ * Reusable range calendar: homepage widget + booking page form.
  * Language is read from form[data-lang] (ru/en/de). No dependencies. */
 document.addEventListener('DOMContentLoaded', function () {
-    var form = document.getElementById('booking-widget-form');
-    var inn = document.getElementById('bw-inn');
-    var out = document.getElementById('bw-out');
-    var innD = document.getElementById('bw-inn-display');
-    var outD = document.getElementById('bw-out-display');
-    var nights = document.getElementById('booking-nights');
+function initRangePicker(cfg) {
+    var form = document.getElementById(cfg.form);
+    var inn = document.getElementById(cfg.inn);
+    var out = document.getElementById(cfg.out);
+    var innD = document.getElementById(cfg.innD);
+    var outD = document.getElementById(cfg.outD);
+    var nights = cfg.nights ? document.getElementById(cfg.nights) : null;
     if (!form || !inn || !out || !innD || !outD) return;
     var lang = form.getAttribute('data-lang') || 'ru';
     if (['ru', 'en', 'de'].indexOf(lang) === -1) lang = 'ru';
@@ -310,4 +310,7 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 
     update();
+}
+initRangePicker({ form: 'booking-widget-form', inn: 'bw-inn', out: 'bw-out', innD: 'bw-inn-display', outD: 'bw-out-display', nights: 'booking-nights' });
+initRangePicker({ form: 'booking-stub', inn: 'bk-inn', out: 'bk-out', innD: 'bk-inn-display', outD: 'bk-out-display' });
 });
