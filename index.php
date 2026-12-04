@@ -174,29 +174,41 @@ require_once __DIR__ . '/includes/header.php';
     </div>
 </section>
 
-<!-- Advantages -->
-<section class="section bg-sand adv-section">
+<!-- Key / contactless arrival -->
+<section class="section bg-sand key-section">
+    <?php $keyAddress = getSetting('address', 'Leithener Dorfstraße 9, 6103 Reith bei Seefeld, Tirol, Austria'); $keyEmail = getSetting('email', 'info@toptime.at'); $keyPhone = getSetting('phone', ''); ?>
     <div class="container">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+            <p class="key-eyebrow" data-inline-key="key-eyebrow"><?= t(['ru'=>'Полезно знать','en'=>'Good to know','de'=>'Gut zu wissen']) ?></p>
+            <p class="key-note" data-inline-key="key-note"><?= t(['ru'=>'Без ресепшена. Без спешки.','en'=>'No front desk. No rush.','de'=>'Kein Empfang. Keine Hetze.']) ?></p>
+        </div>
         <div class="row g-4 g-lg-5">
-            <div class="col-md-4">
-                <div class="adv-item">
-                    <div class="adv-icon"><?= icon('key') ?></div>
-                    <h3 class="adv-title" data-inline-key="feat-1-title"><?= t(['ru'=>'Самозаселение 24/7','en'=>'Self check-in 24/7','de'=>'Self-Check-in 24/7']) ?></h3>
-                    <p class="adv-text" data-inline-key="feat-1-text"><?= t(['ru'=>'Нет ресепшена. Ключи, инструкции и поддержка — через телефон.','en'=>'No reception. Keys, instructions and support via phone.','de'=>'Kein Empfang. Schlüssel, Anweisungen und Support per Telefon.']) ?></p>
-                </div>
+            <div class="col-lg-5">
+                <h2 class="key-title" data-inline-key="key-title"><?= t(['ru'=>'Ключ<br><em>уже ждёт.</em>','en'=>'The key is<br><em>already waiting.</em>','de'=>'Der Schlüssel<br><em>wartet schon.</em>']) ?></h2>
+                <p class="key-lead" data-inline-key="key-lead"><?= t(['ru'=>'Приезжайте в любое время, днём или ночью. Всё — от брони до выезда — оформляется онлайн.','en'=>'Arrive any time, day or night. Your stay is handled online, from booking to the moment you head home.','de'=>'Kommen Sie jederzeit, Tag und Nacht. Alles — von der Buchung bis zur Abreise — läuft online.']) ?></p>
+                <a href="<?= url('stay.php') ?>" class="key-link" data-inline-key="key-link"><?= t(['ru'=>'Как устроен заезд','en'=>'How check-in works','de'=>'So funktioniert die Anreise']) ?> <?= icon('arrow-ur') ?></a>
             </div>
-            <div class="col-md-4">
-                <div class="adv-item">
-                    <div class="adv-icon"><?= icon('home') ?></div>
-                    <h3 class="adv-title" data-inline-key="feat-2-title"><?= t(['ru'=>'Как дома','en'=>'Like home','de'=>'Wie zu Hause']) ?></h3>
-                    <p class="adv-text" data-inline-key="feat-2-text"><?= t(['ru'=>'Полная кухня, посуда, кофемашина, холодильник, интернет. Всё для комфортной жизни.','en'=>'Full kitchen, dishes, coffee machine, fridge, internet. Everything for comfortable living.','de'=>'Volle Küche, Geschirr, Kaffeemaschine, Kühlschrank, Internet. Alles für angenehmes Wohnen.']) ?></p>
-                </div>
-            </div>
-            <div class="col-md-4">
-                <div class="adv-item">
-                    <div class="adv-icon"><?= icon('mountain') ?></div>
-                    <h3 class="adv-title" data-inline-key="feat-3-title"><?= t(['ru'=>'Идеальная локация','en'=>'Perfect location','de'=>'Perfekte Lage']) ?></h3>
-                    <p class="adv-text" data-inline-key="feat-3-text"><?= t(['ru'=>'Эпицентр лыжных трасс и Via Claudia Augusta. Тихо, но рядом со всем.','en'=>'Epicentre of ski slopes and Via Claudia Augusta. Quiet, yet close to everything.','de'=>'Zentrum der Skipisten und Via Claudia Augusta. Ruhig, aber nah an allem.']) ?></p>
+            <div class="col-lg-7">
+                <div class="key-grid">
+                    <div class="key-cell">
+                        <p class="key-cell-label"><?= t(['ru'=>'Самозаселение','en'=>'Self check-in','de'=>'Self-Check-in']) ?></p>
+                        <p class="key-cell-big">24 / 7</p>
+                        <p class="key-cell-small" data-inline-key="key-cell-1"><?= t(['ru'=>'Приезжайте и уезжайте, когда удобно','en'=>'Come and go on your own time','de'=>'Kommen und gehen Sie, wann es Ihnen passt']) ?></p>
+                    </div>
+                    <div class="key-cell">
+                        <p class="key-cell-label"><?= t(['ru'=>'Наш адрес','en'=>'Our address','de'=>'Unsere Adresse']) ?></p>
+                        <p class="key-cell-text"><?= e($keyAddress) ?></p>
+                        <a class="key-cell-link" href="https://www.google.com/maps/search/?api=1&query=<?= urlencode($keyAddress) ?>" target="_blank" rel="noopener"><?= t(['ru'=>'Открыть в картах','en'=>'Open in maps','de'=>'In Maps öffnen']) ?> <?= icon('arrow-ur') ?></a>
+                    </div>
+                    <div class="key-cell">
+                        <p class="key-cell-label"><?= t(['ru'=>'Вопрос?','en'=>'A question?','de'=>'Eine Frage?']) ?></p>
+                        <?php if ($keyEmail): ?>
+                        <p class="key-cell-text"><a href="mailto:<?= e($keyEmail) ?>"><?= e($keyEmail) ?></a></p>
+                        <?php endif; ?>
+                        <?php if ($keyPhone): ?>
+                        <p class="key-cell-small"><a href="tel:<?= e((string)preg_replace('/[^+0-9]/', '', $keyPhone)) ?>"><?= e($keyPhone) ?></a></p>
+                        <?php endif; ?>
+                    </div>
                 </div>
             </div>
         </div>
@@ -266,25 +278,73 @@ require_once __DIR__ . '/includes/header.php';
 </section>
 <?php endif; ?>
 <script>
-document.querySelectorAll('.room-slider-arrow').forEach(function (btn) {
-    btn.addEventListener('click', function () {
-        var slider = document.getElementById(btn.getAttribute('data-target'));
-        if (!slider) return;
-        var slide = slider.querySelector('.room-slide');
-        var step = slide ? slide.getBoundingClientRect().width + 24 : 320;
-        slider.scrollBy({left: step * parseInt(btn.getAttribute('data-dir'), 10), behavior: 'smooth'});
+(function () {
+    document.querySelectorAll('.room-slider').forEach(function (slider) {
+        var wrap = slider.closest('.room-slider-wrap');
+        // Arrow buttons
+        if (wrap) {
+            wrap.querySelectorAll('.room-slider-arrow').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    var slide = slider.querySelector('.room-slide');
+                    var step = slide ? slide.getBoundingClientRect().width + 24 : 320;
+                    slider.scrollBy({left: step * parseInt(btn.getAttribute('data-dir'), 10), behavior: 'smooth'});
+                });
+            });
+        }
+        // Edge fades depending on scroll position
+        function updateFades() {
+            if (!wrap) return;
+            wrap.classList.toggle('can-left', slider.scrollLeft > 8);
+            wrap.classList.toggle('can-right', slider.scrollLeft < slider.scrollWidth - slider.clientWidth - 8);
+        }
+        slider.addEventListener('scroll', updateFades, {passive: true});
+        updateFades();
+        // Drag to scroll with held mouse button (touch uses native swipe);
+        // link clicks after a real drag are suppressed.
+        var down = false, startX = 0, startScroll = 0, dragged = false;
+        slider.addEventListener('pointerdown', function (ev) {
+            if (ev.pointerType !== 'mouse' || ev.button !== 0) return;
+            down = true; dragged = false;
+            startX = ev.clientX; startScroll = slider.scrollLeft;
+            slider.classList.add('is-dragging');
+        });
+        window.addEventListener('pointermove', function (ev) {
+            if (!down) return;
+            var dx = ev.clientX - startX;
+            if (Math.abs(dx) > 6) dragged = true;
+            slider.scrollLeft = startScroll - dx;
+        });
+        function stopDrag() { down = false; slider.classList.remove('is-dragging'); }
+        window.addEventListener('pointerup', stopDrag);
+        window.addEventListener('pointercancel', stopDrag);
+        slider.addEventListener('dragstart', function (ev) { ev.preventDefault(); });
+        slider.addEventListener('click', function (ev) {
+            if (dragged) { ev.preventDefault(); ev.stopPropagation(); dragged = false; }
+        }, true);
+        // One-time nudge hint when the slider first scrolls into view
+        var hinted = false;
+        if ('IntersectionObserver' in window) {
+            var io = new IntersectionObserver(function (entries) {
+                if (hinted || !entries[0].isIntersecting) return;
+                hinted = true; io.disconnect();
+                if (slider.scrollWidth <= slider.clientWidth + 8) return;
+                slider.scrollBy({left: 72, behavior: 'smooth'});
+                setTimeout(function () { slider.scrollBy({left: -72, behavior: 'smooth'}); }, 450);
+            }, {threshold: 0.4});
+            io.observe(slider);
+        }
     });
-});
+})();
 </script>
 
 <!-- Check-in steps -->
-<section class="section steps-section">
+<section class="section steps-section steps-dark">
     <div class="container">
         <div class="row g-4 g-lg-5">
             <div class="col-lg-5">
                 <p class="steps-eyebrow" data-inline-key="steps-eyebrow"><?= t(['ru'=>'Как проходит заезд','en'=>'How check-in works','de'=>'So läuft die Anreise']) ?></p>
                 <h2 class="steps-title" data-inline-key="steps-title"><?= t(['ru'=>'Четыре шага,<br>и вы внутри.','en'=>"Four steps,<br>and you're in.",'de'=>'Vier Schritte,<br>und Sie sind drin.']) ?></h2>
-                <a href="<?= url('stay.php') ?>" class="btn btn-dark steps-btn" data-inline-key="steps-btn"><?= t(['ru'=>'Как устроен заезд','en'=>'More about your stay','de'=>'Mehr über Ihre Anreise']) ?> <?= icon('arrow-right', 'ms-1') ?></a>
+                <a href="<?= url('stay.php') ?>" class="btn btn-light steps-btn" data-inline-key="steps-btn"><?= t(['ru'=>'Как устроен заезд','en'=>'More about your stay','de'=>'Mehr über Ihre Anreise']) ?> <?= icon('arrow-right', 'ms-1') ?></a>
             </div>
             <div class="col-lg-7">
                 <ol class="steps-list">
@@ -317,6 +377,22 @@ document.querySelectorAll('.room-slider-arrow').forEach(function (btn) {
                         </div>
                     </li>
                 </ol>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Statement -->
+<section class="section statement-section">
+    <div class="container">
+        <p class="statement-eyebrow" data-inline-key="st-eyebrow"><?= t(['ru'=>'Более человечное гостеприимство','en'=>'A more human kind of hospitality','de'=>'Menschlichere Gastfreundschaft']) ?></p>
+        <div class="row g-4 align-items-center">
+            <div class="col-lg-9">
+                <h2 class="statement-title" data-inline-key="st-title"><?= t(['ru'=>'Меньше заселения.<br><em>Больше гор.</em>','en'=>'Less check-in.<br><em>More check out there.</em>','de'=>'Weniger Check-in.<br><em>Mehr Draußen.</em>']) ?></h2>
+                <p class="statement-text" data-inline-key="st-text"><?= t(['ru'=>'Создано для независимости и домашнего уюта. Приезжайте, когда удобно, готовьте что-нибудь вкусное — а дальше пусть решают горы.','en'=>'Designed for independence, made for feeling at home. Arrive on your own time, cook something good and let the mountains decide what comes next.','de'=>'Für Unabhängigkeit gemacht, für Zuhause-Gefühl. Kommen Sie, wann Sie wollen, kochen Sie etwas Gutes — den Rest entscheiden die Berge.']) ?></p>
+            </div>
+            <div class="col-lg-3 text-lg-end">
+                <div class="statement-badge"><?= icon('mountain') ?><span data-inline-key="st-badge"><?= t(['ru'=>'Райт · Тироль','en'=>'Reith · Tyrol','de'=>'Reith · Tirol']) ?></span></div>
             </div>
         </div>
     </div>
