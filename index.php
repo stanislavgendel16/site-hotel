@@ -275,10 +275,8 @@ require_once __DIR__ . '/includes/header.php';
             </div>
             <button type="button" class="room-slider-arrow prev" data-target="homeRoomSlider" data-dir="-1" aria-label="<?= e(t(['ru'=>'Назад','en'=>'Previous','de'=>'Zurück'])) ?>"><?= icon('arrow-left') ?></button>
             <button type="button" class="room-slider-arrow next" data-target="homeRoomSlider" data-dir="1" aria-label="<?= e(t(['ru'=>'Далее','en'=>'Next','de'=>'Weiter'])) ?>"><?= icon('arrow-right') ?></button>
-            <div class="room-slider-dots" role="tablist" aria-label="<?= e(t(['ru'=>'Слайды апартаментов','en'=>'Apartment slides','de'=>'Apartment-Folien'])) ?>">
-                <?php foreach ($featuredRooms as $i => $room): ?>
-                <button type="button" data-slide="<?= $i ?>" class="<?= $i === 0 ? 'active' : '' ?>" role="tab" aria-label="<?= e(t(['ru'=>'Слайд','en'=>'Slide','de'=>'Folie'])) ?> <?= $i + 1 ?>"></button>
-                <?php endforeach; ?>
+            <div class="room-slider-dots" role="tablist" aria-label="<?= e(t(['ru'=>'Слайды апартаментов','en'=>'Apartment slides','de'=>'Apartment-Folien'])) ?>" data-page-label="<?= e(t(['ru'=>'Экран','en'=>'Screen','de'=>'Seite'])) ?>">
+                <!-- Dots are built by JS: one per scroll page (carousel style). -->
             </div>
         </div>
     </div>
@@ -318,26 +316,47 @@ document.addEventListener('DOMContentLoaded', function () {
             requestAnimationFrame(function () { updateFades(); updateDots(); ticking = false; });
         }, {passive: true});
         updateFades();
-        // Dot indicators (buttons rendered by PHP)
+        // Dot indicators: one per scroll page (carousel style), built from real metrics.
         var dotsWrap = wrap ? wrap.querySelector('.room-slider-dots') : null;
-        var dots = dotsWrap ? Array.prototype.slice.call(dotsWrap.querySelectorAll('button')) : [];
-        if (dotsWrap && slider.scrollWidth <= slider.clientWidth + 8) dotsWrap.style.display = 'none';
-        dots.forEach(function (dt, i) {
-            dt.addEventListener('click', function () {
-                if (!slides[i]) return;
-                slider.scrollTo({left: slides[i].offsetLeft - slider.offsetLeft, behavior: 'smooth'});
+        var pageLabel = dotsWrap ? (dotsWrap.getAttribute('data-page-label') || 'Page') : 'Page';
+        var pages = [0];
+        var dots = [];
+        function buildDots() {
+            if (!dotsWrap) return;
+            var max = slider.scrollWidth - slider.clientWidth;
+            pages = [0];
+            if (max > 8) {
+                var pos = slider.clientWidth;
+                while (pos < max - 8) { pages.push(pos); pos += slider.clientWidth; }
+                pages.push(max);
+            }
+            if (pages.length < 2) { dotsWrap.style.display = 'none'; dots = []; return; }
+            dotsWrap.style.display = '';
+            dotsWrap.innerHTML = '';
+            dots = pages.map(function (p, i) {
+                var b = document.createElement('button');
+                b.type = 'button';
+                b.setAttribute('role', 'tab');
+                b.setAttribute('aria-label', pageLabel + ' ' + (i + 1));
+                b.addEventListener('click', function () {
+                    slider.scrollTo({left: p, behavior: 'smooth'});
+                });
+                dotsWrap.appendChild(b);
+                return b;
             });
-        });
+            updateDots();
+        }
         function updateDots() {
             if (!dots.length) return;
-            var base = slider.offsetLeft, cur = slider.scrollLeft, best = 0, bestD = 1e9;
-            slides.forEach(function (sl, i) {
-                var d = Math.abs((sl.offsetLeft - base) - cur);
+            var cur = slider.scrollLeft, best = 0, bestD = 1e9;
+            pages.forEach(function (p, i) {
+                var d = Math.abs(p - cur);
                 if (d < bestD) { bestD = d; best = i; }
             });
             dots.forEach(function (dt, i) { dt.classList.toggle('active', i === best); });
         }
-        updateDots();
+        buildDots();
+        slider._rebuildDots = buildDots;
         // Drag to scroll with held mouse button (touch uses native swipe);
         // link clicks after a real drag are suppressed.
         var down = false, startX = 0, startScroll = 0, dragged = false;
@@ -373,6 +392,17 @@ document.addEventListener('DOMContentLoaded', function () {
             io.observe(slider);
         }
     });
+    function rebuildAllDots() {
+        document.querySelectorAll('.room-slider').forEach(function (s) {
+            if (typeof s._rebuildDots === 'function') s._rebuildDots();
+        });
+    }
+    var resizeTimer = null;
+    window.addEventListener('resize', function () {
+        if (resizeTimer) clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(rebuildAllDots, 150);
+    });
+    window.addEventListener('load', rebuildAllDots);
     if (window.console && console.info) console.info('[sliders] initialized: ' + sliders.length);
 });
 </script>
@@ -567,13 +597,20 @@ document.addEventListener('DOMContentLoaded', function () {
                                 </div>
                             </a>
                         </div>
+                        <div class="room-slide guide-slide">
+                            <a href="<?= url('guide.php') ?>" class="guide-card" data-inline-image="guide-seefeld">
+                                <img src="<?= e(url('assets/img/guide/seefeld.jpg')) ?>" alt="<?= e(t(['ru'=>'Зеефельд рядом','en'=>'Seefeld nearby','de'=>'Seefeld in der Nähe'])) ?>" loading="lazy" draggable="false">
+                                <div class="guide-card-content">
+                                    <h5 class="mb-1"><?= t(['ru'=>'Зеефельд рядом','en'=>'Seefeld nearby','de'=>'Seefeld in der Nähe']) ?></h5>
+                                    <small class="opacity-75"><?= t(['ru'=>'Тирольский городок','en'=>'Tyrolean town','de'=>'Tiroler Städtchen']) ?></small>
+                                </div>
+                            </a>
+                        </div>
                     </div>
                     <button type="button" class="room-slider-arrow prev" data-target="guideSlider" data-dir="-1" aria-label="<?= e(t(['ru'=>'Назад','en'=>'Previous','de'=>'Zurück'])) ?>"><?= icon('arrow-left') ?></button>
                     <button type="button" class="room-slider-arrow next" data-target="guideSlider" data-dir="1" aria-label="<?= e(t(['ru'=>'Далее','en'=>'Next','de'=>'Weiter'])) ?>"><?= icon('arrow-right') ?></button>
-                    <div class="room-slider-dots" role="tablist" aria-label="<?= e(t(['ru'=>'Слайды путеводителя','en'=>'Guide slides','de'=>'Reiseführer-Folien'])) ?>">
-                        <button type="button" data-slide="0" class="active" role="tab" aria-label="<?= e(t(['ru'=>'Слайд','en'=>'Slide','de'=>'Folie'])) ?> 1"></button>
-                        <button type="button" data-slide="1" role="tab" aria-label="<?= e(t(['ru'=>'Слайд','en'=>'Slide','de'=>'Folie'])) ?> 2"></button>
-                        <button type="button" data-slide="2" role="tab" aria-label="<?= e(t(['ru'=>'Слайд','en'=>'Slide','de'=>'Folie'])) ?> 3"></button>
+                    <div class="room-slider-dots" role="tablist" aria-label="<?= e(t(['ru'=>'Слайды путеводителя','en'=>'Guide slides','de'=>'Reiseführer-Folien'])) ?>" data-page-label="<?= e(t(['ru'=>'Экран','en'=>'Screen','de'=>'Seite'])) ?>">
+                        <!-- Dots are built by JS: one per scroll page (carousel style). -->
                     </div>
                 </div>
                         </div>
